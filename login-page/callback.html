@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vipps Innlogging - Neas</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header-logo">
+            <img src="images/logo.png" alt="Neas logo">
+            <h2>Vipps Innlogging</h2>
+        </div>
+        
+        <div class="login-box">
+            <div id="loading">
+                <p>Behandler innlogging fra Vipps...</p>
+                <div class="loader"></div>
+            </div>
+            
+            <div id="success" style="display: none;">
+                <h3>Innlogging vellykket!</h3>
+                <p>Du blir nå videresendt til din konto.</p>
+            </div>
+            
+            <div id="error" style="display: none;">
+                <h3>Innlogging mislyktes</h3>
+                <p id="error-message">Det oppstod en feil under innlogging. Vennligst prøv igjen.</p>
+                <a href="index.html" class="btn primary-btn">Tilbake til innlogging</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Vipps OAuth Callback Handler
+        document.addEventListener('DOMContentLoaded', function() {
+            const loadingElement = document.getElementById('loading');
+            const successElement = document.getElementById('success');
+            const errorElement = document.getElementById('error');
+            const errorMessageElement = document.getElementById('error-message');
+            
+            // Parse URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+            const state = urlParams.get('state');
+            const error = urlParams.get('error');
+            const errorDescription = urlParams.get('error_description');
+            
+            // Check for errors from Vipps
+            if (error) {
+                showError(`Feil: ${error}. ${errorDescription || 'Ingen beskrivelse tilgjengelig.'}`);
+                return;
+            }
+            
+            // Validate required parameters
+            if (!code || !state) {
+                showError('Manglende påkrevde parametere fra Vipps.');
+                return;
+            }
+            
+            // Validate state parameter to prevent CSRF attacks
+            const storedState = sessionStorage.getItem('vipps_state');
+            if (state !== storedState) {
+                showError('Ugyldig tilstandsparameter. Dette kan være et forsøk på CSRF-angrep.');
+                return;
+            }
+            
+            // Get code verifier from session storage
+            const codeVerifier = sessionStorage.getItem('vipps_code_verifier');
+            if (!codeVerifier) {
+                showError('Manglende code verifier. Vennligst prøv å logge inn på nytt.');
+                return;
+            }
+            
+            // In a real implementation, you would exchange the authorization code for tokens
+            // by making a request to the Vipps token endpoint
+            
+            // For demonstration purposes, we'll simulate a successful token exchange
+            setTimeout(() => {
+                // Simulate successful login
+                showSuccess();
+                
+                // In a real implementation, you would:
+                // 1. Store the tokens securely
+                // 2. Redirect to the appropriate page
+                // 3. Set up authentication state
+                
+                // Simulate redirect after successful login
+                setTimeout(() => {
+                    // Redirect to a dashboard or home page
+                    // window.location.href = '/dashboard';
+                    
+                    // For demo purposes, just go back to the login page
+                    window.location.href = 'index.html';
+                }, 2000);
+            }, 2000);
+            
+            // Clean up session storage
+            sessionStorage.removeItem('vipps_state');
+            sessionStorage.removeItem('vipps_code_verifier');
+        });
+        
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('error-message').textContent = message;
+        }
+        
+        function showSuccess() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('success').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
