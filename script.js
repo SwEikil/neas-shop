@@ -140,3 +140,95 @@ function toggleSearch() {
     startSlideshow();
   });
   
+  // Product Grid Show More/Less Functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    const productSections = document.querySelectorAll('.product-section');
+    
+    productSections.forEach(section => {
+      const grid = section.querySelector('.product-grid');
+      const showMoreBtn = section.querySelector('.show-more-btn');
+      
+      if (showMoreBtn && grid) {
+        showMoreBtn.addEventListener('click', () => {
+          grid.classList.toggle('expanded');
+          showMoreBtn.classList.toggle('expanded');
+        });
+      }
+    });
+  });
+  
+  // Rating System
+  document.addEventListener('DOMContentLoaded', function() {
+    const ratings = document.querySelectorAll('.rating');
+    
+    ratings.forEach(rating => {
+      const stars = rating.querySelectorAll('.star');
+      const currentRating = parseInt(rating.getAttribute('data-rating'));
+      const countSpan = rating.querySelector('.count');
+      
+      // Update initial stars display
+      updateStars(rating, currentRating);
+      
+      // Add hover effect
+      stars.forEach(star => {
+        star.addEventListener('mouseover', () => {
+          const value = parseInt(star.getAttribute('data-value'));
+          updateStars(rating, value);
+        });
+        
+        star.addEventListener('mouseout', () => {
+          const currentRating = parseInt(rating.getAttribute('data-rating'));
+          updateStars(rating, currentRating);
+        });
+        
+        star.addEventListener('click', () => {
+          // Check if user is logged in (you need to implement this)
+          const isLoggedIn = checkIfUserIsLoggedIn();
+          
+          if (!isLoggedIn) {
+            alert('Vennligst logg inn for å gi en vurdering');
+            return;
+          }
+          
+          const value = parseInt(star.getAttribute('data-value'));
+          const currentRating = parseInt(rating.getAttribute('data-rating'));
+          const count = parseInt(countSpan.textContent.match(/\d+/)[0]);
+          
+          // Update rating
+          rating.setAttribute('data-rating', value);
+          
+          // Update count if it's the first rating
+          if (currentRating === 0) {
+            countSpan.textContent = `(1)`;
+          }
+          
+          // Here you would typically send the rating to your backend
+          saveRating(value);
+        });
+      });
+    });
+  });
+  
+  function updateStars(rating, value) {
+    const stars = rating.querySelectorAll('.star');
+    stars.forEach((star, index) => {
+      if (index < value) {
+        star.textContent = '★';
+      } else {
+        star.textContent = '☆';
+      }
+    });
+  }
+  
+  // Placeholder function - replace with actual implementation
+  function checkIfUserIsLoggedIn() {
+    // This should check your authentication system
+    return false; // For testing purposes
+  }
+  
+  // Placeholder function - replace with actual implementation
+  function saveRating(value) {
+    // This should send the rating to your backend
+    console.log('Rating saved:', value);
+  }
+  
