@@ -69,14 +69,25 @@ function toggleSearch() {
             }
         });
         
-        // Handle category item hover for potential sub-menus
-        const categoryItems = document.querySelectorAll('.category-item');
-        categoryItems.forEach(item => {
-            item.addEventListener('mouseenter', function() {
-                // Placeholder for submenu functionality
-                // Will be implemented if subcategories are needed
-            });
+        // Keep menu open when hovering over button or menu
+        categoryMenuButton.addEventListener('mouseover', function() {
+            categoryMenu.style.display = 'block';
         });
+        
+        categoryMenu.addEventListener('mouseover', function() {
+            categoryMenu.style.display = 'block';
+        });
+        
+        // Close menu when mouse leaves both button and menu
+        const handleMouseLeave = function(event) {
+            const relatedTarget = event.relatedTarget;
+            if (!categoryMenuButton.contains(relatedTarget) && !categoryMenu.contains(relatedTarget)) {
+                categoryMenu.style.display = 'none';
+            }
+        };
+        
+        categoryMenuButton.addEventListener('mouseleave', handleMouseLeave);
+        categoryMenu.addEventListener('mouseleave', handleMouseLeave);
     }
   });
   
