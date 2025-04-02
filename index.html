@@ -15,27 +15,61 @@
   <div class="compare-modal" id="compareModal">
     <div class="compare-modal-content">
       <div class="compare-header">
-        <h2 class="compare-title">Sammenligning av produkter</h2>
+        <h2 class="compare-title">Sammenlign</h2>
         <div class="compare-actions">
           <button class="compare-share">
             <img src="img/Share.svg" alt="Del">
-            Del liste
+            Slett liste
           </button>
           <button class="compare-clear">Tøm listen</button>
         </div>
       </div>
       <div class="compare-table-container">
-        <table class="compare-table">
-          <thead>
-            <tr>
-              <th>Egenskap</th>
-              <!-- Товари будуть додані динамічно -->
-            </tr>
-          </thead>
-          <tbody>
-            <!-- Дані будуть додані динамічно -->
-          </tbody>
-        </table>
+        <div class="compare-product-card">
+          <div class="compare-product-actions">
+            <button class="trash-btn">
+              <img src="img/Trash 2.svg" alt="Remove">
+            </button>
+            <button class="favorite-btn">
+              <img src="img/favorite.svg" alt="Add to favorites">
+            </button>
+          </div>
+          <img src="img/product1.jpg" alt="Product" class="compare-product-image">
+          <div class="compare-product-info">
+            <h3 class="compare-product-name">Naming</h3>
+            <p class="compare-product-price">5999kr</p>
+          </div>
+          <div class="compare-product-specs">
+            <div class="compare-product-spec">
+              <span class="compare-product-spec-label">Nettomål uten emballasje (D x B x H)</span>
+              <span class="compare-product-spec-value">-</span>
+            </div>
+            <div class="compare-product-spec">
+              <span class="compare-product-spec-label">Bruttomål med emballasje (D x B x H)</span>
+              <span class="compare-product-spec-value">-</span>
+            </div>
+            <div class="compare-product-spec">
+              <span class="compare-product-spec-label">Nettovekt</span>
+              <span class="compare-product-spec-value">-</span>
+            </div>
+            <div class="compare-product-spec">
+              <span class="compare-product-spec-label">Bruttovekt</span>
+              <span class="compare-product-spec-value">-</span>
+            </div>
+            <div class="compare-product-spec">
+              <span class="compare-product-spec-label">Materiale</span>
+              <span class="compare-product-spec-value">-</span>
+            </div>
+            <div class="compare-product-spec">
+              <span class="compare-product-spec-label">Primærfarge</span>
+              <span class="compare-product-spec-value">-</span>
+            </div>
+            <div class="compare-product-spec">
+              <span class="compare-product-spec-label">Sekundærfarger</span>
+              <span class="compare-product-spec-value">-</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -44,48 +78,28 @@
   <div class="favorites-modal" id="favoritesModal">
     <div class="favorites-content">
       <div class="favorites-header">
-        <h2>Mine favoritter <img src="img/Square.svg" alt="Square"></h2>
+        <h2>Mine favoritter</h2>
         <div class="favorites-actions">
+          <button class="select-all-btn">
+            <img src="img/Square.svg" alt="Select All">
+            Marker alle
+          </button>
           <button class="share-list">
             <img src="img/Share.svg" alt="Share">
             Del liste
+          </button>
+          <button class="clear-list">
+            <img src="img/Trash 2.svg" alt="Clear">
+            Slett liste
           </button>
           <button class="close-modal">
             <img src="img/X.svg" alt="Close">
           </button>
         </div>
       </div>
-      
-      <div class="favorites-options">
-        <label class="checkbox-container">
-          <input type="checkbox" id="selectAll">
-          <span class="checkmark"></span>
-          Marker alle
-        </label>
-        <button class="delete-selected">
-          <img src="img/Trash 2.svg" alt="Delete">
-        </button>
-      </div>
 
       <div class="favorites-list">
-        <!-- Приклад структури товару в улюблених -->
-        <div class="favorite-item" data-product-id="1">
-          <div class="favorite-item-content">
-            <img src="img/product1.jpg" alt="Product 1" class="product-image">
-            <div class="product-info">
-              <h3 class="product-name">Product Name</h3>
-              <div class="product-price">999 kr</div>
-            </div>
-            <div class="favorite-item-actions">
-              <button class="compare-from-favorites">
-                <img src="img/scales.svg" alt="Sammenlign">
-              </button>
-              <button class="remove-from-favorites">
-                <img src="img/Trash 2.svg" alt="Fjern">
-              </button>
-            </div>
-          </div>
-        </div>
+        <!-- Product cards will be added here dynamically -->
       </div>
     </div>
   </div>
@@ -495,7 +509,7 @@
             <img src="img/favorite.svg" alt="Add to favorites">
           </button>
         </div>
-        <img src="img/samsung-s23.png" alt="Samsung S23">
+        <img src="img/Samsung Galaxy S23.avif" alt="Samsung S23">
         <div class="product-info">
           <h3>Samsung Galaxy S23</h3>
           <div class="rating" data-rating="5">
@@ -520,7 +534,7 @@
             <img src="img/favorite.svg" alt="Add to favorites">
           </button>
         </div>
-        <img src="img/pixel8.png" alt="Google Pixel 8">
+        <img src="img/Google Pixel 8.png" alt="Google Pixel 8">
         <div class="product-info">
           <h3>Google Pixel 8</h3>
           <div class="rating" data-rating="4">
@@ -545,7 +559,7 @@
             <img src="img/favorite.svg" alt="Add to favorites">
           </button>
         </div>
-        <img src="img/surface.png" alt="Surface Laptop">
+        <img src="img/Surface Laptop 5.png" alt="Surface Laptop">
         <div class="product-info">
           <h3>Surface Laptop 5</h3>
           <div class="rating" data-rating="5">
@@ -570,7 +584,7 @@
             <img src="img/favorite.svg" alt="Add to favorites">
           </button>
         </div>
-        <img src="img/watch.png" alt="Apple Watch">
+        <img src="img/apple-watch-series-9.png" alt="Apple Watch">
         <div class="product-info">
           <h3>Apple Watch Series 9</h3>
           <div class="rating" data-rating="4">
@@ -607,7 +621,7 @@
             <img src="img/favorite.svg" alt="Add to favorites">
           </button>
         </div>
-        <img src="img/nokia.png" alt="Nokia">
+        <img src="img/Nokia 105.avif" alt="Nokia">
         <div class="product-info">
           <h3>Nokia 105</h3>
           <div class="rating" data-rating="4">
@@ -632,9 +646,9 @@
             <img src="img/favorite.svg" alt="Add to favorites">
           </button>
         </div>
-        <img src="img/earbuds.png" alt="Earbuds">
+        <img src="img/boat-airdopes-138-tws-earbuds-black.webp" alt="Earbuds">
         <div class="product-info">
-          <h3>TWS Earbuds</h3>
+          <h3>BoAt Airdopes 138 TWS Earbuds</h3>
           <div class="rating" data-rating="4">
             <div class="stars">
               <span class="star" data-value="1">☆</span>
@@ -657,7 +671,7 @@
             <img src="img/favorite.svg" alt="Add to favorites">
           </button>
         </div>
-        <img src="img/powerbank.png" alt="Powerbank">
+        <img src="img/20000mAh Powerbank.webp" alt="Powerbank">
         <div class="product-info">
           <h3>20000mAh Powerbank</h3>
           <div class="rating" data-rating="5">
@@ -682,7 +696,7 @@
             <img src="img/favorite.svg" alt="Add to favorites">
           </button>
         </div>
-        <img src="img/charger.png" alt="USB Charger">
+        <img src="img/65W USB-C Lader.webp" alt="USB Charger">
         <div class="product-info">
           <h3>65W USB-C Lader</h3>
           <div class="rating" data-rating="4">
