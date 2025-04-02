@@ -5,9 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Neas Shop</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="compare.css">
   <link rel="icon" type="img/neas" href="img/neas-symbol-pine-green.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 </head>
 <body>
+
+  <!-- Модальне вікно порівняння -->
+  <div class="compare-modal" id="compareModal">
+    <div class="compare-modal-content">
+      <div class="compare-header">
+        <h2 class="compare-title">Sammenligning av produkter</h2>
+        <div class="compare-actions">
+          <button class="compare-share">
+            <img src="img/Share.svg" alt="Del">
+            Del liste
+          </button>
+          <button class="compare-clear">Tøm listen</button>
+        </div>
+      </div>
+      <div class="compare-table-container">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Egenskap</th>
+              <!-- Товари будуть додані динамічно -->
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Дані будуть додані динамічно -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
   <!-- Модальне вікно для обраних товарів -->
   <div class="favorites-modal" id="favoritesModal">
@@ -37,7 +68,24 @@
       </div>
 
       <div class="favorites-list">
-        <!-- Тут будуть додаватися обрані товари -->
+        <!-- Приклад структури товару в улюблених -->
+        <div class="favorite-item" data-product-id="1">
+          <div class="favorite-item-content">
+            <img src="img/product1.jpg" alt="Product 1" class="product-image">
+            <div class="product-info">
+              <h3 class="product-name">Product Name</h3>
+              <div class="product-price">999 kr</div>
+            </div>
+            <div class="favorite-item-actions">
+              <button class="compare-from-favorites">
+                <img src="img/scales.svg" alt="Sammenlign">
+              </button>
+              <button class="remove-from-favorites">
+                <img src="img/Trash 2.svg" alt="Fjern">
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -118,9 +166,10 @@
         </div>
         
         <div class="nav-item">
-          <a href="#">
+          <a href="#" id="compareLink">
             <img src="img/scales.svg" alt="Skalaer">
             <span>Skalaer</span>
+            <span class="compare-counter">0</span>
           </a>
         </div>
         
@@ -609,5 +658,6 @@
     </div>
   </footer>
   <script src="script.js"></script>
+  <script src="compare.js"></script>
 </body>
 </html>
