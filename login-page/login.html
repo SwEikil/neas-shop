@@ -52,7 +52,10 @@
                 <form id="mobile-form">
                     <div class="form-group">
                         <label for="phone">Skriv inn ditt mobilnummer</label>
-                        <input type="tel" id="phone" name="phone" required>
+                        <div class="phone-input-container">
+                            <div class="country-code">+47</div>
+                            <input type="tel" id="phone" name="phone" required>
+                        </div>
                     </div>
                     
                     <div class="form-group verification-code" style="display: none;">
@@ -78,10 +81,6 @@
         
         <div class="register-link">
             <p>Er du ikke kunde? <a href="#">Klikk her for å opprette konto</a></p>
-        </div>
-        
-        <div class="chat-icon">
-            <i class="fas fa-comments"></i>
         </div>
     </div>
     

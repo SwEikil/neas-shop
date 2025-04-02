@@ -15,20 +15,20 @@ const mobileVerificationCode = document.querySelector('#mobile-tab .verification
 // Tab Switching Functionality
 tabBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-        // Remove active class from all buttons
-        tabBtns.forEach(b => b.classList.remove('active'));
+        const tabId = btn.getAttribute('data-tab');
+        const targetTab = document.getElementById(`${tabId}-tab`);
         
-        // Add active class to clicked button
+        // Remove active class from all buttons and add to current
+        tabBtns.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         
-        // Hide all tab contents
+        // Switch tab content
         tabContents.forEach(content => {
+            content.classList.remove('active');
             content.style.display = 'none';
         });
-        
-        // Show the selected tab content
-        const tabId = btn.getAttribute('data-tab');
-        document.getElementById(`${tabId}-tab`).style.display = 'block';
+        targetTab.style.display = 'block';
+        targetTab.classList.add('active');
         
         // Reset forms
         resetForms();

@@ -9,6 +9,7 @@
 }
 
 body {
+    padding-top: 70px;
     background-color: #D9D9D9;
     color: #333;
     width: 100%;
@@ -21,6 +22,10 @@ body {
 header {
     background-color: #003D2D;
     width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
 }
 
 .header-container {
@@ -216,9 +221,9 @@ header {
 .categories-container {
     max-width: 1440px;
     margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 20px;
     padding: 0 20px;
 }
 
@@ -345,6 +350,57 @@ header {
 }
 
 /* ---------------- */
+/* PROMO GRID       */
+/* ---------------- */
+.promo-grid {
+    padding: 0 20px;
+    margin-bottom: 40px;
+}
+
+.promo-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.promo-card {
+    position: relative;
+    display: block;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+.promo-card:hover {
+    transform: translateY(-5px);
+}
+
+.promo-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+@media (max-width: 1200px) {
+    .promo-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .promo-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .promo-grid {
+        padding: 0 15px;
+    }
+}
+
+/* ---------------- */
 /* PRODUKT-SEKSJON  */
 /* ---------------- */
 .product-section {
@@ -379,11 +435,51 @@ header {
     height: 100%;
     display: flex;
     flex-direction: column;
+    position: relative;
 }
 
 .product-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.product-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    z-index: 2;
+}
+
+.favorite-btn,
+.scales-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.favorite-btn img,
+.scales-btn img {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.2s ease;
+}
+
+.favorite-btn:hover img,
+.scales-btn:hover img {
+    transform: scale(1.1);
+}
+
+.product-card.in-favorites .favorite-btn img {
+    content: url('img/fill-heart.svg');
 }
 
 .product-card img {
@@ -720,14 +816,20 @@ footer {
     }
     
     .categories-container {
+        display: flex;
         overflow-x: auto;
-        justify-content: flex-start;
-        gap: 30px;
+        gap: 40px;
         padding: 0 15px;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    
+    .categories-container::-webkit-scrollbar {
+        display: none;
     }
     
     .category-link {
-        flex-shrink: 0;
+        flex: 0 0 auto;
     }
     
     .product-grid {
@@ -820,4 +922,195 @@ footer {
     .links-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* ---------------- */
+/* MODAL STYLES     */
+/* ---------------- */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 998;
+}
+
+.favorites-modal {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 12px;
+    z-index: 999;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.favorites-content {
+    padding: 24px;
+}
+
+.favorites-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.favorites-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.favorites-header h2 img {
+    width: 16px;
+    height: 16px;
+}
+
+.favorites-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.share-list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    color: #333;
+}
+
+.share-list img {
+    width: 16px;
+    height: 16px;
+}
+
+.close-modal {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.close-modal img {
+    width: 16px;
+    height: 16px;
+}
+
+.favorites-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.delete-selected {
+    background: none;
+    border: none;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+    padding: 4px;
+}
+
+.delete-selected img {
+    width: 16px;
+    height: 16px;
+}
+
+.delete-selected:hover {
+    opacity: 1;
+}
+
+.favorites-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.favorites-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: #666;
+    font-size: 14px;
+    grid-column: 1 / -1;
+}
+
+.checkmark {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #ddd;
+    border-radius: 3px;
+    position: relative;
+}
+
+/* Стилі для чекбоксів */
+.checkbox-container input {
+    display: none;
+}
+
+.checkbox-container input:checked + .checkmark {
+    background-color: #0D3A2D;
+    border-color: #0D3A2D;
+}
+
+.checkbox-container input:checked + .checkmark:after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Медіа-запити для модального вікна */
+@media (max-width: 768px) {
+    .favorites-modal {
+        width: 95%;
+        max-height: 95vh;
+    }
+    
+    .favorites-list {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+}
+
+.add-to-cart {
+    display: none;
+}
+
+.product-info {
+    margin-top: 15px;
+}
+
+.product-card img {
+    margin-bottom: 0;
 }

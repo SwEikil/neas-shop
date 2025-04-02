@@ -7,7 +7,7 @@
 }
 
 body {
-    background-color: #003D2D;
+    background-color: #0D3A2D;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -39,14 +39,14 @@ body {
 
 .header-logo h2 {
     color: white;
-    font-size: 1.2rem;
-    font-weight: 500;
+    font-size: 1.5rem;
+    font-weight: normal;
 }
 
 /* Login Box Styles */
 .login-box {
     background-color: white;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 30px;
     width: 100%;
     max-width: 450px;
@@ -57,74 +57,115 @@ body {
 /* Tabs Styles */
 .tabs {
     display: flex;
-    margin-bottom: 20px;
-    border-radius: 25px;
+    margin-bottom: 30px;
+    border-radius: 70px;
     overflow: hidden;
     background-color: #f5f5f5;
+    padding: 3px;
 }
 
 .tab-btn {
     flex: 1;
-    padding: 12px 0;
+    padding: 15px 0;
     border: none;
     background-color: transparent;
     cursor: pointer;
     font-size: 1rem;
-    transition: background-color 0.3s;
-    outline: none;
+    transition: all 0.3s ease;
+    color: #666;
+    font-weight: 500;
+    border-radius: 70px;
 }
 
 .tab-btn.active {
-    background-color: #0e3b31;
+    background-color: #0D3A2D;
     color: white;
 }
 
 /* Form Styles */
 .form-group {
-    margin-bottom: 20px;
+    margin-bottom: 25px;
 }
 
 .form-group label {
     display: block;
-    margin-bottom: 8px;
-    font-size: 0.9rem;
-    color: #555;
+    margin-bottom: 10px;
+    font-size: 1rem;
+    color: #333;
+    font-weight: 500;
 }
 
 .form-group input {
     width: 100%;
-    padding: 12px;
+    padding: 15px;
     border: 1px solid #ddd;
-    border-radius: 5px;
+    border-radius: 8px;
     font-size: 1rem;
     outline: none;
-    transition: border-color 0.3s;
+    transition: border-color 0.3s ease;
 }
 
 .form-group input:focus {
-    border-color: #0e3b31;
+    border-color: #0D3A2D;
+}
+
+/* Phone Input Styles */
+.phone-input-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.country-code {
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #fff;
+    font-size: 1rem;
+    color: #333;
 }
 
 /* Button Styles */
 .btn {
     width: 100%;
-    padding: 12px;
+    padding: 15px;
     border: none;
-    border-radius: 25px;
+    border-radius: 8px;
     font-size: 1rem;
+    font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.3s;
-    margin-bottom: 15px;
+    transition: background-color 0.3s ease;
+    margin-bottom: 20px;
     outline: none;
 }
 
 .primary-btn {
-    background-color: #0e3b31;
+    background-color: #0D3A2D;
     color: white;
 }
 
 .primary-btn:hover {
-    background-color: #0a2a23;
+    background-color: #0A2A21;
+}
+
+/* Divider Styles */
+.divider {
+    display: flex;
+    align-items: center;
+    margin: 25px 0;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    flex: 1;
+    border-bottom: 1px solid #ddd;
+}
+
+.divider span {
+    padding: 0 15px;
+    color: #666;
+    font-size: 1rem;
 }
 
 /* Vipps Button Styles */
@@ -140,78 +181,46 @@ body {
     height: auto;
     cursor: pointer;
     display: block;
-}
-
-/* Divider Styles */
-.divider {
-    display: flex;
-    align-items: center;
-    margin: 20px 0;
-}
-
-.divider::before,
-.divider::after {
-    content: "";
-    flex: 1;
-    border-bottom: 1px solid #ddd;
-}
-
-.divider span {
-    padding: 0 10px;
-    color: #777;
-    font-size: 0.9rem;
+    border-radius: 8px;
 }
 
 /* Register Link Styles */
 .register-link {
     text-align: center;
-    margin-top: 15px;
-    margin-bottom: 15px;
-    font-size: 0.9rem;
+    margin-top: 20px;
+    font-size: 1rem;
     color: white;
 }
 
 .register-link a {
     color: white;
-    text-decoration: none;
+    text-decoration: underline;
     font-weight: 500;
 }
 
 .register-link a:hover {
-    text-decoration: underline;
+    text-decoration: none;
 }
 
-/* Chat Icon Styles */
-.chat-icon {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background-color: white;
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-    cursor: pointer;
+/* Tab Content Styles */
+.tab-content {
+    display: none;
 }
 
-.chat-icon i {
-    color: #0e3b31;
-    font-size: 1.5rem;
+.tab-content.active {
+    display: block;
 }
 
 /* Responsive Styles */
 @media (max-width: 768px) {
     .login-box {
-        padding: 20px;
+        padding: 25px;
     }
 }
 
 @media (max-width: 480px) {
     .login-box {
-        padding: 15px;
+        padding: 20px;
     }
     
     .header-logo img {
@@ -219,6 +228,6 @@ body {
     }
     
     .btn {
-        padding: 10px;
+        padding: 12px;
     }
 }

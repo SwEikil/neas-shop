@@ -9,6 +9,42 @@
 </head>
 <body>
 
+  <!-- Модальне вікно для обраних товарів -->
+  <div class="favorites-modal" id="favoritesModal">
+    <div class="favorites-content">
+      <div class="favorites-header">
+        <h2>Mine favoritter <img src="img/Square.svg" alt="Square"></h2>
+        <div class="favorites-actions">
+          <button class="share-list">
+            <img src="img/Share.svg" alt="Share">
+            Del liste
+          </button>
+          <button class="close-modal">
+            <img src="img/X.svg" alt="Close">
+          </button>
+        </div>
+      </div>
+      
+      <div class="favorites-options">
+        <label class="checkbox-container">
+          <input type="checkbox" id="selectAll">
+          <span class="checkmark"></span>
+          Marker alle
+        </label>
+        <button class="delete-selected">
+          <img src="img/Trash 2.svg" alt="Delete">
+        </button>
+      </div>
+
+      <div class="favorites-list">
+        <!-- Тут будуть додаватися обрані товари -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Затемнення фону -->
+  <div class="modal-overlay" id="modalOverlay"></div>
+
   <!-- HEADER / TOPPEN AV SIDEN -->
   <header>
     <div class="header-container">
@@ -167,11 +203,37 @@
     </div>
   </section>
 
+  <!-- РЕКЛАМНИЙ БЛОК -->
+  <section class="promo-grid">
+    <div class="promo-container">
+      <a href="#" class="promo-card">
+        <img src="img/image (1).avif" alt="Forhandleskutt">
+      </a>
+      <a href="#" class="promo-card">
+        <img src="img/image (2).avif" alt="Promo 2">
+      </a>
+      <a href="#" class="promo-card">
+        <img src="img/image (3).avif" alt="Promo 3">
+      </a>
+      <a href="#" class="promo-card">
+        <img src="img/image (4).avif" alt="Promo 4">
+      </a>
+    </div>
+  </section>
+
   <!-- SEKSJON: SALGLEDERE -->
   <section class="product-section">
     <h2 class="section-title">Salgledere</h2>
     <div class="product-grid" data-initial-rows="1">
-      <div class="product-card">
+      <div class="product-card" data-product-id="1">
+        <div class="product-actions">
+          <button class="favorite-btn">
+            <img src="img/favorite.svg" alt="Add to favorites">
+          </button>
+          <button class="scales-btn">
+            <img src="img/scales.svg" alt="Compare">
+          </button>
+        </div>
         <img src="img/iphone14.png" alt="iPhone 14">
         <div class="product-info">
           <h3>iPhone 14</h3>

@@ -243,3 +243,134 @@ function toggleSearch() {
     console.log('Rating saved:', value);
   }
   
+  // Favorites Functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    const favoritesModal = document.getElementById('favoritesModal');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const favoriteBtn = document.querySelector('.nav-item a[href="#"]');
+    const closeModalBtn = document.querySelector('.close-modal');
+    const selectAllCheckbox = document.getElementById('selectAll');
+    const deleteSelectedBtn = document.querySelector('.delete-selected');
+    const favoritesList = document.querySelector('.favorites-list');
+    const favoriteBtns = document.querySelectorAll('.favorite-btn');
+
+    // Функція для перевірки та відображення порожнього стану
+    function checkEmptyState() {
+        const productCards = favoritesList.querySelectorAll('.product-card');
+        const hasItems = productCards.length > 0;
+        const existingEmptyMessage = favoritesList.querySelector('.favorites-empty');
+        
+        if (!hasItems) {
+            if (!existingEmptyMessage) {
+                const emptyMessage = document.createElement('div');
+                emptyMessage.className = 'favorites-empty';
+                emptyMessage.textContent = 'Du har ikke lagt til noen produkter i favorittene dine ennå!';
+                favoritesList.appendChild(emptyMessage);
+            }
+            selectAllCheckbox.disabled = true;
+            deleteSelectedBtn.style.visibility = 'hidden';
+        } else {
+            if (existingEmptyMessage) {
+                existingEmptyMessage.remove();
+            }
+            selectAllCheckbox.disabled = false;
+            deleteSelectedBtn.style.visibility = 'visible';
+        }
+    }
+
+    // Відкриття модального вікна
+    favoriteBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        favoritesModal.style.display = 'block';
+        modalOverlay.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+        checkEmptyState();
+    });
+    
+    // Закриття модального вікна
+    function closeModal() {
+        favoritesModal.style.display = 'none';
+        modalOverlay.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+    
+    closeModalBtn.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', closeModal);
+    
+    // Вибір всіх товарів
+    selectAllCheckbox.addEventListener('change', function() {
+        const checkboxes = favoritesList.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+    });
+    
+    // Видалення вибраних товарів
+    deleteSelectedBtn.addEventListener('click', function() {
+        const selectedItems = favoritesList.querySelectorAll('input[type="checkbox"]:checked');
+        selectedItems.forEach(item => {
+            const card = item.closest('.product-card');
+            const productId = card.dataset.productId;
+            
+            // Знаходимо відповідну картку в основному списку та оновлюємо її стан
+            const mainCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+            if (mainCard) {
+                mainCard.classList.remove('in-favorites');
+                const heartIcon = mainCard.querySelector('.favorite-btn img');
+                heartIcon.src = 'img/favorite.svg';
+            }
+            
+            card.remove();
+        });
+        
+        selectAllCheckbox.checked = false;
+        checkEmptyState();
+    });
+
+    // Додавання/видалення з обраного
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.favorite-btn')) {
+            e.stopPropagation();
+            const btn = e.target.closest('.favorite-btn');
+            const card = btn.closest('.product-card');
+            const heartIcon = btn.querySelector('img');
+            const isFavorite = card.classList.toggle('in-favorites');
+            
+            if (isFavorite) {
+                heartIcon.src = 'img/fill-heart.svg';
+                addToFavorites(card);
+            } else {
+                heartIcon.src = 'img/favorite.svg';
+                removeFromFavorites(card);
+            }
+        }
+    });
+
+    // Додавання товару до списку обраного
+    function addToFavorites(card) {
+        // Перевіряємо, чи товар вже не доданий
+        const existingCard = favoritesList.querySelector(`.product-card[data-product-id="${card.dataset.productId}"]`);
+        if (existingCard) return;
+
+        const clone = card.cloneNode(true);
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        clone.insertBefore(checkbox, clone.firstChild);
+
+        favoritesList.appendChild(clone);
+        checkEmptyState();
+    }
+    
+    // Видалення товару зі списку обраного
+    function removeFromFavorites(card) {
+        const favoriteCard = favoritesList.querySelector(`.product-card[data-product-id="${card.dataset.productId}"]`);
+        if (favoriteCard) {
+            favoriteCard.remove();
+            checkEmptyState();
+        }
+    }
+
+    // Перевіряємо початковий стан
+    checkEmptyState();
+  });
+  
