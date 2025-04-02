@@ -471,6 +471,7 @@ header {
 .favorite-btn img {
     width: 16px;
     height: 16px;
+    margin-top: 10px;
 }
 
 .favorite-btn:hover,
