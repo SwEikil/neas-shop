@@ -334,12 +334,19 @@ function toggleSearch() {
             const btn = e.target.closest('.favorite-btn');
             const card = btn.closest('.product-card');
             const heartIcon = btn.querySelector('img');
-            const isFavorite = card.classList.toggle('in-favorites');
+            const productId = card.dataset.productId;
             
-            if (isFavorite) {
+            // Check if the card is in favorites list
+            const favoriteCard = favoritesList.querySelector(`.product-card[data-product-id="${productId}"]`);
+            
+            if (!favoriteCard) {
+                // Add to favorites
+                card.classList.add('in-favorites');
                 heartIcon.src = 'img/fill-heart.svg';
                 addToFavorites(card);
             } else {
+                // Remove from favorites
+                card.classList.remove('in-favorites');
                 heartIcon.src = 'img/favorite.svg';
                 removeFromFavorites(card);
             }
@@ -348,8 +355,9 @@ function toggleSearch() {
 
     // Додавання товару до списку обраного
     function addToFavorites(card) {
+        const productId = card.dataset.productId;
         // Перевіряємо, чи товар вже не доданий
-        const existingCard = favoritesList.querySelector(`.product-card[data-product-id="${card.dataset.productId}"]`);
+        const existingCard = favoritesList.querySelector(`.product-card[data-product-id="${productId}"]`);
         if (existingCard) return;
 
         const clone = card.cloneNode(true);
@@ -357,15 +365,29 @@ function toggleSearch() {
         checkbox.type = 'checkbox';
         clone.insertBefore(checkbox, clone.firstChild);
 
+        // Update heart icon in the cloned card
+        const clonedHeartIcon = clone.querySelector('.favorite-btn img');
+        clonedHeartIcon.src = 'img/fill-heart.svg';
+
         favoritesList.appendChild(clone);
         checkEmptyState();
     }
     
     // Видалення товару зі списку обраного
     function removeFromFavorites(card) {
-        const favoriteCard = favoritesList.querySelector(`.product-card[data-product-id="${card.dataset.productId}"]`);
+        const productId = card.dataset.productId;
+        const favoriteCard = favoritesList.querySelector(`.product-card[data-product-id="${productId}"]`);
         if (favoriteCard) {
             favoriteCard.remove();
+            
+            // Update the main card's heart icon
+            const mainCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+            if (mainCard) {
+                mainCard.classList.remove('in-favorites');
+                const heartIcon = mainCard.querySelector('.favorite-btn img');
+                heartIcon.src = 'img/favorite.svg';
+            }
+            
             checkEmptyState();
         }
     }
