@@ -272,49 +272,75 @@ function toggleSearch() {
     closeModalBtn.addEventListener('click', closeModal);
     modalOverlay.addEventListener('click', closeModal);
     
-    // Select all functionality
-    selectAllBtn.addEventListener('click', function() {
-        const selectBtns = favoritesList.querySelectorAll('.select-btn');
-        const isAllSelected = Array.from(selectBtns).every(btn => 
-            btn.querySelector('img').src.includes('Check square.svg')
-        );
+    // Clear list button functionality
+    document.querySelector('.clear-list').addEventListener('click', function() {
+        const cards = favoritesList.querySelectorAll('.product-card');
+        const selectedCards = favoritesList.querySelectorAll('.select-btn img[src*="Check square.svg"]');
         
-        selectBtns.forEach(btn => {
-            const img = btn.querySelector('img');
-            img.src = isAllSelected ? 'img/Square.svg' : 'img/Check square.svg';
-        });
-        
+        if (selectedCards.length > 0) {
+            // Remove only selected cards
+            selectedCards.forEach(img => {
+                const card = img.closest('.product-card');
+                const productId = card.dataset.productId;
+                const mainCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+                if (mainCard) {
+                    mainCard.classList.remove('in-favorites');
+                    const heartIcon = mainCard.querySelector('.favorite-btn img');
+                    heartIcon.src = 'img/favorite.svg';
+                }
+                card.remove();
+            });
+        } else {
+            // Remove all cards
+            cards.forEach(card => {
+                const productId = card.dataset.productId;
+                const mainCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+                if (mainCard) {
+                    mainCard.classList.remove('in-favorites');
+                    const heartIcon = mainCard.querySelector('.favorite-btn img');
+                    heartIcon.src = 'img/favorite.svg';
+                }
+                card.remove();
+            });
+        }
         updateSelectAllButton();
     });
     
-    // Clear list functionality
-    clearListBtn.addEventListener('click', function() {
-        const cards = favoritesList.querySelectorAll('.product-card');
-        cards.forEach(card => {
-            const productId = card.dataset.productId;
-            const mainCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
-            if (mainCard) {
-                mainCard.classList.remove('in-favorites');
-                const heartIcon = mainCard.querySelector('.favorite-btn img');
-                heartIcon.src = 'img/favorite.svg';
-            }
-            card.remove();
-        });
-        updateSelectAllButton();
+    // Select all button functionality
+    document.querySelector('.select-all-btn').addEventListener('click', function() {
+        const selectAllImg = this.querySelector('img');
+        const isAllSelected = selectAllImg.src.includes('Check square.svg');
+        const selectBtns = favoritesList.querySelectorAll('.select-btn');
+        
+        if (isAllSelected) {
+            // Deselect all
+            selectAllImg.src = 'img/Square.svg';
+            selectBtns.forEach(btn => {
+                btn.querySelector('img').src = 'img/Square.svg';
+            });
+        } else {
+            // Select all
+            selectAllImg.src = 'img/Check square.svg';
+            selectBtns.forEach(btn => {
+                btn.querySelector('img').src = 'img/Check square.svg';
+            });
+        }
     });
     
     // Update select all button state
     function updateSelectAllButton() {
         const selectBtns = favoritesList.querySelectorAll('.select-btn');
+        if (selectBtns.length === 0) {
+            selectAllBtn.querySelector('img').src = 'img/Square.svg';
+            return;
+        }
+        
         const hasSelected = Array.from(selectBtns).some(btn => 
-            btn.querySelector('img').src.includes('Check square.svg')
-        );
-        const isAllSelected = Array.from(selectBtns).every(btn => 
             btn.querySelector('img').src.includes('Check square.svg')
         );
         
         const selectAllImg = selectAllBtn.querySelector('img');
-        selectAllImg.src = hasSelected || isAllSelected ? 'img/Check square.svg' : 'img/Square.svg';
+        selectAllImg.src = hasSelected ? 'img/Check square.svg' : 'img/Square.svg';
     }
     
     // Add to favorites
@@ -325,27 +351,40 @@ function toggleSearch() {
 
         const clone = card.cloneNode(true);
         
-        // Create image container with background
+        // Create image container
         const productImage = clone.querySelector('img');
         const imageContainer = document.createElement('div');
         imageContainer.className = 'product-image-container';
-        const imageBackground = document.createElement('div');
-        imageBackground.className = 'image-background';
         
+        // Move image to container
         imageContainer.appendChild(productImage.cloneNode(true));
-        imageContainer.appendChild(imageBackground);
         productImage.replaceWith(imageContainer);
         
-        // Replace scales icon with trash icon
+        // Add product description if not exists
+        if (!clone.querySelector('.product-description')) {
+            const description = document.createElement('div');
+            description.className = 'product-description';
+            description.textContent = 'Short description';
+            clone.querySelector('.product-info').insertBefore(description, clone.querySelector('.price'));
+        }
+        
+        // Replace scales button with delete button
         const scalesBtn = clone.querySelector('.scales-btn');
         if (scalesBtn) {
-            const trashBtn = document.createElement('button');
-            trashBtn.className = 'delete-btn';
-            trashBtn.innerHTML = '<img src="img/Trash 2.svg" alt="Delete">';
-            scalesBtn.replaceWith(trashBtn);
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.innerHTML = '<img src="img/Trash 2.svg" alt="Delete">';
+            deleteBtn.addEventListener('click', function() {
+                clone.remove();
+                card.classList.remove('in-favorites');
+                const heartIcon = card.querySelector('.favorite-btn img');
+                heartIcon.src = 'img/favorite.svg';
+                updateSelectAllButton();
+            });
+            scalesBtn.replaceWith(deleteBtn);
         }
 
-        // Replace heart icon with square icon
+        // Replace heart icon with checkbox
         const favoriteBtn = clone.querySelector('.favorite-btn');
         if (favoriteBtn) {
             const selectBtn = document.createElement('button');
@@ -359,18 +398,11 @@ function toggleSearch() {
             favoriteBtn.replaceWith(selectBtn);
         }
 
-        // Add purchase button with shopping cart icon
-        const priceElement = clone.querySelector('.price');
-        const priceContainer = document.createElement('div');
-        priceContainer.className = 'price-container';
-        priceContainer.appendChild(priceElement.cloneNode(true));
-        
+        // Add purchase button
         const purchaseBtn = document.createElement('button');
         purchaseBtn.className = 'purchase-btn';
         purchaseBtn.innerHTML = '<img src="img/shopping-trolley-grean.svg" alt="Buy">';
-        priceContainer.appendChild(purchaseBtn);
-        
-        priceElement.replaceWith(priceContainer);
+        clone.appendChild(purchaseBtn);
 
         favoritesList.appendChild(clone);
         updateSelectAllButton();
@@ -453,26 +485,51 @@ function toggleSearch() {
     // Add to compare
     function addToCompare(card) {
         const productId = card.dataset.productId;
-        if (compareItems.find(item => item.id === productId)) return;
+        const existingCard = document.querySelector(`.compare-table-container .product-card[data-product-id="${productId}"]`);
+        if (existingCard) return;
 
-        const productData = {
-            id: productId,
-            name: card.querySelector('.product-info h3').textContent,
-            price: card.querySelector('.price').textContent,
-            image: card.querySelector('img').src,
-            specs: {
-                dimensions: '-',
-                packageDimensions: '-',
-                weight: '-',
-                packageWeight: '-',
-                material: '-',
-                primaryColor: '-',
-                secondaryColors: '-'
-            }
-        };
+        const clone = card.cloneNode(true);
+        
+        // Create image container
+        const productImage = clone.querySelector('img');
+        const imageContainer = document.createElement('div');
+        imageContainer.className = 'product-image-container';
+        
+        // Move image to container
+        imageContainer.appendChild(productImage.cloneNode(true));
+        productImage.replaceWith(imageContainer);
+        
+        // Add product description if not exists
+        if (!clone.querySelector('.product-description')) {
+            const description = document.createElement('div');
+            description.className = 'product-description';
+            description.textContent = 'Short description';
+            clone.querySelector('.product-info').insertBefore(description, clone.querySelector('.price'));
+        }
+        
+        // Replace heart button with delete button
+        const favoriteBtn = clone.querySelector('.favorite-btn');
+        if (favoriteBtn) {
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.innerHTML = '<img src="img/Trash 2.svg" alt="Delete">';
+            deleteBtn.addEventListener('click', function() {
+                clone.remove();
+                card.classList.remove('in-compare');
+                const scalesIcon = card.querySelector('.scales-btn img');
+                scalesIcon.src = 'img/scales.svg';
+                updateCompareCounter();
+            });
+            favoriteBtn.replaceWith(deleteBtn);
+        }
 
-        compareItems.push(productData);
-        renderCompareItem(productData);
+        // Add purchase button
+        const purchaseBtn = document.createElement('button');
+        purchaseBtn.className = 'purchase-btn';
+        purchaseBtn.innerHTML = '<img src="img/shopping-trolley-grean.svg" alt="Buy">';
+        clone.appendChild(purchaseBtn);
+
+        document.querySelector('.compare-table-container').appendChild(clone);
         updateCompareCounter();
     }
 
