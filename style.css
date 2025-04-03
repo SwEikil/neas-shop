@@ -1138,7 +1138,6 @@ footer {
 .compare-list .purchase-btn img {
     width: 24px;
     height: 24px;
-    filter: invert(10%) sepia(39%) saturate(2381%) hue-rotate(134deg) brightness(94%) contrast(104%);
 }
 
 .favorites-list .delete-btn,
@@ -1495,9 +1494,9 @@ footer {
 }
 
 .favorites-list .purchase-btn img {
-    width: 24px;
-    height: 24px;
-    filter: invert(10%) sepia(39%) saturate(2381%) hue-rotate(134deg) brightness(94%) contrast(104%);
+    width: 27px;
+    height: 27px;
+    margin-top: 12px;
 }
 
 /* Стан активної картки в основному контенті */
