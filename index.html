@@ -10,7 +10,40 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 </head>
 <body>
+  <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js"></script>
 
+  <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-storage.js"></script>
+  <script type="module"> // Используем type="module" для import/export
+    // 1. Импортируем функцию инициализации
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+    // Добавьте импорты для других сервисов, если нужно будет получить к ним доступ прямо здесь
+    // import { getAuth } from "...";
+    // import { getFirestore } from "...";
+    // import { getStorage } from "...";
+
+    // 2. Вставьте сюда ваш объект firebaseConfig, полученный на Шаге 2
+    const firebaseConfig = {
+      apiKey: "ВАШ_API_KEY",
+      authDomain: "ВАШ_PROJECT_ID.firebaseapp.com",
+      projectId: "ВАШ_PROJECT_ID",
+      storageBucket: "ВАШ_PROJECT_ID.appspot.com",
+      messagingSenderId: "ВАШ_SENDER_ID",
+      appId: "ВАШ_APP_ID"
+    };
+
+    // 3. Инициализируйте Firebase
+    const app = initializeApp(firebaseConfig);
+    console.log("Firebase initialisert via CDN!"); // Лог: Firebase инициализирован через CDN!
+
+    // Теперь переменная 'app' доступна, и вы можете получить доступ к сервисам
+    // в других ваших скриптах, импортируя их и вызывая getAuth(app), getFirestore(app) и т.д.
+    // Либо, если не используете модули, можно сделать их глобальными (не рекомендуется):
+    // window.firebaseApp = app;
+  </script>
+
+  ```
   <!-- Модальне вікно порівняння -->
   <div class="compare-modal" id="compareModal">
     <div class="compare-modal-content">
