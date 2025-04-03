@@ -54,45 +54,39 @@ function resetForms() {
 }
 
 // Email Verification Process
-sendCodeBtn.addEventListener('click', () => {
-    // Validate email
-    if (!validateEmail(emailInput.value)) {
-        alert('Vennligst skriv inn en gyldig e-postadresse');
+sendCodeBtn.addEventListener('click', async () => {
+    const email = emailInput.value.trim();
+    if (!email) {
+        alert('Vennligst skriv inn din e-postadresse');
         return;
     }
     
-    // Simulate sending verification code
-    simulateSendingCode(emailInput.value);
-    
-    // Show verification code field
-    emailVerificationCode.style.display = 'block';
-    
-    // Hide send code button
-    sendCodeBtn.style.display = 'none';
-    
-    // Show login button
-    loginBtn.style.display = 'block';
+    try {
+        await sendEmailVerificationCode(email);
+        document.querySelector('.verification-code').style.display = 'block';
+        sendCodeBtn.style.display = 'none';
+        loginBtn.style.display = 'block';
+    } catch (error) {
+        alert(handleAuthError(error));
+    }
 });
 
 // Mobile Verification Process
-sendMobileCodeBtn.addEventListener('click', () => {
-    // Validate phone number
-    if (!validatePhone(phoneInput.value)) {
-        alert('Vennligst skriv inn et gyldig mobilnummer');
+sendMobileCodeBtn.addEventListener('click', async () => {
+    const phoneNumber = '+47' + phoneInput.value.trim();
+    if (!phoneNumber) {
+        alert('Vennligst skriv inn ditt telefonnummer');
         return;
     }
     
-    // Simulate sending verification code
-    simulateSendingCode(phoneInput.value);
-    
-    // Show verification code field
-    mobileVerificationCode.style.display = 'block';
-    
-    // Hide send code button
-    sendMobileCodeBtn.style.display = 'none';
-    
-    // Show login button
-    mobileLoginBtn.style.display = 'block';
+    try {
+        confirmationResult = await sendPhoneVerificationCode(phoneNumber);
+        document.querySelector('#mobile-tab .verification-code').style.display = 'block';
+        sendMobileCodeBtn.style.display = 'none';
+        mobileLoginBtn.style.display = 'block';
+    } catch (error) {
+        alert(handleAuthError(error));
+    }
 });
 
 // Email Login Form Submission
@@ -164,4 +158,100 @@ function simulateLogin(identifier, code) {
 window.addEventListener('DOMContentLoaded', () => {
     // Trigger click on the email tab button to initialize the page
     tabBtns[0].click();
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Tab switching functionality
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const tabId = button.getAttribute('data-tab');
+            
+            // Update active tab button
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            
+            // Show corresponding tab content
+            tabContents.forEach(content => {
+                content.style.display = content.id === `${tabId}-tab` ? 'block' : 'none';
+            });
+        });
+    });
+    
+    // Email login form
+    const emailForm = document.getElementById('login-form');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('login-btn');
+    
+    // Phone login form
+    const phoneForm = document.getElementById('mobile-form');
+    const phoneInput = document.getElementById('phone');
+    const mobileCodeInput = document.getElementById('mobile-code');
+    const sendMobileCodeBtn = document.getElementById('send-mobile-code-btn');
+    const mobileLoginBtn = document.getElementById('mobile-login-btn');
+    
+    // Add reCAPTCHA container for phone verification
+    const recaptchaContainer = document.createElement('div');
+    recaptchaContainer.id = 'recaptcha-container';
+    recaptchaContainer.style.display = 'none';
+    document.querySelector('.login-box').appendChild(recaptchaContainer);
+    
+    // Email login form submission
+    emailForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const email = emailInput.value.trim();
+        const password = passwordInput.value.trim();
+        
+        if (!email || !password) {
+            alert('Vennligst fyll ut alle felt');
+            return;
+        }
+        
+        try {
+            await signInWithEmail(email, password);
+            // Firebase will handle the redirect through onAuthStateChanged
+        } catch (error) {
+            alert(handleAuthError(error));
+        }
+    });
+    
+    // Phone verification
+    let confirmationResult = null;
+    
+    sendMobileCodeBtn.addEventListener('click', async () => {
+        const phoneNumber = '+47' + phoneInput.value.trim();
+        if (!phoneNumber) {
+            alert('Vennligst skriv inn ditt telefonnummer');
+            return;
+        }
+        
+        try {
+            confirmationResult = await sendPhoneVerificationCode(phoneNumber);
+            document.querySelector('#mobile-tab .verification-code').style.display = 'block';
+            sendMobileCodeBtn.style.display = 'none';
+            mobileLoginBtn.style.display = 'block';
+        } catch (error) {
+            alert(handleAuthError(error));
+        }
+    });
+    
+    mobileLoginBtn.addEventListener('click', async () => {
+        const code = mobileCodeInput.value.trim();
+        
+        if (!code) {
+            alert('Vennligst skriv inn verifiseringskoden');
+            return;
+        }
+        
+        try {
+            await verifyPhoneCode(confirmationResult, code);
+            // Firebase will handle the redirect through onAuthStateChanged
+        } catch (error) {
+            alert(handleAuthError(error));
+        }
+    });
 });
