@@ -1,8 +1,17 @@
 {
   "hosting": {
     "site": "neas-46a46-d4a3a",
-
     "public": "public",
-    ...
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
   }
 }
