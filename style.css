@@ -484,13 +484,8 @@ header {
     transform: scale(1.1);
 }
 
-.favorite-btn:hover img,
-.scales-btn:hover img {
-    transform: scale(1.1);
-}
-
-.product-card.in-favorites .favorite-btn img {
-    content: url('img/fill-heart.svg');
+.product-card.in-compare .scales-btn img {
+    content: url('img/scales-active.svg');
 }
 
 .product-card img {
@@ -1096,6 +1091,7 @@ footer {
     margin-bottom: 8px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -1500,10 +1496,6 @@ footer {
 }
 
 /* Стан активної картки в основному контенті */
-.product-card.in-favorites .favorite-btn img {
-    content: url('img/fill-heart.svg');
-}
-
 .product-card.in-compare .scales-btn img {
     content: url('img/scales-active.svg');
 }
@@ -1525,4 +1517,12 @@ footer {
 .checkbox-container,
 .favorites-options {
     display: none;
+}
+
+.favorites-list .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+    font-size: 16px;
+    grid-column: 1 / -1;
 }

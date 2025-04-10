@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - NEAS</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <header class="admin-header">
+            <h1>Admin Panel</h1>
+            <nav class="admin-nav">
+                <button class="nav-btn active" data-tab="products">Produkter</button>
+                <button class="nav-btn" data-tab="categories">Kategorier</button>
+                <button class="nav-btn" data-tab="orders">Bestillinger</button>
+            </nav>
+        </header>
+        
+        <main class="admin-main">
+            <!-- Products Tab -->
+            <section class="admin-section active" id="products">
+                <div class="section-header">
+                    <h2>Administrer Produkter</h2>
+                    <button class="add-product-btn">Legg til produkt</button>
+                </div>
+                
+                <div class="product-form-container" style="display: none;">
+                    <form id="productForm" class="product-form">
+                        <div class="form-group">
+                            <label for="productName">Produktnavn</label>
+                            <input type="text" id="productName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productCategory">Kategori</label>
+                            <select id="productCategory" required>
+                                <option value="">Velg kategori</option>
+                                <option value="OUTLET">OUTLET</option>
+                                <option value="PC & MONITOR">PC & MONITOR</option>
+                                <option value="HVITEVARER">HVITEVARER</option>
+                                <option value="TV & SMARTE HJEM">TV & SMARTE HJEM</option>
+                                <option value="MOBIL & NETTBRETT">MOBIL & NETTBRETT</option>
+                                <option value="GAMING">GAMING</option>
+                                <option value="HJEM & KJØKKENUTSTYR">HJEM & KJØKKENUTSTYR</option>
+                                <option value="KJØKKEN & VASKEROM">KJØKKEN & VASKEROM</option>
+                                <option value="PERSONLIG PLEIE">PERSONLIG PLEIE</option>
+                                <option value="Mobil og smartklokker">Mobil og smartklokker</option>
+                                <option value="PC, datautstyr og kontor">PC, datautstyr og kontor</option>
+                                <option value="TV, lyd og smarte hjem">TV, lyd og smarte hjem</option>
+                                <option value="Gaming">Gaming</option>
+                                <option value="PC-komponenter">PC-komponenter</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="productPrice">Pris (NOK)</label>
+                            <input type="number" id="productPrice" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productDescription">Beskrivelse</label>
+                            <textarea id="productDescription" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="productImage">Produktbilde</label>
+                            <input type="file" id="productImage" accept="image/*" required>
+                            <div class="image-preview"></div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="save-btn">Lagre produkt</button>
+                            <button type="button" class="cancel-btn">Avbryt</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="products-list">
+                    <div class="products-grid">
+                        <!-- Products will be loaded here dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Categories Tab -->
+            <section class="admin-section" id="categories">
+                <div class="section-header">
+                    <h2>Administrer Kategorier</h2>
+                    <button class="add-category-btn">Legg til kategori</button>
+                </div>
+                
+                <div class="category-form-container" style="display: none;">
+                    <form id="categoryForm" class="category-form">
+                        <div class="form-group">
+                            <label for="categoryName">Kategorinavn</label>
+                            <input type="text" id="categoryName" required>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="save-btn">Lagre kategori</button>
+                            <button type="button" class="cancel-btn">Avbryt</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="categories-list">
+                    <!-- Categories will be loaded here dynamically -->
+                </div>
+            </section>
+
+            <!-- Orders Tab -->
+            <section class="admin-section" id="orders">
+                <div class="section-header">
+                    <h2>Bestillinger</h2>
+                </div>
+                <div class="orders-list">
+                    <!-- Orders will be loaded here dynamically -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+        import { 
+            getFirestore, 
+            collection, 
+            addDoc, 
+            updateDoc, 
+            doc, 
+            getDocs, 
+            query, 
+            orderBy, 
+            serverTimestamp, 
+            getDoc, 
+            deleteDoc,
+            setDoc,
+            initializeFirestore,
+            onSnapshot
+        } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
+        import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCH4GmUe1lNR_RD4HxGY8K3e9Nv91EsOI0",
+            authDomain: "neas-46a46.firebaseapp.com",
+            projectId: "neas-46a46",
+            storageBucket: "neas-46a46.firebasestorage.app",
+            messagingSenderId: "199184712416",
+            appId: "1:199184712416:web:47633c6a74ea57e3884685",
+            measurementId: "G-BQ2YLVKE2E"
+        };
+
+        try {
+            // Ініціалізація Firebase
+            const app = initializeApp(firebaseConfig);
+            console.log('Firebase App ініціалізовано успішно');
+
+            // Ініціалізація Firestore з базовими налаштуваннями
+            const db = initializeFirestore(app, {
+                experimentalForceLongPolling: true,
+                useFetchStreams: false,
+                cacheSizeBytes: 40000000,
+                ignoreUndefinedProperties: true
+            });
+
+            // Додаємо слухач стану підключення
+            const unsubscribe = onSnapshot(doc(db, 'test', 'connection'), 
+                () => {
+                    console.log('Підключено до Firestore');
+                }, 
+                (error) => {
+                    console.error('Помилка підключення:', error);
+                    // Спроба перепідключення
+                    const retryConnection = async () => {
+                        try {
+                            await db.enableNetwork();
+                            console.log('Перепідключення успішне');
+                        } catch (err) {
+                            console.error('Помилка перепідключення:', err);
+                            setTimeout(retryConnection, 5000);
+                        }
+                    };
+                    retryConnection();
+                }
+            );
+
+            console.log('Firestore ініціалізовано успішно');
+
+            // Ініціалізація Storage
+            const storage = getStorage(app);
+            console.log('Firebase Storage ініціалізовано успішно');
+
+            // Робимо все доступним глобально
+            window.firebaseDb = db;
+            window.firebaseStorage = storage;
+            window.collection = collection;
+            window.addDoc = addDoc;
+            window.updateDoc = updateDoc;
+            window.doc = doc;
+            window.getDocs = getDocs;
+            window.query = query;
+            window.orderBy = orderBy;
+            window.serverTimestamp = serverTimestamp;
+            window.getDoc = getDoc;
+            window.deleteDoc = deleteDoc;
+            window.setDoc = setDoc;
+            window.ref = ref;
+            window.uploadBytes = uploadBytes;
+            window.getDownloadURL = getDownloadURL;
+
+            // Тестуємо підключення
+            try {
+                const testCollection = collection(db, 'test');
+                const testDoc = await addDoc(testCollection, {
+                    test: true,
+                    timestamp: serverTimestamp()
+                });
+                console.log('Тестовий документ створено з ID:', testDoc.id);
+                await deleteDoc(doc(db, 'test', testDoc.id));
+            } catch (error) {
+                console.error('Помилка при створенні тестового документа:', error);
+                alert('Помилка підключення до бази даних. Будь ласка, перевірте ваше інтернет-з\'єднання.');
+            }
+
+        } catch (error) {
+            console.error('Помилка ініціалізації Firebase:', error);
+            alert('Помилка ініціалізації Firebase: ' + error.message);
+        }
+    </script>
+    <script src="admin.js" type="module"></script>
+</body>
+</html> 
