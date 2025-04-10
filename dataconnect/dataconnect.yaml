@@ -1,0 +1,12 @@
+specVersion: "v1"
+serviceId: "neas-46a46-d4a3a"
+location: "europe-west3"
+schema:
+  source: "./schema"
+  datasource:
+    postgresql:
+      database: "neas-db"
+      cloudSql:
+        instanceId: "neas-46a46-d4a3a-fdc"
+      # schemaValidation: "COMPATIBLE"
+connectorDirs: ["./connector"]
