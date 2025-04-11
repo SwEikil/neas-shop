@@ -116,19 +116,24 @@ function initializeAdminPanel() {
     });
 
     // Show/Hide Product Form
-    addProductBtn.addEventListener('click', () => {
-        productFormContainer.style.display = 'block';
-        productForm.reset();
-        imagePreview.innerHTML = '';
-        productForm.dataset.editId = '';
-    });
+    if (addProductBtn) {
+        addProductBtn.addEventListener('click', () => {
+            if (!checkAuth()) return;
+            productFormContainer.style.display = 'block';
+            productForm.reset();
+            imagePreview.innerHTML = '';
+            productForm.dataset.editId = '';
+        });
+    }
 
-    cancelProductBtn.addEventListener('click', () => {
-        productFormContainer.style.display = 'none';
-        productForm.reset();
-        imagePreview.innerHTML = '';
-        productForm.dataset.editId = '';
-    });
+    if (cancelProductBtn) {
+        cancelProductBtn.addEventListener('click', () => {
+            productFormContainer.style.display = 'none';
+            productForm.reset();
+            imagePreview.innerHTML = '';
+            productForm.dataset.editId = '';
+        });
+    }
 
     // Image Preview
     imageInput.addEventListener('change', (e) => {
@@ -355,6 +360,8 @@ async function loadOrders() {
 
 // Edit Product
 window.editProduct = async function(productId) {
+    if (!checkAuth()) return;
+    
     try {
         const docRef = doc(window.firebaseDb, 'products', productId);
         const docSnap = await getDoc(docRef);
@@ -376,24 +383,31 @@ window.editProduct = async function(productId) {
         }
     } catch (error) {
         console.error('Error loading product:', error);
+        alert('Помилка при завантаженні продукту. Спробуйте ще раз.');
     }
-}
+};
 
 // Delete Product
 window.deleteProduct = async function(productId) {
-    if (confirm('Er du sikker på at du vil slette dette produktet?')) {
+    if (!checkAuth()) return;
+    
+    if (confirm('Ви впевнені, що хочете видалити цей продукт?')) {
         try {
             const productRef = doc(window.firebaseDb, 'products', productId);
             await deleteDoc(productRef);
-            loadProducts();
+            await loadProducts();
+            alert('Продукт успішно видалено!');
         } catch (error) {
             console.error('Error deleting product:', error);
+            alert('Помилка при видаленні продукту. Спробуйте ще раз.');
         }
     }
-}
+};
 
 // Edit Category
 window.editCategory = async function(categoryId) {
+    if (!checkAuth()) return;
+    
     try {
         const docRef = doc(window.firebaseDb, 'categories', categoryId);
         const docSnap = await getDoc(docRef);
@@ -401,30 +415,36 @@ window.editCategory = async function(categoryId) {
         if (docSnap.exists()) {
             const category = docSnap.data();
             document.getElementById('categoryName').value = category.name;
-            
-            categoryForm.dataset.editId = categoryId;
+            document.getElementById('categoryForm').dataset.editId = categoryId;
         }
     } catch (error) {
         console.error('Error loading category:', error);
+        alert('Помилка при завантаженні категорії. Спробуйте ще раз.');
     }
-}
+};
 
 // Delete Category
 window.deleteCategory = async function(categoryId) {
-    if (confirm('Er du sikker på at du vil slette denne kategorien?')) {
+    if (!checkAuth()) return;
+    
+    if (confirm('Ви впевнені, що хочете видалити цю категорію?')) {
         try {
             const categoryRef = doc(window.firebaseDb, 'categories', categoryId);
             await deleteDoc(categoryRef);
-            loadCategories();
+            await loadCategories();
+            alert('Категорію успішно видалено!');
         } catch (error) {
             console.error('Error deleting category:', error);
+            alert('Помилка при видаленні категорії. Спробуйте ще раз.');
         }
     }
-}
+};
 
 // Update Order Status
 window.updateOrderStatus = async function(orderId) {
-    const newStatus = prompt('Skriv inn ny status:');
+    if (!checkAuth()) return;
+    
+    const newStatus = prompt('Введіть новий статус замовлення:');
     if (newStatus) {
         try {
             const orderRef = doc(window.firebaseDb, 'orders', orderId);
@@ -432,12 +452,14 @@ window.updateOrderStatus = async function(orderId) {
                 status: newStatus,
                 updatedAt: serverTimestamp()
             });
-            loadOrders();
+            await loadOrders();
+            alert('Статус замовлення оновлено!');
         } catch (error) {
             console.error('Error updating order:', error);
+            alert('Помилка при оновленні статусу замовлення. Спробуйте ще раз.');
         }
     }
-}
+};
 
 // Add this function at the beginning of the file
 function checkAuth() {
@@ -448,3 +470,4 @@ function checkAuth() {
     }
     return true;
 } 
+}); 
