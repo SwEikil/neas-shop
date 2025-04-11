@@ -148,7 +148,8 @@
             getDoc, 
             deleteDoc,
             setDoc,
-            enableIndexedDbPersistence
+            enableIndexedDbPersistence,
+            Timestamp
         } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
         import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js';
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
@@ -173,7 +174,7 @@
             const auth = getAuth(app);
             console.log('Firebase Auth initialized successfully');
 
-            // Initialize Firestore
+            // Initialize Firestore with settings
             const db = getFirestore(app);
             console.log('Firestore initialized successfully');
 
@@ -211,7 +212,7 @@
                     window.getDocs = getDocs;
                     window.query = query;
                     window.orderBy = orderBy;
-                    window.serverTimestamp = serverTimestamp;
+                    window.serverTimestamp = () => Timestamp.now();
                     window.getDoc = getDoc;
                     window.deleteDoc = deleteDoc;
                     window.setDoc = setDoc;

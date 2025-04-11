@@ -101,13 +101,14 @@ function initializeAdminPanel() {
                 console.log('Image URL obtained:', imageUrl);
             }
 
+            const timestamp = window.serverTimestamp();
             const productData = {
                 name,
                 category,
-                price: parseFloat(price),
+                price: Number(price),
                 description,
-                updatedAt: serverTimestamp(),
-                createdAt: editId ? undefined : serverTimestamp(),
+                updatedAt: timestamp,
+                createdAt: editId ? undefined : timestamp,
                 updatedBy: window.currentUser.email
             };
 
@@ -125,15 +126,26 @@ function initializeAdminPanel() {
                 alert('Produkt ble oppdatert!');
             } else {
                 console.log('Adding new product...');
-                const productsRef = collection(window.firebaseDb, 'products');
-                console.log('Collection reference created');
-                
-                const docRef = await addDoc(productsRef, {
-                    ...productData,
-                    createdBy: window.currentUser.email
-                });
-                console.log('Product added successfully with ID:', docRef.id);
-                alert('Produkt ble lagt til!');
+                try {
+                    // Create products collection if it doesn't exist
+                    const productsRef = collection(window.firebaseDb, 'products');
+                    console.log('Collection reference created');
+                    
+                    const docRef = await addDoc(productsRef, {
+                        ...productData,
+                        createdBy: window.currentUser.email
+                    });
+                    console.log('Product added successfully with ID:', docRef.id);
+                    alert('Produkt ble lagt til!');
+                } catch (error) {
+                    console.error('Error adding document:', error);
+                    if (error.code === 'permission-denied') {
+                        alert('You do not have permission to add products. Please check your authentication.');
+                    } else {
+                        alert('Error adding product: ' + error.message);
+                    }
+                    return;
+                }
             }
 
             productForm.reset();

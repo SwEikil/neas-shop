@@ -435,13 +435,13 @@ function toggleSearch() {
     
     // Open modal
     if (favoriteBtn) {
-        favoriteBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            favoritesModal.style.display = 'block';
-            modalOverlay.style.display = 'block';
-            document.body.style.overflow = 'hidden';
+    favoriteBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        favoritesModal.style.display = 'block';
+        modalOverlay.style.display = 'block';
+        document.body.style.overflow = 'hidden';
             updateSelectAllButton();
-        });
+    });
     }
     
     // Close modal
@@ -452,7 +452,7 @@ function toggleSearch() {
     }
     
     if (closeModalBtn) {
-        closeModalBtn.addEventListener('click', closeModal);
+    closeModalBtn.addEventListener('click', closeModal);
     }
     
     if (modalOverlay) {
@@ -527,7 +527,7 @@ function toggleSearch() {
             }
         }
     });
-    
+
     // Clear list button functionality
     const clearListBtn = document.querySelector('.clear-list');
     if (clearListBtn) {
