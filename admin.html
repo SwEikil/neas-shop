@@ -147,7 +147,8 @@
             serverTimestamp, 
             getDoc, 
             deleteDoc,
-            setDoc
+            setDoc,
+            enableIndexedDbPersistence
         } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
         import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js';
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
@@ -176,6 +177,16 @@
             const db = getFirestore(app);
             console.log('Firestore initialized successfully');
 
+            // Enable offline persistence
+            enableIndexedDbPersistence(db)
+              .catch((err) => {
+                  if (err.code == 'failed-precondition') {
+                      console.log('Multiple tabs open, persistence can only be enabled in one tab at a a time.');
+                  } else if (err.code == 'unimplemented') {
+                      console.log('The current browser does not support all of the features required to enable persistence');
+                  }
+              });
+
             // Initialize Storage
             const storage = getStorage(app);
             console.log('Firebase Storage initialized successfully');
@@ -189,10 +200,34 @@
                     console.log('User is signed in:', user.email);
                     loginContainer.style.display = 'none';
                     adminContainer.style.display = 'block';
+                    
+                    // Make everything available globally only after authentication
+                    window.firebaseDb = db;
+                    window.firebaseStorage = storage;
+                    window.collection = collection;
+                    window.addDoc = addDoc;
+                    window.updateDoc = updateDoc;
+                    window.doc = doc;
+                    window.getDocs = getDocs;
+                    window.query = query;
+                    window.orderBy = orderBy;
+                    window.serverTimestamp = serverTimestamp;
+                    window.getDoc = getDoc;
+                    window.deleteDoc = deleteDoc;
+                    window.setDoc = setDoc;
+                    window.ref = ref;
+                    window.uploadBytes = uploadBytes;
+                    window.getDownloadURL = getDownloadURL;
+                    window.currentUser = user;
                 } else {
                     console.log('No user signed in');
                     loginContainer.style.display = 'block';
                     adminContainer.style.display = 'none';
+                    
+                    // Clear global variables when user is not authenticated
+                    window.firebaseDb = null;
+                    window.firebaseStorage = null;
+                    window.currentUser = null;
                 }
             });
 
@@ -210,23 +245,6 @@
                 }
             });
 
-            // Make everything available globally
-            window.firebaseDb = db;
-            window.firebaseStorage = storage;
-            window.collection = collection;
-            window.addDoc = addDoc;
-            window.updateDoc = updateDoc;
-            window.doc = doc;
-            window.getDocs = getDocs;
-            window.query = query;
-            window.orderBy = orderBy;
-            window.serverTimestamp = serverTimestamp;
-            window.getDoc = getDoc;
-            window.deleteDoc = deleteDoc;
-            window.setDoc = setDoc;
-            window.ref = ref;
-            window.uploadBytes = uploadBytes;
-            window.getDownloadURL = getDownloadURL;
         } catch (error) {
             console.error('Error initializing Firebase:', error);
         }

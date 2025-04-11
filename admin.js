@@ -75,6 +75,8 @@ function initializeAdminPanel() {
     productForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         
+        if (!checkAuth()) return;
+
         const name = document.getElementById('productName').value;
         const category = document.getElementById('productCategory').value;
         const price = document.getElementById('productPrice').value;
@@ -105,7 +107,8 @@ function initializeAdminPanel() {
                 price: parseFloat(price),
                 description,
                 updatedAt: serverTimestamp(),
-                createdAt: editId ? undefined : serverTimestamp() // Add createdAt only for new products
+                createdAt: editId ? undefined : serverTimestamp(),
+                updatedBy: window.currentUser.email
             };
 
             if (imageUrl) {
@@ -125,7 +128,10 @@ function initializeAdminPanel() {
                 const productsRef = collection(window.firebaseDb, 'products');
                 console.log('Collection reference created');
                 
-                const docRef = await addDoc(productsRef, productData);
+                const docRef = await addDoc(productsRef, {
+                    ...productData,
+                    createdBy: window.currentUser.email
+                });
                 console.log('Product added successfully with ID:', docRef.id);
                 alert('Produkt ble lagt til!');
             }
@@ -340,4 +346,14 @@ window.updateOrderStatus = async function(orderId) {
             console.error('Error updating order:', error);
         }
     }
+}
+
+// Add this function at the beginning of the file
+function checkAuth() {
+    if (!window.currentUser) {
+        console.error('User not authenticated');
+        alert('You must be logged in to perform this action');
+        return false;
+    }
+    return true;
 } 
