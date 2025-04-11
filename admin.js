@@ -101,15 +101,14 @@ function initializeAdminPanel() {
                 console.log('Image URL obtained:', imageUrl);
             }
 
-            const timestamp = window.serverTimestamp();
             const productData = {
                 name,
                 category,
                 price: Number(price),
                 description,
-                updatedAt: timestamp,
-                createdAt: editId ? undefined : timestamp,
-                updatedBy: window.currentUser.email
+                updatedAt: window.serverTimestamp(),
+                createdBy: window.currentUser.email,
+                createdAt: window.serverTimestamp()
             };
 
             if (imageUrl) {
@@ -121,20 +120,18 @@ function initializeAdminPanel() {
             if (editId) {
                 console.log('Updating existing product...');
                 const productRef = doc(window.firebaseDb, 'products', editId);
-                await updateDoc(productRef, productData);
+                const updateData = { ...productData };
+                delete updateData.createdAt;
+                await updateDoc(productRef, updateData);
                 console.log('Product updated successfully');
                 alert('Produkt ble oppdatert!');
             } else {
                 console.log('Adding new product...');
                 try {
-                    // Create products collection if it doesn't exist
                     const productsRef = collection(window.firebaseDb, 'products');
                     console.log('Collection reference created');
                     
-                    const docRef = await addDoc(productsRef, {
-                        ...productData,
-                        createdBy: window.currentUser.email
-                    });
+                    const docRef = await addDoc(productsRef, productData);
                     console.log('Product added successfully with ID:', docRef.id);
                     alert('Produkt ble lagt til!');
                 } catch (error) {

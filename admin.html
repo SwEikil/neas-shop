@@ -147,9 +147,7 @@
             serverTimestamp, 
             getDoc, 
             deleteDoc,
-            setDoc,
-            enableIndexedDbPersistence,
-            Timestamp
+            setDoc
         } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
         import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js';
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
@@ -174,19 +172,9 @@
             const auth = getAuth(app);
             console.log('Firebase Auth initialized successfully');
 
-            // Initialize Firestore with settings
+            // Initialize Firestore
             const db = getFirestore(app);
             console.log('Firestore initialized successfully');
-
-            // Enable offline persistence
-            enableIndexedDbPersistence(db)
-              .catch((err) => {
-                  if (err.code == 'failed-precondition') {
-                      console.log('Multiple tabs open, persistence can only be enabled in one tab at a a time.');
-                  } else if (err.code == 'unimplemented') {
-                      console.log('The current browser does not support all of the features required to enable persistence');
-                  }
-              });
 
             // Initialize Storage
             const storage = getStorage(app);
@@ -212,7 +200,7 @@
                     window.getDocs = getDocs;
                     window.query = query;
                     window.orderBy = orderBy;
-                    window.serverTimestamp = () => Timestamp.now();
+                    window.serverTimestamp = serverTimestamp;
                     window.getDoc = getDoc;
                     window.deleteDoc = deleteDoc;
                     window.setDoc = setDoc;
