@@ -73,8 +73,20 @@ async function retryOperation(operation, maxAttempts = 3) {
     throw lastError;
 }
 
+// Make functions globally available
+window.editProduct = editProduct;
+window.deleteProduct = deleteProduct;
+window.editCategory = editCategory;
+window.deleteCategory = deleteCategory;
+window.updateOrderStatus = updateOrderStatus;
+window.loadProducts = loadProducts;
+window.loadCategories = loadCategories;
+window.loadOrders = loadOrders;
+
 // Initialize admin panel
 function initializeAdminPanel() {
+    console.log('Initializing admin panel...');
+    
     // Get DOM elements
     productsGrid = document.querySelector('.products-grid');
     categoriesList = document.querySelector('.categories-list');
@@ -83,8 +95,19 @@ function initializeAdminPanel() {
     productForm = document.getElementById('productForm');
     productFormContainer = document.querySelector('.product-form-container');
 
+    console.log('DOM elements:', {
+        productsGrid,
+        categoriesList,
+        ordersList,
+        imagePreview,
+        productForm,
+        productFormContainer
+    });
+
     // Add event listeners for navigation
     const navBtns = document.querySelectorAll('.nav-btn');
+    const sections = document.querySelectorAll('.admin-section');
+    
     navBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             const target = btn.dataset.tab;
@@ -99,6 +122,7 @@ function initializeAdminPanel() {
     const addProductBtn = document.querySelector('.add-product-btn');
     if (addProductBtn) {
         addProductBtn.addEventListener('click', () => {
+            console.log('Add product button clicked');
             productForm.reset();
             productForm.dataset.editId = '';
             productFormContainer.style.display = 'block';
@@ -109,6 +133,7 @@ function initializeAdminPanel() {
     const cancelBtn = document.querySelector('.cancel-btn');
     if (cancelBtn) {
         cancelBtn.addEventListener('click', () => {
+            console.log('Cancel button clicked');
             productFormContainer.style.display = 'none';
             productForm.reset();
             productForm.dataset.editId = '';
@@ -116,6 +141,7 @@ function initializeAdminPanel() {
     }
 
     // Load initial data
+    console.log('Loading initial data...');
     loadProducts();
     loadCategories();
     loadOrders();
@@ -123,18 +149,21 @@ function initializeAdminPanel() {
 
 // Wait for Firebase initialization
 document.addEventListener('DOMContentLoaded', async () => {
+    console.log('DOM Content Loaded');
+    
     let attempts = 0;
     const maxAttempts = 10;
     
     const checkFirebase = setInterval(async () => {
         try {
             if (window.firebaseDb && window.firebaseStorage && !isFirebaseInitialized) {
+                console.log('Firebase is ready');
                 clearInterval(checkFirebase);
                 isFirebaseInitialized = true;
-                console.log('Firebase is ready, initializing admin panel...');
                 
                 const isConnected = await checkFirestoreConnection();
                 if (isConnected) {
+                    console.log('Firestore connection established');
                     initializeAdminPanel();
                 } else {
                     console.error('Could not establish connection to Firestore');
@@ -210,8 +239,15 @@ async function loadProducts() {
             const editBtn = productCard.querySelector('.edit-btn');
             const deleteBtn = productCard.querySelector('.delete-btn');
             
-            editBtn.addEventListener('click', () => editProduct(doc.id));
-            deleteBtn.addEventListener('click', () => deleteProduct(doc.id));
+            editBtn.addEventListener('click', (e) => {
+                console.log('Edit button clicked for product:', doc.id);
+                editProduct(doc.id);
+            });
+            
+            deleteBtn.addEventListener('click', (e) => {
+                console.log('Delete button clicked for product:', doc.id);
+                deleteProduct(doc.id);
+            });
             
             productsGrid.appendChild(productCard);
         });
@@ -244,8 +280,15 @@ async function loadCategories() {
             const editBtn = categoryCard.querySelector('.edit-btn');
             const deleteBtn = categoryCard.querySelector('.delete-btn');
             
-            editBtn.addEventListener('click', () => editCategory(doc.id));
-            deleteBtn.addEventListener('click', () => deleteCategory(doc.id));
+            editBtn.addEventListener('click', (e) => {
+                console.log('Edit button clicked for category:', doc.id);
+                editCategory(doc.id);
+            });
+            
+            deleteBtn.addEventListener('click', (e) => {
+                console.log('Delete button clicked for category:', doc.id);
+                deleteCategory(doc.id);
+            });
             
             categoriesList.appendChild(categoryCard);
         });
@@ -278,7 +321,10 @@ async function loadOrders() {
             
             // Add event listener
             const updateBtn = orderItem.querySelector('.update-status-btn');
-            updateBtn.addEventListener('click', () => updateOrderStatus(doc.id));
+            updateBtn.addEventListener('click', (e) => {
+                console.log('Update status button clicked for order:', doc.id);
+                updateOrderStatus(doc.id);
+            });
             
             ordersList.appendChild(orderItem);
         });
@@ -447,13 +493,6 @@ function updateOrderStatus(orderId) {
         alert('Помилка при оновленні статусу замовлення: ' + error.message);
     }
 }
-
-// Make functions globally available
-globalThis.editProduct = editProduct;
-globalThis.deleteProduct = deleteProduct;
-globalThis.editCategory = editCategory;
-globalThis.deleteCategory = deleteCategory;
-globalThis.updateOrderStatus = updateOrderStatus;
 
 // Export functions for module usage
 export {
