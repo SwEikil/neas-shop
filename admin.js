@@ -6,16 +6,51 @@ let imagePreview;
 let productForm;
 let productFormContainer;
 
+import { 
+    collection, 
+    addDoc, 
+    updateDoc, 
+    deleteDoc, 
+    doc, 
+    getDoc, 
+    getDocs,
+    query,
+    orderBy,
+    serverTimestamp,
+    connectFirestoreEmulator,
+    enableNetwork,
+    disableNetwork 
+} from 'firebase/firestore';
+
+import {
+    ref,
+    uploadBytes,
+    getDownloadURL
+} from 'firebase/storage';
+
 // Wait for Firebase initialization
-document.addEventListener('DOMContentLoaded', () => {
-    // Check if Firebase is initialized
-    const checkFirebase = setInterval(() => {
-        if (window.firebaseDb && window.firebaseStorage) {
-            clearInterval(checkFirebase);
-            console.log('Firebase is ready, initializing admin panel...');
-            initializeAdminPanel();
-        }
-    }, 100);
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        // Check if Firebase is initialized
+        const checkFirebase = setInterval(async () => {
+            if (window.firebaseDb && window.firebaseStorage) {
+                clearInterval(checkFirebase);
+                console.log('Firebase is ready, initializing admin panel...');
+                
+                // Try to enable network and ensure connection
+                try {
+                    await enableNetwork(window.firebaseDb);
+                    console.log('Firestore network connection enabled');
+                } catch (error) {
+                    console.error('Error enabling Firestore network:', error);
+                }
+                
+                initializeAdminPanel();
+            }
+        }, 100);
+    } catch (error) {
+        console.error('Error during initialization:', error);
+    }
 });
 
 function initializeAdminPanel() {
@@ -101,48 +136,32 @@ function initializeAdminPanel() {
                 console.log('Image URL obtained:', imageUrl);
             }
 
-            const productData = {
-                name,
-                category,
-                price: Number(price),
-                description,
-                updatedAt: window.serverTimestamp(),
-                createdBy: window.currentUser.email,
-                createdAt: window.serverTimestamp()
-            };
-
-            if (imageUrl) {
-                productData.imageUrl = imageUrl;
-            }
-
-            console.log('Preparing to save product data:', productData);
-
             if (editId) {
                 console.log('Updating existing product...');
                 const productRef = doc(window.firebaseDb, 'products', editId);
-                const updateData = { ...productData };
-                delete updateData.createdAt;
+                const updateData = {
+                    name,
+                    category,
+                    price: Number(price),
+                    description,
+                    updatedAt: serverTimestamp()
+                };
+                if (imageUrl) {
+                    updateData.imageUrl = imageUrl;
+                }
                 await updateDoc(productRef, updateData);
                 console.log('Product updated successfully');
                 alert('Produkt ble oppdatert!');
             } else {
-                console.log('Adding new product...');
-                try {
-                    const productsRef = collection(window.firebaseDb, 'products');
-                    console.log('Collection reference created');
-                    
-                    const docRef = await addDoc(productsRef, productData);
-                    console.log('Product added successfully with ID:', docRef.id);
-                    alert('Produkt ble lagt til!');
-                } catch (error) {
-                    console.error('Error adding document:', error);
-                    if (error.code === 'permission-denied') {
-                        alert('You do not have permission to add products. Please check your authentication.');
-                    } else {
-                        alert('Error adding product: ' + error.message);
-                    }
-                    return;
-                }
+                await saveProduct({
+                    name,
+                    category,
+                    price,
+                    description,
+                    imageUrl,
+                    createdBy: window.currentUser?.email
+                });
+                alert('Produkt ble lagt til!');
             }
 
             productForm.reset();
@@ -186,6 +205,48 @@ function initializeAdminPanel() {
     loadProducts();
     loadCategories();
     loadOrders();
+}
+
+async function saveProduct(productData) {
+    try {
+        // Ensure we have a connection
+        await enableNetwork(window.firebaseDb);
+        
+        const productsRef = collection(window.firebaseDb, 'products');
+        console.log('Collection reference created');
+        
+        // Create a clean product object with no undefined values
+        const cleanProductData = {
+            name: productData.name || '',
+            category: productData.category || '',
+            price: Number(productData.price) || 0,
+            description: productData.description || '',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+            createdBy: productData.createdBy || 'unknown'
+        };
+
+        if (productData.imageUrl) {
+            cleanProductData.imageUrl = productData.imageUrl;
+        }
+
+        console.log('Final product data to save:', cleanProductData);
+        const docRef = await addDoc(productsRef, cleanProductData);
+        console.log('Product added successfully with ID:', docRef.id);
+        return docRef;
+    } catch (error) {
+        console.error('Error saving product:', error);
+        // Try to reconnect if we have connection issues
+        if (error.code === 'failed-precondition' || error.code === 'unavailable') {
+            try {
+                await disableNetwork(window.firebaseDb);
+                await enableNetwork(window.firebaseDb);
+            } catch (reconnectError) {
+                console.error('Error reconnecting:', reconnectError);
+            }
+        }
+        throw error;
+    }
 }
 
 // Load Products
