@@ -130,63 +130,35 @@
             serverTimestamp, 
             getDoc, 
             deleteDoc,
-            setDoc,
-            initializeFirestore,
-            onSnapshot
+            setDoc
         } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
         import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js';
 
         const firebaseConfig = {
             apiKey: "AIzaSyCH4GmUe1lNR_RD4HxGY8K3e9Nv91EsOI0",
             authDomain: "neas-46a46.firebaseapp.com",
+            databaseURL: "https://neas-46a46-default-rtdb.europe-west1.firebasedatabase.app",
             projectId: "neas-46a46",
             storageBucket: "neas-46a46.firebasestorage.app",
             messagingSenderId: "199184712416",
-            appId: "1:199184712416:web:47633c6a74ea57e3884685",
-            measurementId: "G-BQ2YLVKE2E"
+            appId: "1:199184712416:web:3d9979c514685b4f884685",
+            measurementId: "G-S41TGV2SFR"
         };
 
         try {
-            // Ініціалізація Firebase
+            // Initialize Firebase
             const app = initializeApp(firebaseConfig);
-            console.log('Firebase App ініціалізовано успішно');
+            console.log('Firebase App initialized successfully');
 
-            // Ініціалізація Firestore з базовими налаштуваннями
-            const db = initializeFirestore(app, {
-                experimentalForceLongPolling: true,
-                useFetchStreams: false,
-                cacheSizeBytes: 40000000,
-                ignoreUndefinedProperties: true
-            });
+            // Initialize Firestore
+            const db = getFirestore(app);
+            console.log('Firestore initialized successfully');
 
-            // Додаємо слухач стану підключення
-            const unsubscribe = onSnapshot(doc(db, 'test', 'connection'), 
-                () => {
-                    console.log('Підключено до Firestore');
-                }, 
-                (error) => {
-                    console.error('Помилка підключення:', error);
-                    // Спроба перепідключення
-                    const retryConnection = async () => {
-                        try {
-                            await db.enableNetwork();
-                            console.log('Перепідключення успішне');
-                        } catch (err) {
-                            console.error('Помилка перепідключення:', err);
-                            setTimeout(retryConnection, 5000);
-                        }
-                    };
-                    retryConnection();
-                }
-            );
-
-            console.log('Firestore ініціалізовано успішно');
-
-            // Ініціалізація Storage
+            // Initialize Storage
             const storage = getStorage(app);
-            console.log('Firebase Storage ініціалізовано успішно');
+            console.log('Firebase Storage initialized successfully');
 
-            // Робимо все доступним глобально
+            // Make everything available globally
             window.firebaseDb = db;
             window.firebaseStorage = storage;
             window.collection = collection;
@@ -203,26 +175,10 @@
             window.ref = ref;
             window.uploadBytes = uploadBytes;
             window.getDownloadURL = getDownloadURL;
-
-            // Тестуємо підключення
-            try {
-                const testCollection = collection(db, 'test');
-                const testDoc = await addDoc(testCollection, {
-                    test: true,
-                    timestamp: serverTimestamp()
-                });
-                console.log('Тестовий документ створено з ID:', testDoc.id);
-                await deleteDoc(doc(db, 'test', testDoc.id));
-            } catch (error) {
-                console.error('Помилка при створенні тестового документа:', error);
-                alert('Помилка підключення до бази даних. Будь ласка, перевірте ваше інтернет-з\'єднання.');
-            }
-
         } catch (error) {
-            console.error('Помилка ініціалізації Firebase:', error);
-            alert('Помилка ініціалізації Firebase: ' + error.message);
+            console.error('Error initializing Firebase:', error);
         }
     </script>
-    <script src="admin.js" type="module"></script>
+    <script src="admin.js"></script>
 </body>
 </html> 
