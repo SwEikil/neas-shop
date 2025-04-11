@@ -78,6 +78,49 @@
     background: #7CA95D;
 }
 
+/* Button Styles */
+.edit-btn,
+.delete-btn,
+.update-status-btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    margin: 5px;
+}
+
+.edit-btn {
+    background: #95C672;
+    color: white;
+}
+
+.delete-btn {
+    background: #FF4D4D;
+    color: white;
+}
+
+.update-status-btn {
+    background: #4D79FF;
+    color: white;
+}
+
+.edit-btn:hover {
+    background: #7CA95D;
+    transform: translateY(-1px);
+}
+
+.delete-btn:hover {
+    background: #E63E3E;
+    transform: translateY(-1px);
+}
+
+.update-status-btn:hover {
+    background: #3D69E6;
+    transform: translateY(-1px);
+}
+
 /* Form Styles */
 .product-form,
 .category-form {
@@ -86,6 +129,12 @@
     border-radius: 12px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     margin-bottom: 30px;
+    transition: all 0.3s ease;
+}
+
+.product-form-container,
+.category-form-container {
+    transition: all 0.3s ease;
 }
 
 .form-group {
@@ -117,12 +166,14 @@
     outline: none;
 }
 
+/* Image Preview */
 .image-preview {
     margin-top: 10px;
     max-width: 200px;
     max-height: 200px;
     overflow: hidden;
     border-radius: 8px;
+    border: 1px solid #E0E0E0;
 }
 
 .image-preview img {
@@ -212,34 +263,6 @@
     margin-top: 15px;
 }
 
-.edit-btn,
-.delete-btn {
-    padding: 8px 16px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: background 0.3s ease;
-}
-
-.edit-btn {
-    background: #95C672;
-    color: white;
-}
-
-.delete-btn {
-    background: #FF4D4D;
-    color: white;
-}
-
-.edit-btn:hover {
-    background: #7CA95D;
-}
-
-.delete-btn:hover {
-    background: #E63E3E;
-}
-
 /* Categories List */
 .categories-list {
     display: grid;
@@ -288,10 +311,39 @@
     margin-bottom: 5px;
 }
 
+/* Loading States */
+.loading {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Error States */
+.error {
+    border-color: #FF4D4D !important;
+}
+
+.error-message {
+    color: #FF4D4D;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* Success States */
+.success {
+    border-color: #95C672 !important;
+}
+
+.success-message {
+    color: #95C672;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
     .admin-container {
         padding: 15px;
+        margin-top: 50px;
     }
 
     .admin-nav {
@@ -314,6 +366,11 @@
     .save-btn,
     .cancel-btn {
         width: 100%;
+    }
+
+    .product-card,
+    .category-card {
+        padding: 15px;
     }
 }
 
@@ -352,24 +409,32 @@
 
 .login-form input {
     width: 100%;
-    padding: 0.5rem;
+    padding: 0.75rem;
     border: 1px solid #ddd;
     border-radius: 4px;
     font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.login-form input:focus {
+    border-color: #95C672;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(149, 198, 114, 0.2);
 }
 
 .login-form button {
     width: 100%;
     padding: 0.75rem;
-    background-color: #007bff;
+    background-color: #95C672;
     color: white;
     border: none;
     border-radius: 4px;
     font-size: 1rem;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: all 0.3s ease;
 }
 
 .login-form button:hover {
-    background-color: #0056b3;
+    background-color: #7CA95D;
+    transform: translateY(-1px);
 } 

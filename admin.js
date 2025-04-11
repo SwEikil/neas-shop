@@ -75,15 +75,16 @@ async function retryOperation(operation, maxAttempts = 3) {
 
 // Wait for Firebase initialization
 document.addEventListener('DOMContentLoaded', async () => {
-    try {
-        // Check if Firebase is initialized
-        const checkFirebase = setInterval(async () => {
+    let attempts = 0;
+    const maxAttempts = 10;
+    
+    const checkFirebase = setInterval(async () => {
+        try {
             if (window.firebaseDb && window.firebaseStorage && !isFirebaseInitialized) {
                 clearInterval(checkFirebase);
                 isFirebaseInitialized = true;
                 console.log('Firebase is ready, initializing admin panel...');
                 
-                // Спробуємо встановити з'єднання
                 const isConnected = await checkFirestoreConnection();
                 if (isConnected) {
                     initializeAdminPanel();
@@ -92,11 +93,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                     alert('Помилка підключення до бази даних. Будь ласка, перевірте підключення до інтернету та оновіть сторінку.');
                 }
             }
-        }, 100);
-    } catch (error) {
-        console.error('Error during initialization:', error);
-        alert('Помилка ініціалізації. Будь ласка, оновіть сторінку.');
-    }
+            
+            attempts++;
+            if (attempts >= maxAttempts) {
+                clearInterval(checkFirebase);
+                console.error('Firebase initialization timeout');
+                alert('Помилка ініціалізації Firebase. Будь ласка, оновіть сторінку.');
+            }
+        } catch (error) {
+            console.error('Error during initialization:', error);
+            clearInterval(checkFirebase);
+            alert('Помилка ініціалізації. Будь ласка, оновіть сторінку.');
+        }
+    }, 1000); // Збільшуємо інтервал до 1 секунди
 });
 
 function initializeAdminPanel() {
@@ -303,10 +312,18 @@ async function loadProducts() {
                 <p>${product.description}</p>
                 <div class="price">${product.price} NOK</div>
                 <div class="product-actions">
-                    <button class="edit-btn" onclick="editProduct('${doc.id}')">Rediger</button>
-                    <button class="delete-btn" onclick="deleteProduct('${doc.id}')">Slett</button>
+                    <button class="edit-btn" data-product-id="${doc.id}">Rediger</button>
+                    <button class="delete-btn" data-product-id="${doc.id}">Slett</button>
                 </div>
             `;
+            
+            // Add event listeners
+            const editBtn = productCard.querySelector('.edit-btn');
+            const deleteBtn = productCard.querySelector('.delete-btn');
+            
+            editBtn.addEventListener('click', () => editProduct(doc.id));
+            deleteBtn.addEventListener('click', () => deleteProduct(doc.id));
+            
             productsGrid.appendChild(productCard);
         });
     } catch (error) {
@@ -329,10 +346,18 @@ async function loadCategories() {
             categoryCard.innerHTML = `
                 <h3>${category.name}</h3>
                 <div class="category-actions">
-                    <button class="edit-btn" onclick="editCategory('${doc.id}')">Rediger</button>
-                    <button class="delete-btn" onclick="deleteCategory('${doc.id}')">Slett</button>
+                    <button class="edit-btn" data-category-id="${doc.id}">Rediger</button>
+                    <button class="delete-btn" data-category-id="${doc.id}">Slett</button>
                 </div>
             `;
+            
+            // Add event listeners
+            const editBtn = categoryCard.querySelector('.edit-btn');
+            const deleteBtn = categoryCard.querySelector('.delete-btn');
+            
+            editBtn.addEventListener('click', () => editCategory(doc.id));
+            deleteBtn.addEventListener('click', () => deleteCategory(doc.id));
+            
             categoriesList.appendChild(categoryCard);
         });
     } catch (error) {
@@ -358,9 +383,14 @@ async function loadOrders() {
                 <p>Total: ${order.total} NOK</p>
                 <p>Status: ${order.status}</p>
                 <div class="order-actions">
-                    <button class="edit-btn" onclick="updateOrderStatus('${doc.id}')">Oppdater status</button>
+                    <button class="update-status-btn" data-order-id="${doc.id}">Oppdater status</button>
                 </div>
             `;
+            
+            // Add event listener
+            const updateBtn = orderItem.querySelector('.update-status-btn');
+            updateBtn.addEventListener('click', () => updateOrderStatus(doc.id));
+            
             ordersList.appendChild(orderItem);
         });
     } catch (error) {
@@ -373,14 +403,27 @@ function editProduct(productId) {
     if (!checkAuth()) return;
     
     try {
+        if (!productId) {
+            throw new Error('Product ID is required');
+        }
+        
         const docRef = doc(window.firebaseDb, 'products', productId);
         getDoc(docRef).then(docSnap => {
             if (docSnap.exists()) {
                 const product = docSnap.data();
-                document.getElementById('productName').value = product.name;
-                document.getElementById('productCategory').value = product.category;
-                document.getElementById('productPrice').value = product.price;
-                document.getElementById('productDescription').value = product.description;
+                const nameInput = document.getElementById('productName');
+                const categoryInput = document.getElementById('productCategory');
+                const priceInput = document.getElementById('productPrice');
+                const descriptionInput = document.getElementById('productDescription');
+                
+                if (!nameInput || !categoryInput || !priceInput || !descriptionInput) {
+                    throw new Error('Required form elements not found');
+                }
+                
+                nameInput.value = product.name;
+                categoryInput.value = product.category;
+                priceInput.value = product.price;
+                descriptionInput.value = product.description;
                 
                 if (product.imageUrl) {
                     imagePreview.innerHTML = `<img src="${product.imageUrl}" alt="Preview">`;
@@ -389,11 +432,16 @@ function editProduct(productId) {
                 productForm.dataset.editId = productId;
                 productFormContainer.style.display = 'block';
                 document.getElementById('products').scrollIntoView();
+            } else {
+                throw new Error('Product not found');
             }
+        }).catch(error => {
+            console.error('Error loading product:', error);
+            alert('Помилка при завантаженні продукту: ' + error.message);
         });
     } catch (error) {
-        console.error('Error loading product:', error);
-        alert('Помилка при завантаженні продукту. Спробуйте ще раз.');
+        console.error('Error in editProduct:', error);
+        alert('Помилка при редагуванні продукту: ' + error.message);
     }
 }
 
@@ -401,17 +449,24 @@ function editProduct(productId) {
 function deleteProduct(productId) {
     if (!checkAuth()) return;
     
-    if (confirm('Ви впевнені, що хочете видалити цей продукт?')) {
-        try {
+    try {
+        if (!productId) {
+            throw new Error('Product ID is required');
+        }
+        
+        if (confirm('Ви впевнені, що хочете видалити цей продукт?')) {
             const productRef = doc(window.firebaseDb, 'products', productId);
             deleteDoc(productRef).then(() => {
                 loadProducts();
                 alert('Продукт успішно видалено!');
+            }).catch(error => {
+                console.error('Error deleting product:', error);
+                alert('Помилка при видаленні продукту: ' + error.message);
             });
-        } catch (error) {
-            console.error('Error deleting product:', error);
-            alert('Помилка при видаленні продукту. Спробуйте ще раз.');
         }
+    } catch (error) {
+        console.error('Error in deleteProduct:', error);
+        alert('Помилка при видаленні продукту: ' + error.message);
     }
 }
 
@@ -420,17 +475,33 @@ function editCategory(categoryId) {
     if (!checkAuth()) return;
     
     try {
+        if (!categoryId) {
+            throw new Error('Category ID is required');
+        }
+        
         const docRef = doc(window.firebaseDb, 'categories', categoryId);
         getDoc(docRef).then(docSnap => {
             if (docSnap.exists()) {
                 const category = docSnap.data();
-                document.getElementById('categoryName').value = category.name;
-                document.getElementById('categoryForm').dataset.editId = categoryId;
+                const nameInput = document.getElementById('categoryName');
+                const form = document.getElementById('categoryForm');
+                
+                if (!nameInput || !form) {
+                    throw new Error('Required form elements not found');
+                }
+                
+                nameInput.value = category.name;
+                form.dataset.editId = categoryId;
+            } else {
+                throw new Error('Category not found');
             }
+        }).catch(error => {
+            console.error('Error loading category:', error);
+            alert('Помилка при завантаженні категорії: ' + error.message);
         });
     } catch (error) {
-        console.error('Error loading category:', error);
-        alert('Помилка при завантаженні категорії. Спробуйте ще раз.');
+        console.error('Error in editCategory:', error);
+        alert('Помилка при редагуванні категорії: ' + error.message);
     }
 }
 
@@ -438,17 +509,24 @@ function editCategory(categoryId) {
 function deleteCategory(categoryId) {
     if (!checkAuth()) return;
     
-    if (confirm('Ви впевнені, що хочете видалити цю категорію?')) {
-        try {
+    try {
+        if (!categoryId) {
+            throw new Error('Category ID is required');
+        }
+        
+        if (confirm('Ви впевнені, що хочете видалити цю категорію?')) {
             const categoryRef = doc(window.firebaseDb, 'categories', categoryId);
             deleteDoc(categoryRef).then(() => {
                 loadCategories();
                 alert('Категорію успішно видалено!');
+            }).catch(error => {
+                console.error('Error deleting category:', error);
+                alert('Помилка при видаленні категорії: ' + error.message);
             });
-        } catch (error) {
-            console.error('Error deleting category:', error);
-            alert('Помилка при видаленні категорії. Спробуйте ще раз.');
         }
+    } catch (error) {
+        console.error('Error in deleteCategory:', error);
+        alert('Помилка при видаленні категорії: ' + error.message);
     }
 }
 
@@ -456,9 +534,13 @@ function deleteCategory(categoryId) {
 function updateOrderStatus(orderId) {
     if (!checkAuth()) return;
     
-    const newStatus = prompt('Введіть новий статус замовлення:');
-    if (newStatus) {
-        try {
+    try {
+        if (!orderId) {
+            throw new Error('Order ID is required');
+        }
+        
+        const newStatus = prompt('Введіть новий статус замовлення:');
+        if (newStatus) {
             const orderRef = doc(window.firebaseDb, 'orders', orderId);
             updateDoc(orderRef, {
                 status: newStatus,
@@ -466,17 +548,32 @@ function updateOrderStatus(orderId) {
             }).then(() => {
                 loadOrders();
                 alert('Статус замовлення оновлено!');
+            }).catch(error => {
+                console.error('Error updating order:', error);
+                alert('Помилка при оновленні статусу замовлення: ' + error.message);
             });
-        } catch (error) {
-            console.error('Error updating order:', error);
-            alert('Помилка при оновленні статусу замовлення. Спробуйте ще раз.');
         }
+    } catch (error) {
+        console.error('Error in updateOrderStatus:', error);
+        alert('Помилка при оновленні статусу замовлення: ' + error.message);
     }
 }
 
 // Make functions globally available
-window.editProduct = editProduct;
-window.deleteProduct = deleteProduct;
-window.editCategory = editCategory;
-window.deleteCategory = deleteCategory;
-window.updateOrderStatus = updateOrderStatus; 
+globalThis.editProduct = editProduct;
+globalThis.deleteProduct = deleteProduct;
+globalThis.editCategory = editCategory;
+globalThis.deleteCategory = deleteCategory;
+globalThis.updateOrderStatus = updateOrderStatus;
+
+// Export functions for module usage
+export {
+    editProduct,
+    deleteProduct,
+    editCategory,
+    deleteCategory,
+    updateOrderStatus,
+    loadProducts,
+    loadCategories,
+    loadOrders
+}; 
