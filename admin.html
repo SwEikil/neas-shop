@@ -133,54 +133,64 @@
         </main>
     </div>
 
-    <script type="module">
-        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
-        import { 
-            getFirestore, 
-            collection, 
-            addDoc, 
-            updateDoc, 
-            doc, 
-            getDocs, 
-            query, 
-            orderBy, 
-            serverTimestamp, 
-            getDoc, 
-            deleteDoc,
-            setDoc
-        } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
-        import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js';
-        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
+    <div>
+        <!-- Firebase Scripts -->
+        <script type="module">
+            import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+            import { 
+                getFirestore, 
+                collection, 
+                addDoc, 
+                updateDoc, 
+                doc, 
+                getDocs, 
+                query, 
+                orderBy, 
+                serverTimestamp, 
+                getDoc, 
+                deleteDoc,
+                setDoc
+            } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
+            import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js';
+            import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCH4GmUe1lNR_RD4HxGY8K3e9Nv91EsOI0",
-            authDomain: "neas-46a46.firebaseapp.com",
-            databaseURL: "https://neas-46a46-default-rtdb.europe-west1.firebasedatabase.app",
-            projectId: "neas-46a46",
-            storageBucket: "neas-46a46.firebasestorage.app",
-            messagingSenderId: "199184712416",
-            appId: "1:199184712416:web:3d9979c514685b4f884685",
-            measurementId: "G-S41TGV2SFR"
-        };
+            const firebaseConfig = {
+                apiKey: "AIzaSyCH4GmUe1lNR_RD4HxGY8K3e9Nv91EsOI0",
+                authDomain: "neas-46a46.firebaseapp.com",
+                databaseURL: "https://neas-46a46-default-rtdb.europe-west1.firebasedatabase.app",
+                projectId: "neas-46a46",
+                storageBucket: "neas-46a46.firebasestorage.app",
+                messagingSenderId: "199184712416",
+                appId: "1:199184712416:web:3d9979c514685b4f884685",
+                measurementId: "G-S41TGV2SFR"
+            };
 
-        try {
             // Initialize Firebase
             const app = initializeApp(firebaseConfig);
-            console.log('Firebase App initialized successfully');
-
-            // Initialize Auth
             const auth = getAuth(app);
-            console.log('Firebase Auth initialized successfully');
-
-            // Initialize Firestore
             const db = getFirestore(app);
-            console.log('Firestore initialized successfully');
-
-            // Initialize Storage
             const storage = getStorage(app);
-            console.log('Firebase Storage initialized successfully');
 
-            // Check authentication state
+            // Make Firebase available globally
+            window.firebaseDb = db;
+            window.firebaseStorage = storage;
+            window.firebaseAuth = auth;
+            window.collection = collection;
+            window.addDoc = addDoc;
+            window.updateDoc = updateDoc;
+            window.doc = doc;
+            window.getDocs = getDocs;
+            window.query = query;
+            window.orderBy = orderBy;
+            window.serverTimestamp = serverTimestamp;
+            window.getDoc = getDoc;
+            window.deleteDoc = deleteDoc;
+            window.setDoc = setDoc;
+            window.ref = ref;
+            window.uploadBytes = uploadBytes;
+            window.getDownloadURL = getDownloadURL;
+
+            // Check auth state
             onAuthStateChanged(auth, (user) => {
                 const loginContainer = document.getElementById('loginContainer');
                 const adminContainer = document.getElementById('adminContainer');
@@ -189,33 +199,11 @@
                     console.log('User is signed in:', user.email);
                     loginContainer.style.display = 'none';
                     adminContainer.style.display = 'block';
-                    
-                    // Make everything available globally only after authentication
-                    window.firebaseDb = db;
-                    window.firebaseStorage = storage;
-                    window.collection = collection;
-                    window.addDoc = addDoc;
-                    window.updateDoc = updateDoc;
-                    window.doc = doc;
-                    window.getDocs = getDocs;
-                    window.query = query;
-                    window.orderBy = orderBy;
-                    window.serverTimestamp = serverTimestamp;
-                    window.getDoc = getDoc;
-                    window.deleteDoc = deleteDoc;
-                    window.setDoc = setDoc;
-                    window.ref = ref;
-                    window.uploadBytes = uploadBytes;
-                    window.getDownloadURL = getDownloadURL;
                     window.currentUser = user;
                 } else {
                     console.log('No user signed in');
                     loginContainer.style.display = 'block';
                     adminContainer.style.display = 'none';
-                    
-                    // Clear global variables when user is not authenticated
-                    window.firebaseDb = null;
-                    window.firebaseStorage = null;
                     window.currentUser = null;
                 }
             });
@@ -233,11 +221,10 @@
                     alert('Feil ved innlogging. Sjekk e-post og passord.');
                 }
             });
+        </script>
 
-        } catch (error) {
-            console.error('Error initializing Firebase:', error);
-        }
-    </script>
-    <script src="admin.js"></script>
+        <!-- Admin Panel Script -->
+        <script type="module" src="admin.js"></script>
+    </div>
 </body>
 </html> 

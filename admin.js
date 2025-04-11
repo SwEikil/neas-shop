@@ -73,6 +73,54 @@ async function retryOperation(operation, maxAttempts = 3) {
     throw lastError;
 }
 
+// Initialize admin panel
+function initializeAdminPanel() {
+    // Get DOM elements
+    productsGrid = document.querySelector('.products-grid');
+    categoriesList = document.querySelector('.categories-list');
+    ordersList = document.querySelector('.orders-list');
+    imagePreview = document.querySelector('.image-preview');
+    productForm = document.getElementById('productForm');
+    productFormContainer = document.querySelector('.product-form-container');
+
+    // Add event listeners for navigation
+    const navBtns = document.querySelectorAll('.nav-btn');
+    navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            navBtns.forEach(b => b.classList.remove('active'));
+            sections.forEach(s => s.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(target).classList.add('active');
+        });
+    });
+
+    // Add event listener for add product button
+    const addProductBtn = document.querySelector('.add-product-btn');
+    if (addProductBtn) {
+        addProductBtn.addEventListener('click', () => {
+            productForm.reset();
+            productForm.dataset.editId = '';
+            productFormContainer.style.display = 'block';
+        });
+    }
+
+    // Add event listener for cancel button
+    const cancelBtn = document.querySelector('.cancel-btn');
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => {
+            productFormContainer.style.display = 'none';
+            productForm.reset();
+            productForm.dataset.editId = '';
+        });
+    }
+
+    // Load initial data
+    loadProducts();
+    loadCategories();
+    loadOrders();
+}
+
 // Wait for Firebase initialization
 document.addEventListener('DOMContentLoaded', async () => {
     let attempts = 0;
@@ -105,167 +153,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             clearInterval(checkFirebase);
             alert('Помилка ініціалізації. Будь ласка, оновіть сторінку.');
         }
-    }, 1000); // Збільшуємо інтервал до 1 секунди
+    }, 1000);
 });
-
-function initializeAdminPanel() {
-    // DOM Elements
-    const navBtns = document.querySelectorAll('.nav-btn');
-    const sections = document.querySelectorAll('.admin-section');
-    productForm = document.getElementById('productForm');
-    const categoryForm = document.getElementById('categoryForm');
-    const imageInput = document.getElementById('productImage');
-    imagePreview = document.querySelector('.image-preview');
-    productsGrid = document.querySelector('.products-grid');
-    categoriesList = document.querySelector('.categories-list');
-    ordersList = document.querySelector('.orders-list');
-    const addProductBtn = document.querySelector('.add-product-btn');
-    productFormContainer = document.querySelector('.product-form-container');
-    const cancelProductBtn = document.querySelector('.cancel-btn');
-
-    // Navigation
-    navBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const target = btn.dataset.tab;
-            navBtns.forEach(b => b.classList.remove('active'));
-            sections.forEach(s => s.classList.remove('active'));
-            btn.classList.add('active');
-            document.getElementById(target).classList.add('active');
-        });
-    });
-
-    // Show/Hide Product Form
-    if (addProductBtn) {
-        addProductBtn.addEventListener('click', () => {
-            if (!checkAuth()) return;
-            productFormContainer.style.display = 'block';
-            productForm.reset();
-            imagePreview.innerHTML = '';
-            productForm.dataset.editId = '';
-        });
-    }
-
-    if (cancelProductBtn) {
-        cancelProductBtn.addEventListener('click', () => {
-            productFormContainer.style.display = 'none';
-            productForm.reset();
-            imagePreview.innerHTML = '';
-            productForm.dataset.editId = '';
-        });
-    }
-
-    // Image Preview
-    imageInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                imagePreview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
-            };
-            reader.readAsDataURL(file);
-        }
-    });
-
-    // Add/Edit Product
-    productForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        
-        if (!checkAuth()) return;
-
-        const name = document.getElementById('productName').value;
-        const category = document.getElementById('productCategory').value;
-        const price = document.getElementById('productPrice').value;
-        const description = document.getElementById('productDescription').value;
-        const imageFile = imageInput.files[0];
-        const editId = productForm.dataset.editId;
-
-        console.log('Starting to save product...');
-        console.log('Product data:', { name, category, price, description });
-
-        try {
-            let imageUrl = '';
-            if (imageFile) {
-                console.log('Uploading image...', imageFile);
-                const storageRef = ref(window.firebaseStorage, `products/${Date.now()}_${imageFile.name}`);
-                console.log('Storage reference created');
-                
-                const snapshot = await uploadBytes(storageRef, imageFile);
-                console.log('Image uploaded, getting URL...');
-                
-                imageUrl = await getDownloadURL(snapshot.ref);
-                console.log('Image URL obtained:', imageUrl);
-            }
-
-            if (editId) {
-                console.log('Updating existing product...');
-                const productRef = doc(window.firebaseDb, 'products', editId);
-                const updateData = {
-                    name,
-                    category,
-                    price: Number(price),
-                    description,
-                    updatedAt: serverTimestamp()
-                };
-                if (imageUrl) {
-                    updateData.imageUrl = imageUrl;
-                }
-                await updateDoc(productRef, updateData);
-                console.log('Product updated successfully');
-                alert('Produkt ble oppdatert!');
-            } else {
-                await saveProduct({
-                    name,
-                    category,
-                    price,
-                    description,
-                    imageUrl,
-                    createdBy: window.currentUser?.email
-                });
-                alert('Produkt ble lagt til!');
-            }
-
-            productForm.reset();
-            imagePreview.innerHTML = '';
-            productFormContainer.style.display = 'none';
-            loadProducts();
-        } catch (error) {
-            console.error('Error saving product:', error);
-            console.error('Error details:', {
-                message: error.message,
-                code: error.code,
-                stack: error.stack
-            });
-            alert('Det oppstod en feil ved lagring av produktet. Vennligst prøv igjen.');
-        }
-    });
-
-    // Add Category
-    categoryForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        
-        const name = document.getElementById('categoryName').value;
-
-        try {
-            const categoriesRef = collection(window.firebaseDb, 'categories');
-            await addDoc(categoriesRef, {
-                name,
-                createdAt: serverTimestamp()
-            });
-
-            alert('Kategori ble lagt til!');
-            categoryForm.reset();
-            loadCategories();
-        } catch (error) {
-            console.error('Error adding category:', error);
-            alert('Det oppstod en feil ved lagring av kategorien. Vennligst prøv igjen.');
-        }
-    });
-
-    // Load initial data
-    loadProducts();
-    loadCategories();
-    loadOrders();
-}
 
 async function saveProduct(productData) {
     return retryOperation(async () => {
