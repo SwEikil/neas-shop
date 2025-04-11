@@ -82,6 +82,7 @@ window.updateOrderStatus = updateOrderStatus;
 window.loadProducts = loadProducts;
 window.loadCategories = loadCategories;
 window.loadOrders = loadOrders;
+window.initializeAdminPanel = initializeAdminPanel;
 
 // Initialize admin panel
 function initializeAdminPanel() {
@@ -215,9 +216,7 @@ async function saveProduct(productData) {
 // Load Products
 async function loadProducts() {
     try {
-        const productsRef = collection(window.firebaseDb, 'products');
-        const q = query(productsRef, orderBy('createdAt', 'desc'));
-        const snapshot = await getDocs(q);
+        const snapshot = await window.firebaseDb.collection('products').orderBy('createdAt', 'desc').get();
         
         productsGrid.innerHTML = '';
         snapshot.forEach(doc => {
@@ -259,9 +258,7 @@ async function loadProducts() {
 // Load Categories
 async function loadCategories() {
     try {
-        const categoriesRef = collection(window.firebaseDb, 'categories');
-        const q = query(categoriesRef, orderBy('createdAt', 'desc'));
-        const snapshot = await getDocs(q);
+        const snapshot = await window.firebaseDb.collection('categories').orderBy('createdAt', 'desc').get();
         
         categoriesList.innerHTML = '';
         snapshot.forEach(doc => {
@@ -300,9 +297,7 @@ async function loadCategories() {
 // Load Orders
 async function loadOrders() {
     try {
-        const ordersRef = collection(window.firebaseDb, 'orders');
-        const q = query(ordersRef, orderBy('createdAt', 'desc'));
-        const snapshot = await getDocs(q);
+        const snapshot = await window.firebaseDb.collection('orders').orderBy('createdAt', 'desc').get();
         
         ordersList.innerHTML = '';
         snapshot.forEach(doc => {

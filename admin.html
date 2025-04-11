@@ -135,25 +135,13 @@
 
     <div>
         <!-- Firebase Scripts -->
-        <script type="module">
-            import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
-            import { 
-                getFirestore, 
-                collection, 
-                addDoc, 
-                updateDoc, 
-                doc, 
-                getDocs, 
-                query, 
-                orderBy, 
-                serverTimestamp, 
-                getDoc, 
-                deleteDoc,
-                setDoc
-            } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
-            import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js';
-            import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
+        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js"></script>
 
+        <script>
+            // Firebase configuration
             const firebaseConfig = {
                 apiKey: "AIzaSyCH4GmUe1lNR_RD4HxGY8K3e9Nv91EsOI0",
                 authDomain: "neas-46a46.firebaseapp.com",
@@ -166,32 +154,19 @@
             };
 
             // Initialize Firebase
-            const app = initializeApp(firebaseConfig);
-            const auth = getAuth(app);
-            const db = getFirestore(app);
-            const storage = getStorage(app);
+            const app = firebase.initializeApp(firebaseConfig);
+            const db = firebase.firestore();
+            const storage = firebase.storage();
+            const auth = firebase.auth();
 
             // Make Firebase available globally
             window.firebaseDb = db;
             window.firebaseStorage = storage;
             window.firebaseAuth = auth;
-            window.collection = collection;
-            window.addDoc = addDoc;
-            window.updateDoc = updateDoc;
-            window.doc = doc;
-            window.getDocs = getDocs;
-            window.query = query;
-            window.orderBy = orderBy;
-            window.serverTimestamp = serverTimestamp;
-            window.getDoc = getDoc;
-            window.deleteDoc = deleteDoc;
-            window.setDoc = setDoc;
-            window.ref = ref;
-            window.uploadBytes = uploadBytes;
-            window.getDownloadURL = getDownloadURL;
+            window.firebase = firebase;
 
             // Check auth state
-            onAuthStateChanged(auth, (user) => {
+            auth.onAuthStateChanged((user) => {
                 const loginContainer = document.getElementById('loginContainer');
                 const adminContainer = document.getElementById('adminContainer');
                 
@@ -200,6 +175,11 @@
                     loginContainer.style.display = 'none';
                     adminContainer.style.display = 'block';
                     window.currentUser = user;
+                    
+                    // Initialize admin panel after authentication
+                    if (typeof initializeAdminPanel === 'function') {
+                        initializeAdminPanel();
+                    }
                 } else {
                     console.log('No user signed in');
                     loginContainer.style.display = 'block';
@@ -215,7 +195,7 @@
                 const password = document.getElementById('password').value;
 
                 try {
-                    await signInWithEmailAndPassword(auth, email, password);
+                    await auth.signInWithEmailAndPassword(email, password);
                 } catch (error) {
                     console.error('Login error:', error);
                     alert('Feil ved innlogging. Sjekk e-post og passord.');
@@ -224,7 +204,7 @@
         </script>
 
         <!-- Admin Panel Script -->
-        <script type="module" src="admin.js"></script>
+        <script src="admin.js"></script>
     </div>
 </body>
 </html> 
