@@ -1,7 +1,7 @@
 {
   "hosting": {
     "site": "neas-46a46-d4a3a",
-    "public": "public",
+    "public": ".",
     "ignore": [
       "firebase.json",
       "**/.*",
