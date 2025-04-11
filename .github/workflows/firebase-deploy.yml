@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v3
         with:
           node-version: 20 # Або іншу версію, яку використовує твій проєкт
-      - run: npm ci # Або yarn install, якщо ти використовуєш Yarn
+      - run: npm install
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
