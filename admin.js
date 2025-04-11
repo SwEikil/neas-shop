@@ -5,6 +5,7 @@ let ordersList;
 let imagePreview;
 let productForm;
 let productFormContainer;
+let isFirebaseInitialized = false;
 
 import { 
     collection, 
@@ -19,7 +20,9 @@ import {
     serverTimestamp,
     connectFirestoreEmulator,
     enableNetwork,
-    disableNetwork 
+    disableNetwork,
+    initializeFirestore,
+    CACHE_SIZE_UNLIMITED
 } from 'firebase/firestore';
 
 import {
@@ -28,28 +31,61 @@ import {
     getDownloadURL
 } from 'firebase/storage';
 
+// Функція для перевірки з'єднання з Firestore
+async function checkFirestoreConnection() {
+    try {
+        await enableNetwork(window.firebaseDb);
+        console.log('Firestore network connection enabled');
+        return true;
+    } catch (error) {
+        console.error('Error connecting to Firestore:', error);
+        return false;
+    }
+}
+
+// Функція для повторних спроб підключення
+async function retryOperation(operation, maxAttempts = 3) {
+    let lastError;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            await checkFirestoreConnection();
+            return await operation();
+        } catch (error) {
+            console.error(`Attempt ${attempt} failed:`, error);
+            lastError = error;
+            if (attempt < maxAttempts) {
+                await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+                await disableNetwork(window.firebaseDb);
+                await enableNetwork(window.firebaseDb);
+            }
+        }
+    }
+    throw lastError;
+}
+
 // Wait for Firebase initialization
 document.addEventListener('DOMContentLoaded', async () => {
     try {
         // Check if Firebase is initialized
         const checkFirebase = setInterval(async () => {
-            if (window.firebaseDb && window.firebaseStorage) {
+            if (window.firebaseDb && window.firebaseStorage && !isFirebaseInitialized) {
                 clearInterval(checkFirebase);
+                isFirebaseInitialized = true;
                 console.log('Firebase is ready, initializing admin panel...');
                 
-                // Try to enable network and ensure connection
-                try {
-                    await enableNetwork(window.firebaseDb);
-                    console.log('Firestore network connection enabled');
-                } catch (error) {
-                    console.error('Error enabling Firestore network:', error);
+                // Спробуємо встановити з'єднання
+                const isConnected = await checkFirestoreConnection();
+                if (isConnected) {
+                    initializeAdminPanel();
+                } else {
+                    console.error('Could not establish connection to Firestore');
+                    alert('Помилка підключення до бази даних. Будь ласка, перевірте підключення до інтернету та оновіть сторінку.');
                 }
-                
-                initializeAdminPanel();
             }
         }, 100);
     } catch (error) {
         console.error('Error during initialization:', error);
+        alert('Помилка ініціалізації. Будь ласка, оновіть сторінку.');
     }
 });
 
@@ -208,10 +244,7 @@ function initializeAdminPanel() {
 }
 
 async function saveProduct(productData) {
-    try {
-        // Ensure we have a connection
-        await enableNetwork(window.firebaseDb);
-        
+    return retryOperation(async () => {
         const productsRef = collection(window.firebaseDb, 'products');
         console.log('Collection reference created');
         
@@ -234,19 +267,7 @@ async function saveProduct(productData) {
         const docRef = await addDoc(productsRef, cleanProductData);
         console.log('Product added successfully with ID:', docRef.id);
         return docRef;
-    } catch (error) {
-        console.error('Error saving product:', error);
-        // Try to reconnect if we have connection issues
-        if (error.code === 'failed-precondition' || error.code === 'unavailable') {
-            try {
-                await disableNetwork(window.firebaseDb);
-                await enableNetwork(window.firebaseDb);
-            } catch (reconnectError) {
-                console.error('Error reconnecting:', reconnectError);
-            }
-        }
-        throw error;
-    }
+    });
 }
 
 // Load Products
