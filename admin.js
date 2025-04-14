@@ -141,6 +141,54 @@ function initializeAdminPanel() {
         });
     }
 
+    // Add event listener for form submission
+    if (productForm) {
+        productForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            console.log('Product form submitted');
+
+            if (!checkAuth()) {
+                alert('You must be logged in to add a product');
+                return;
+            }
+
+            try {
+                const formData = new FormData(productForm);
+                const productData = {
+                    name: formData.get('productName'),
+                    category: formData.get('productCategory'),
+                    price: formData.get('productPrice'),
+                    description: formData.get('productDescription'),
+                    createdBy: window.currentUser?.uid || 'unknown'
+                };
+
+                // Handle image upload if present
+                const imageFile = formData.get('productImage');
+                if (imageFile && imageFile.size > 0) {
+                    const storageRef = ref(window.firebaseStorage, `products/${Date.now()}_${imageFile.name}`);
+                    await uploadBytes(storageRef, imageFile);
+                    const downloadURL = await getDownloadURL(storageRef);
+                    productData.imageUrl = downloadURL;
+                }
+
+                // Save product to Firestore
+                await saveProduct(productData);
+                
+                // Reset form and hide container
+                productForm.reset();
+                productFormContainer.style.display = 'none';
+                
+                // Reload products list
+                await loadProducts();
+                
+                alert('Product added successfully!');
+            } catch (error) {
+                console.error('Error saving product:', error);
+                alert('Error saving product: ' + error.message);
+            }
+        });
+    }
+
     // Load initial data
     console.log('Loading initial data...');
     loadProducts();

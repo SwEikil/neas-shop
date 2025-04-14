@@ -273,10 +273,10 @@ function toggleSearch() {
             console.log('Оновлюємо стан головної картки, видаляємо клас in-favorites');
             
             // Видаляємо клас in-favorites
-            mainCard.classList.remove('in-favorites');
+                mainCard.classList.remove('in-favorites');
             
             // Знаходимо і оновлюємо іконку серця
-            const heartIcon = mainCard.querySelector('.favorite-btn img');
+                const heartIcon = mainCard.querySelector('.favorite-btn img');
             if (heartIcon) {
                 // Встановлюємо правильне зображення
                 heartIcon.src = 'img/favorite.svg';
@@ -487,7 +487,7 @@ function toggleSearch() {
             selectAllImg.src = shouldSelect ? 'img/Check square.svg' : 'img/Square.svg';
         });
     }
-    
+
     // Handle favorites button clicks
     document.addEventListener('click', function(e) {
         if (e.target.closest('.favorite-btn')) {
