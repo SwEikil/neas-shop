@@ -173,6 +173,27 @@
             window.firebase = firebase;
 
             console.log('Firebase services attached to window object');
+
+            // Show login form by default
+            document.getElementById('loginContainer').style.display = 'flex';
+
+            // Handle authentication state changes
+            auth.onAuthStateChanged((user) => {
+                const loginContainer = document.getElementById('loginContainer');
+                const adminContainer = document.getElementById('adminContainer');
+
+                if (user) {
+                    console.log('User is signed in:', user.email);
+                    loginContainer.style.display = 'none';
+                    adminContainer.style.display = 'block';
+                    window.currentUser = user;
+                } else {
+                    console.log('No user signed in');
+                    loginContainer.style.display = 'flex';
+                    adminContainer.style.display = 'none';
+                    window.currentUser = null;
+                }
+            });
         </script>
 
         <!-- Admin Panel Script -->

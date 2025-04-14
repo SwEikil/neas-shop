@@ -1,20 +1,6 @@
 // Simple test to check if script is loaded
 console.log('Admin script loaded and running!');
 
-// Handle login form
-document.getElementById('loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const email = document.getElementById('email').value;
-    const password = document.getElementById('password').value;
-
-    try {
-        await window.firebaseAuth.signInWithEmailAndPassword(email, password);
-    } catch (error) {
-        console.error('Login error:', error);
-        alert('Feil ved innlogging. Sjekk e-post og passord.');
-    }
-});
-
 // Global variables
 let productsGrid;
 let categoriesList;
@@ -23,6 +9,7 @@ let imagePreview;
 let productForm;
 let productFormContainer;
 let isFirebaseInitialized = false;
+let isAdminPanelInitialized = false;
 
 // Initialize DOM elements
 function initializeDOMElements() {
@@ -43,6 +30,20 @@ function initializeDOMElements() {
         productFormContainer: !!productFormContainer
     });
 }
+
+// Handle login form
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    try {
+        await window.firebaseAuth.signInWithEmailAndPassword(email, password);
+    } catch (error) {
+        console.error('Login error:', error);
+        alert('Feil ved innlogging. Sjekk e-post og passord.');
+    }
+});
 
 // Add direct event listener to document for testing
 document.addEventListener('click', function(e) {
@@ -98,7 +99,12 @@ async function retryOperation(operation, maxAttempts = 3) {
 }
 
 // Initialize admin panel
-function initializeAdminPanel() {
+async function initializeAdminPanel() {
+    if (isAdminPanelInitialized) {
+        console.log('Admin panel already initialized');
+        return;
+    }
+
     console.group('Initializing Admin Panel');
     console.log('Starting admin panel initialization...');
 
@@ -148,10 +154,13 @@ function initializeAdminPanel() {
         console.log('Initial section displayed');
 
         // Load initial data
-        loadProducts();
-        loadCategories();
-        loadOrders();
+        await Promise.all([
+            loadProducts(),
+            loadCategories(),
+            loadOrders()
+        ]);
 
+        isAdminPanelInitialized = true;
         console.log('Admin panel initialization completed successfully');
     } catch (error) {
         console.error('Error during admin panel initialization:', error);
@@ -187,47 +196,27 @@ function switchSection(sectionId) {
     }
 }
 
-// Wait for Firebase initialization
-document.addEventListener('DOMContentLoaded', async () => {
-    console.log('DOM Content Loaded');
+// Wait for Firebase initialization and handle auth state
+window.firebaseAuth?.onAuthStateChanged(async (user) => {
+    console.log('Auth state changed:', user ? 'User logged in' : 'No user');
     
-    let attempts = 0;
-    const maxAttempts = 10;
-    
-    const checkFirebase = setInterval(async () => {
+    if (user) {
         try {
-            console.log('Checking Firebase initialization...');
-            console.log('Firebase DB:', window.firebaseDb);
-            console.log('Firebase Storage:', window.firebaseStorage);
-            console.log('Firebase Auth:', window.firebaseAuth);
-            
-            if (window.firebaseDb && window.firebaseStorage && !isFirebaseInitialized) {
-                console.log('Firebase is ready');
-                clearInterval(checkFirebase);
-                isFirebaseInitialized = true;
-                
-                const isConnected = await checkFirestoreConnection();
-                if (isConnected) {
-                    console.log('Firestore connection established');
-                    initializeAdminPanel();
-                } else {
-                    console.error('Could not establish connection to Firestore');
-                    alert('Помилка підключення до бази даних. Будь ласка, перевірте підключення до інтернету та оновіть сторінку.');
-                }
-            }
-            
-            attempts++;
-            if (attempts >= maxAttempts) {
-                clearInterval(checkFirebase);
-                console.error('Firebase initialization timeout');
-                alert('Помилка ініціалізації Firebase. Будь ласка, оновіть сторінку.');
-            }
+            await initializeAdminPanel();
         } catch (error) {
-            console.error('Error during initialization:', error);
-            clearInterval(checkFirebase);
-            alert('Помилка ініціалізації. Будь ласка, оновіть сторінку.');
+            console.error('Failed to initialize admin panel:', error);
+            const adminContainer = document.getElementById('adminContainer');
+            if (adminContainer) {
+                adminContainer.innerHTML = `
+                    <div class="error-container" style="padding: 20px; color: red; text-align: center;">
+                        <h2>Error Initializing Admin Panel</h2>
+                        <p>${error.message}</p>
+                        <button onclick="location.reload()">Retry</button>
+                    </div>
+                `;
+            }
         }
-    }, 1000);
+    }
 });
 
 async function saveProduct(productData) {
