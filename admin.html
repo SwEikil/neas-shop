@@ -135,21 +135,12 @@
 
     <div>
         <!-- Firebase Scripts -->
-        <script type="module">
-            import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
-            import { 
-                getFirestore, 
-                collection, 
-                addDoc, 
-                getDocs, 
-                doc, 
-                deleteDoc, 
-                updateDoc,
-                serverTimestamp 
-            } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
-            import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
-            import { getStorage } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js';
+        <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
 
+        <script>
             // Firebase configuration
             const firebaseConfig = {
                 apiKey: "AIzaSyCH4GmUe1lNR_RD4HxGY8K3e9Nv91EsOI0",
@@ -162,10 +153,10 @@
             };
 
             // Initialize Firebase
-            const app = initializeApp(firebaseConfig);
-            const db = getFirestore(app);
-            const auth = getAuth(app);
-            const storage = getStorage(app);
+            firebase.initializeApp(firebaseConfig);
+            const db = firebase.firestore();
+            const auth = firebase.auth();
+            const storage = firebase.storage();
 
             // Make Firebase available globally
             window.db = db;
@@ -174,13 +165,13 @@
             
             // Make Firestore functions available globally
             window.firestoreApi = {
-                collection: (path) => collection(db, path),
-                addDoc,
-                getDocs,
-                doc: (path, ...segments) => doc(db, path, ...segments),
-                deleteDoc,
-                updateDoc,
-                serverTimestamp: () => serverTimestamp(),
+                collection: (path) => db.collection(path),
+                addDoc: (ref, data) => ref.add(data),
+                getDocs: (ref) => ref.get(),
+                doc: (collection, id) => db.collection(collection).doc(id),
+                deleteDoc: (ref) => ref.delete(),
+                updateDoc: (ref, data) => ref.update(data),
+                serverTimestamp: () => firebase.firestore.FieldValue.serverTimestamp()
             };
 
             console.log('Firebase initialized with Firestore API');
@@ -189,7 +180,7 @@
             document.getElementById('loginContainer').style.display = 'flex';
 
             // Handle authentication state changes
-            onAuthStateChanged(auth, (user) => {
+            auth.onAuthStateChanged((user) => {
                 const loginContainer = document.getElementById('loginContainer');
                 const adminContainer = document.getElementById('adminContainer');
 
@@ -213,7 +204,7 @@
                 const password = document.getElementById('password').value;
 
                 try {
-                    await signInWithEmailAndPassword(auth, email, password);
+                    await auth.signInWithEmailAndPassword(email, password);
                 } catch (error) {
                     console.error('Login error:', error);
                     alert('Feil ved innlogging. Sjekk e-post og passord.');
@@ -222,7 +213,7 @@
         </script>
 
         <!-- Admin Panel Script -->
-        <script src="admin.js" type="module"></script>
+        <script src="admin.js"></script>
     </div>
 </body>
 </html> 
