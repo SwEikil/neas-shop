@@ -135,12 +135,17 @@
 
     <div>
         <!-- Firebase Scripts -->
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js" type="module"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js" type="module"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js" type="module"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js" type="module"></script>
 
-        <script>
+        <script type="module">
+            import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+            import { getFirestore, collection, addDoc, getDocs, doc, deleteDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
+            import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
+            import { getStorage } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js';
+
             // Firebase configuration
             const firebaseConfig = {
                 apiKey: "AIzaSyCH4GmUe1lNR_RD4HxGY8K3e9Nv91EsOI0",
@@ -153,17 +158,10 @@
             };
 
             // Initialize Firebase
-            const app = firebase.initializeApp(firebaseConfig);
-            
-            // Initialize Firestore with settings
-            const db = firebase.firestore();
-            db.settings({
-                ignoreUndefinedProperties: true,
-                experimentalForceLongPolling: true
-            });
-
-            const storage = firebase.storage();
-            const auth = firebase.auth();
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            const auth = getAuth(app);
+            const storage = getStorage(app);
 
             console.log('Firebase initialized:', {
                 app: !!app,
@@ -173,10 +171,20 @@
             });
 
             // Make Firebase available globally
-            window.firebaseDb = db;
-            window.firebaseStorage = storage;
-            window.firebaseAuth = auth;
-            window.firebase = firebase;
+            window.app = app;
+            window.db = db;
+            window.auth = auth;
+            window.storage = storage;
+            
+            // Also export Firestore functions
+            window.firestore = {
+                collection,
+                addDoc,
+                getDocs,
+                doc,
+                deleteDoc,
+                updateDoc
+            };
 
             console.log('Firebase services attached to window object');
 
@@ -184,7 +192,7 @@
             document.getElementById('loginContainer').style.display = 'flex';
 
             // Handle authentication state changes
-            auth.onAuthStateChanged((user) => {
+            onAuthStateChanged(auth, (user) => {
                 const loginContainer = document.getElementById('loginContainer');
                 const adminContainer = document.getElementById('adminContainer');
 
@@ -200,10 +208,24 @@
                     window.currentUser = null;
                 }
             });
+
+            // Handle login form
+            document.getElementById('loginForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+
+                try {
+                    await signInWithEmailAndPassword(auth, email, password);
+                } catch (error) {
+                    console.error('Login error:', error);
+                    alert('Feil ved innlogging. Sjekk e-post og passord.');
+                }
+            });
         </script>
 
         <!-- Admin Panel Script -->
-        <script src="admin.js"></script>
+        <script src="admin.js" type="module"></script>
     </div>
 </body>
 </html> 
