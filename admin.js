@@ -61,38 +61,82 @@ function initializeAdminPanel() {
     productForm = document.getElementById('productForm');
     productFormContainer = document.querySelector('.product-form-container');
 
-    console.log('DOM elements:', {
-        productsGrid,
-        categoriesList,
-        ordersList,
-        imagePreview,
-        productForm,
-        productFormContainer
-    });
+    // Log the state of all important elements
+    console.log('DOM elements initialization check:');
+    console.log('- Products Grid:', productsGrid ? 'Found' : 'Missing');
+    console.log('- Categories List:', categoriesList ? 'Found' : 'Missing');
+    console.log('- Orders List:', ordersList ? 'Found' : 'Missing');
+    console.log('- Image Preview:', imagePreview ? 'Found' : 'Missing');
+    console.log('- Product Form:', productForm ? 'Found' : 'Missing');
+    console.log('- Product Form Container:', productFormContainer ? 'Found' : 'Missing');
+
+    // Check if any required elements are missing
+    if (!productsGrid || !categoriesList || !ordersList || !productForm || !productFormContainer) {
+        console.error('Some required DOM elements are missing!');
+        return;
+    }
+
+    console.log('All required DOM elements found, continuing initialization...');
 
     // Add event listeners for navigation
     const navBtns = document.querySelectorAll('.nav-btn');
     const sections = document.querySelectorAll('.admin-section');
     
+    console.log('Found nav buttons:', navBtns.length);
+    console.log('Found sections:', sections.length);
+    
     navBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
+        console.log('Adding click listener to button:', btn.dataset.tab);
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
             const target = btn.dataset.tab;
-            console.log('Navigation clicked:', target);
-            navBtns.forEach(b => b.classList.remove('active'));
-            sections.forEach(s => s.classList.remove('active'));
+            console.log('Button clicked! Target:', target);
+            console.log('Button text:', btn.textContent);
+            
+            navBtns.forEach(b => {
+                console.log('Removing active from:', b.textContent);
+                b.classList.remove('active');
+            });
+            sections.forEach(s => {
+                console.log('Removing active from section:', s.id);
+                s.classList.remove('active');
+            });
+            
+            console.log('Adding active class to button');
             btn.classList.add('active');
-            document.getElementById(target).classList.add('active');
+            
+            const targetSection = document.getElementById(target);
+            console.log('Target section found:', targetSection ? 'yes' : 'no');
+            if (targetSection) {
+                console.log('Adding active class to section:', target);
+                targetSection.classList.add('active');
+            } else {
+                console.error('Target section not found:', target);
+            }
         });
     });
 
     // Add event listener for add product button
     const addProductBtn = document.querySelector('.add-product-btn');
+    console.log('Add product button found:', addProductBtn ? 'yes' : 'no');
+    
     if (addProductBtn) {
-        addProductBtn.addEventListener('click', () => {
+        addProductBtn.addEventListener('click', (e) => {
+            e.preventDefault();
             console.log('Add product button clicked');
-            productForm.reset();
-            productForm.dataset.editId = '';
-            productFormContainer.style.display = 'block';
+            console.log('Product form exists:', productForm ? 'yes' : 'no');
+            console.log('Product form container exists:', productFormContainer ? 'yes' : 'no');
+            
+            if (productForm) {
+                productForm.reset();
+                productForm.dataset.editId = '';
+                console.log('Form reset complete');
+            }
+            
+            if (productFormContainer) {
+                productFormContainer.style.display = 'block';
+                console.log('Form container displayed');
+            }
         });
     }
 
