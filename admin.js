@@ -118,11 +118,25 @@ function checkAuth() {
 // Функція для перевірки з'єднання з Firestore
 async function checkFirestoreConnection() {
     try {
-        await window.firebaseDb.enableNetwork();
+        // Try to access the database
+        await window.firebaseDb.collection('system').doc('status').set({
+            lastCheck: firebase.firestore.FieldValue.serverTimestamp()
+        });
         console.log('Firestore network connection enabled');
         return true;
     } catch (error) {
         console.error('Error connecting to Firestore:', error);
+        
+        // Check if the error is due to missing database
+        if (error.code === 'not-found' && error.message.includes('database (default) does not exist')) {
+            alert('База даних не створена. Будь ласка, створіть Firestore Database у Firebase Console.');
+            console.error('Database not created. Please create Firestore Database in Firebase Console');
+        } else if (error.code === 'permission-denied') {
+            alert('Немає прав доступу до бази даних. Перевірте правила безпеки Firestore.');
+            console.error('Permission denied. Please check Firestore security rules');
+        } else {
+            alert('Помилка підключення до бази даних. Перевірте підключення до інтернету.');
+        }
         return false;
     }
 }
@@ -574,6 +588,12 @@ async function handleFormSubmit(e) {
     const formId = form.id;
 
     try {
+        // Check database connection first
+        const isConnected = await checkFirestoreConnection();
+        if (!isConnected) {
+            throw new Error('Не вдалося підключитися до бази даних');
+        }
+
         if (formId === 'productForm') {
             const productData = {
                 name: form.productName.value,
@@ -615,25 +635,34 @@ async function handleFormSubmit(e) {
                 createdBy: window.currentUser.email
             };
 
-            if (form.dataset.editId) {
-                // Update existing category
-                await window.firebaseDb.collection('categories').doc(form.dataset.editId).update({
-                    ...categoryData,
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-            } else {
-                // Create new category
-                await window.firebaseDb.collection('categories').add(categoryData);
-            }
+            try {
+                if (form.dataset.editId) {
+                    // Update existing category
+                    await window.firebaseDb.collection('categories').doc(form.dataset.editId).update({
+                        ...categoryData,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                } else {
+                    // Create new category
+                    await window.firebaseDb.collection('categories').add(categoryData);
+                }
 
-            form.reset();
-            categoryFormContainer.style.display = 'none';
-            await loadCategories();
-            alert(form.dataset.editId ? 'Kategori oppdatert!' : 'Kategori lagt til!');
+                form.reset();
+                categoryFormContainer.style.display = 'none';
+                await loadCategories();
+                alert(form.dataset.editId ? 'Kategori oppdatert!' : 'Kategori lagt til!');
+            } catch (error) {
+                console.error('Error saving category:', error);
+                if (error.code === 'permission-denied') {
+                    alert('Немає прав доступу для створення категорії');
+                } else {
+                    alert('Помилка при збереженні категорії: ' + error.message);
+                }
+            }
         }
     } catch (error) {
         console.error('Error handling form submission:', error);
-        alert('Det oppstod en feil: ' + error.message);
+        alert('Помилка: ' + error.message);
     }
 }
 
