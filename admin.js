@@ -7,30 +7,6 @@ let productForm;
 let productFormContainer;
 let isFirebaseInitialized = false;
 
-import { 
-    collection, 
-    addDoc, 
-    updateDoc, 
-    deleteDoc, 
-    doc, 
-    getDoc, 
-    getDocs,
-    query,
-    orderBy,
-    serverTimestamp,
-    connectFirestoreEmulator,
-    enableNetwork,
-    disableNetwork,
-    initializeFirestore,
-    CACHE_SIZE_UNLIMITED
-} from 'firebase/firestore';
-
-import {
-    ref,
-    uploadBytes,
-    getDownloadURL
-} from 'firebase/storage';
-
 // Add this function at the beginning of the file
 function checkAuth() {
     if (!window.currentUser) {
@@ -44,7 +20,7 @@ function checkAuth() {
 // Функція для перевірки з'єднання з Firestore
 async function checkFirestoreConnection() {
     try {
-        await enableNetwork(window.firebaseDb);
+        await window.firebaseDb.enableNetwork();
         console.log('Firestore network connection enabled');
         return true;
     } catch (error) {
@@ -65,8 +41,8 @@ async function retryOperation(operation, maxAttempts = 3) {
             lastError = error;
             if (attempt < maxAttempts) {
                 await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
-                await disableNetwork(window.firebaseDb);
-                await enableNetwork(window.firebaseDb);
+                await window.firebaseDb.disableNetwork();
+                await window.firebaseDb.enableNetwork();
             }
         }
     }
@@ -165,9 +141,9 @@ function initializeAdminPanel() {
                 // Handle image upload if present
                 const imageFile = formData.get('productImage');
                 if (imageFile && imageFile.size > 0) {
-                    const storageRef = ref(window.firebaseStorage, `products/${Date.now()}_${imageFile.name}`);
-                    await uploadBytes(storageRef, imageFile);
-                    const downloadURL = await getDownloadURL(storageRef);
+                    const storageRef = window.firebaseStorage.ref(`products/${Date.now()}_${imageFile.name}`);
+                    await storageRef.put(imageFile);
+                    const downloadURL = await storageRef.getDownloadURL();
                     productData.imageUrl = downloadURL;
                 }
 
@@ -205,6 +181,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     const checkFirebase = setInterval(async () => {
         try {
+            console.log('Checking Firebase initialization...');
+            console.log('Firebase DB:', window.firebaseDb);
+            console.log('Firebase Storage:', window.firebaseStorage);
+            console.log('Firebase Auth:', window.firebaseAuth);
+            
             if (window.firebaseDb && window.firebaseStorage && !isFirebaseInitialized) {
                 console.log('Firebase is ready');
                 clearInterval(checkFirebase);
@@ -236,7 +217,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function saveProduct(productData) {
     return retryOperation(async () => {
-        const productsRef = collection(window.firebaseDb, 'products');
         console.log('Collection reference created');
         
         // Create a clean product object with no undefined values
@@ -245,8 +225,8 @@ async function saveProduct(productData) {
             category: productData.category || '',
             price: Number(productData.price) || 0,
             description: productData.description || '',
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
             createdBy: productData.createdBy || 'unknown'
         };
 
@@ -255,7 +235,7 @@ async function saveProduct(productData) {
         }
 
         console.log('Final product data to save:', cleanProductData);
-        const docRef = await addDoc(productsRef, cleanProductData);
+        const docRef = await window.firebaseDb.collection('products').add(cleanProductData);
         console.log('Product added successfully with ID:', docRef.id);
         return docRef;
     });
@@ -385,9 +365,8 @@ function editProduct(productId) {
             throw new Error('Product ID is required');
         }
         
-        const docRef = doc(window.firebaseDb, 'products', productId);
-        getDoc(docRef).then(docSnap => {
-            if (docSnap.exists()) {
+        window.firebaseDb.collection('products').doc(productId).get().then(docSnap => {
+            if (docSnap.exists) {
                 const product = docSnap.data();
                 const nameInput = document.getElementById('productName');
                 const categoryInput = document.getElementById('productCategory');
@@ -433,8 +412,7 @@ function deleteProduct(productId) {
         }
         
         if (confirm('Ви впевнені, що хочете видалити цей продукт?')) {
-            const productRef = doc(window.firebaseDb, 'products', productId);
-            deleteDoc(productRef).then(() => {
+            window.firebaseDb.collection('products').doc(productId).delete().then(() => {
                 loadProducts();
                 alert('Продукт успішно видалено!');
             }).catch(error => {
