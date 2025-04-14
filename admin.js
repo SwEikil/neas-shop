@@ -8,6 +8,7 @@ let ordersList;
 let imagePreview;
 let productForm;
 let productFormContainer;
+let categoryFormContainer;
 let isFirebaseInitialized = false;
 let isAdminPanelInitialized = false;
 
@@ -20,6 +21,7 @@ function initializeDOMElements() {
     imagePreview = document.querySelector('.image-preview');
     productForm = document.getElementById('productForm');
     productFormContainer = document.querySelector('.product-form-container');
+    categoryFormContainer = document.querySelector('.category-form-container');
     
     console.log('DOM elements initialized:', {
         productsGrid: !!productsGrid,
@@ -27,7 +29,54 @@ function initializeDOMElements() {
         ordersList: !!ordersList,
         imagePreview: !!imagePreview,
         productForm: !!productForm,
-        productFormContainer: !!productFormContainer
+        productFormContainer: !!productFormContainer,
+        categoryFormContainer: !!categoryFormContainer
+    });
+
+    // Add handlers for add buttons
+    const addProductBtn = document.querySelector('.add-product-btn');
+    const addCategoryBtn = document.querySelector('.add-category-btn');
+    const cancelBtns = document.querySelectorAll('.cancel-btn');
+
+    if (addProductBtn) {
+        addProductBtn.addEventListener('click', () => {
+            console.log('Opening product form...');
+            // Reset form if it was used for editing
+            if (productForm) {
+                productForm.reset();
+                delete productForm.dataset.editId;
+            }
+            if (imagePreview) {
+                imagePreview.innerHTML = '';
+            }
+            productFormContainer.style.display = 'block';
+        });
+    }
+
+    if (addCategoryBtn) {
+        addCategoryBtn.addEventListener('click', () => {
+            console.log('Opening category form...');
+            const categoryForm = document.getElementById('categoryForm');
+            if (categoryForm) {
+                categoryForm.reset();
+                delete categoryForm.dataset.editId;
+            }
+            categoryFormContainer.style.display = 'block';
+        });
+    }
+
+    // Add handlers for cancel buttons
+    cancelBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const form = e.target.closest('form');
+            if (form) {
+                form.reset();
+                const formContainer = form.closest('.product-form-container, .category-form-container');
+                if (formContainer) {
+                    formContainer.style.display = 'none';
+                }
+            }
+        });
     });
 }
 
@@ -513,6 +562,78 @@ function updateOrderStatus(orderId) {
     } catch (error) {
         console.error('Error in updateOrderStatus:', error);
         alert('Помилка при оновленні статусу замовлення: ' + error.message);
+    }
+}
+
+// Handle form submissions
+async function handleFormSubmit(e) {
+    e.preventDefault();
+    if (!checkAuth()) return;
+
+    const form = e.target;
+    const formId = form.id;
+
+    try {
+        if (formId === 'productForm') {
+            const productData = {
+                name: form.productName.value,
+                category: form.productCategory.value,
+                price: parseFloat(form.productPrice.value),
+                description: form.productDescription.value,
+                createdBy: window.currentUser.email
+            };
+
+            // Handle image upload if present
+            const imageFile = form.productImage.files[0];
+            if (imageFile) {
+                const storageRef = window.firebaseStorage.ref();
+                const imageRef = storageRef.child(`products/${Date.now()}_${imageFile.name}`);
+                const snapshot = await imageRef.put(imageFile);
+                productData.imageUrl = await snapshot.ref.getDownloadURL();
+            }
+
+            if (form.dataset.editId) {
+                // Update existing product
+                await window.firebaseDb.collection('products').doc(form.dataset.editId).update({
+                    ...productData,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } else {
+                // Create new product
+                await saveProduct(productData);
+            }
+
+            form.reset();
+            productFormContainer.style.display = 'none';
+            await loadProducts();
+            alert(form.dataset.editId ? 'Produkt oppdatert!' : 'Produkt lagt til!');
+
+        } else if (formId === 'categoryForm') {
+            const categoryData = {
+                name: form.categoryName.value,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                createdBy: window.currentUser.email
+            };
+
+            if (form.dataset.editId) {
+                // Update existing category
+                await window.firebaseDb.collection('categories').doc(form.dataset.editId).update({
+                    ...categoryData,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } else {
+                // Create new category
+                await window.firebaseDb.collection('categories').add(categoryData);
+            }
+
+            form.reset();
+            categoryFormContainer.style.display = 'none';
+            await loadCategories();
+            alert(form.dataset.editId ? 'Kategori oppdatert!' : 'Kategori lagt til!');
+        }
+    } catch (error) {
+        console.error('Error handling form submission:', error);
+        alert('Det oppstod en feil: ' + error.message);
     }
 }
 
