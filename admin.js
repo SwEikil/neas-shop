@@ -1,3 +1,6 @@
+// Simple test to check if script is loaded
+console.log('Admin script loaded and running!');
+
 // Global variables
 let productsGrid;
 let categoriesList;
@@ -6,6 +9,17 @@ let imagePreview;
 let productForm;
 let productFormContainer;
 let isFirebaseInitialized = false;
+
+// Add direct event listener to document for testing
+document.addEventListener('click', function(e) {
+    console.log('Document clicked!', e.target);
+    if (e.target.classList.contains('nav-btn')) {
+        console.log('Nav button clicked directly!');
+    }
+    if (e.target.classList.contains('add-product-btn')) {
+        console.log('Add product button clicked directly!');
+    }
+});
 
 // Add this function at the beginning of the file
 function checkAuth() {
