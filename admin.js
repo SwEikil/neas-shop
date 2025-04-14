@@ -65,159 +65,58 @@ async function retryOperation(operation, maxAttempts = 3) {
 
 // Initialize admin panel
 function initializeAdminPanel() {
-    console.log('Initializing admin panel...');
-    
-    // Get DOM elements
-    productsGrid = document.querySelector('.products-grid');
-    categoriesList = document.querySelector('.categories-list');
-    ordersList = document.querySelector('.orders-list');
-    imagePreview = document.querySelector('.image-preview');
-    productForm = document.getElementById('productForm');
-    productFormContainer = document.querySelector('.product-form-container');
+    console.group('Initializing Admin Panel');
+    console.log('Starting admin panel initialization...');
 
-    // Log the state of all important elements
-    console.log('DOM elements initialization check:');
-    console.log('- Products Grid:', productsGrid ? 'Found' : 'Missing');
-    console.log('- Categories List:', categoriesList ? 'Found' : 'Missing');
-    console.log('- Orders List:', ordersList ? 'Found' : 'Missing');
-    console.log('- Image Preview:', imagePreview ? 'Found' : 'Missing');
-    console.log('- Product Form:', productForm ? 'Found' : 'Missing');
-    console.log('- Product Form Container:', productFormContainer ? 'Found' : 'Missing');
-
-    // Check if any required elements are missing
-    if (!productsGrid || !categoriesList || !ordersList || !productForm || !productFormContainer) {
-        console.error('Some required DOM elements are missing!');
-        return;
-    }
-
-    console.log('All required DOM elements found, continuing initialization...');
-
-    // Add event listeners for navigation
-    const navBtns = document.querySelectorAll('.nav-btn');
-    const sections = document.querySelectorAll('.admin-section');
-    
-    console.log('Found nav buttons:', navBtns.length);
-    console.log('Found sections:', sections.length);
-    
-    navBtns.forEach(btn => {
-        console.log('Adding click listener to button:', btn.dataset.tab);
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const target = btn.dataset.tab;
-            console.log('Button clicked! Target:', target);
-            console.log('Button text:', btn.textContent);
-            
-            navBtns.forEach(b => {
-                console.log('Removing active from:', b.textContent);
-                b.classList.remove('active');
+    try {
+        // Check if required DOM elements exist
+        console.log('Checking required DOM elements...');
+        if (!productsGrid || !categoriesList || !ordersList) {
+            console.error('Required DOM elements not found:', {
+                productsGrid: !!productsGrid,
+                categoriesList: !!categoriesList,
+                ordersList: !!ordersList
             });
-            sections.forEach(s => {
-                console.log('Removing active from section:', s.id);
-                s.classList.remove('active');
+            throw new Error('Required DOM elements not found');
+        }
+        console.log('All required DOM elements found');
+
+        // Initialize navigation
+        console.log('Setting up navigation handlers...');
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                console.log('Navigation clicked:', e.target.getAttribute('data-section'));
+                e.preventDefault();
+                const targetSection = e.target.getAttribute('data-section');
+                switchSection(targetSection);
             });
-            
-            console.log('Adding active class to button');
-            btn.classList.add('active');
-            
-            const targetSection = document.getElementById(target);
-            console.log('Target section found:', targetSection ? 'yes' : 'no');
-            if (targetSection) {
-                console.log('Adding active class to section:', target);
-                targetSection.classList.add('active');
-            } else {
-                console.error('Target section not found:', target);
-            }
         });
-    });
+        console.log('Navigation handlers set up successfully');
 
-    // Add event listener for add product button
-    const addProductBtn = document.querySelector('.add-product-btn');
-    console.log('Add product button found:', addProductBtn ? 'yes' : 'no');
-    
-    if (addProductBtn) {
-        addProductBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            console.log('Add product button clicked');
-            console.log('Product form exists:', productForm ? 'yes' : 'no');
-            console.log('Product form container exists:', productFormContainer ? 'yes' : 'no');
-            
-            if (productForm) {
-                productForm.reset();
-                productForm.dataset.editId = '';
-                console.log('Form reset complete');
-            }
-            
-            if (productFormContainer) {
-                productFormContainer.style.display = 'block';
-                console.log('Form container displayed');
-            }
+        // Initialize forms
+        console.log('Setting up form handlers...');
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            form.addEventListener('submit', (e) => {
+                console.log('Form submitted:', form.id);
+                e.preventDefault();
+                handleFormSubmit(e);
+            });
         });
+        console.log('Form handlers set up successfully');
+
+        // Show initial section
+        console.log('Showing initial section...');
+        switchSection('products');
+        console.log('Initial section displayed');
+
+        console.log('Admin panel initialization completed successfully');
+    } catch (error) {
+        console.error('Error during admin panel initialization:', error);
+        throw error;
+    } finally {
+        console.groupEnd();
     }
-
-    // Add event listener for cancel button
-    const cancelBtn = document.querySelector('.cancel-btn');
-    if (cancelBtn) {
-        cancelBtn.addEventListener('click', () => {
-            console.log('Cancel button clicked');
-            productFormContainer.style.display = 'none';
-            productForm.reset();
-            productForm.dataset.editId = '';
-        });
-    }
-
-    // Add event listener for form submission
-    if (productForm) {
-        productForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            console.log('Product form submitted');
-
-            if (!checkAuth()) {
-                alert('You must be logged in to add a product');
-                return;
-            }
-
-            try {
-                const formData = new FormData(productForm);
-                const productData = {
-                    name: formData.get('productName'),
-                    category: formData.get('productCategory'),
-                    price: formData.get('productPrice'),
-                    description: formData.get('productDescription'),
-                    createdBy: window.currentUser?.uid || 'unknown'
-                };
-
-                // Handle image upload if present
-                const imageFile = formData.get('productImage');
-                if (imageFile && imageFile.size > 0) {
-                    const storageRef = window.firebaseStorage.ref(`products/${Date.now()}_${imageFile.name}`);
-                    await storageRef.put(imageFile);
-                    const downloadURL = await storageRef.getDownloadURL();
-                    productData.imageUrl = downloadURL;
-                }
-
-                // Save product to Firestore
-                await saveProduct(productData);
-                
-                // Reset form and hide container
-                productForm.reset();
-                productFormContainer.style.display = 'none';
-                
-                // Reload products list
-                await loadProducts();
-                
-                alert('Product added successfully!');
-            } catch (error) {
-                console.error('Error saving product:', error);
-                alert('Error saving product: ' + error.message);
-            }
-        });
-    }
-
-    // Load initial data
-    console.log('Loading initial data...');
-    loadProducts();
-    loadCategories();
-    loadOrders();
 }
 
 // Wait for Firebase initialization

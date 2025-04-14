@@ -14,11 +14,11 @@
             <form id="loginForm">
                 <div class="form-group">
                     <label for="email">E-post</label>
-                    <input type="email" id="email" required>
+                    <input type="email" id="email" name="email" autocomplete="email" required>
                 </div>
                 <div class="form-group">
                     <label for="password">Passord</label>
-                    <input type="password" id="password" required>
+                    <input type="password" id="password" name="password" autocomplete="current-password" required>
                 </div>
                 <button type="submit">Logg inn</button>
             </form>
@@ -162,14 +162,26 @@
             const storage = firebase.storage();
             const auth = firebase.auth();
 
+            console.log('Firebase initialized:', {
+                app: !!app,
+                db: !!db,
+                storage: !!storage,
+                auth: !!auth
+            });
+
             // Make Firebase available globally
             window.firebaseDb = db;
             window.firebaseStorage = storage;
             window.firebaseAuth = auth;
             window.firebase = firebase;
 
+            console.log('Firebase services attached to window object');
+
             // Check auth state
             auth.onAuthStateChanged((user) => {
+                console.group('Authentication State Change');
+                console.log('Auth state changed:', user ? 'User logged in' : 'No user');
+                
                 const loginContainer = document.getElementById('loginContainer');
                 const adminContainer = document.getElementById('adminContainer');
                 
@@ -181,14 +193,37 @@
                     
                     // Initialize admin panel after authentication
                     if (typeof initializeAdminPanel === 'function') {
-                        initializeAdminPanel();
+                        console.log('Starting admin panel initialization...');
+                        try {
+                            initializeAdminPanel();
+                            console.log('Admin panel initialized successfully');
+                        } catch (error) {
+                            console.error('Failed to initialize admin panel:', error);
+                            adminContainer.innerHTML = `
+                                <div class="error-container" style="padding: 20px; color: red; text-align: center;">
+                                    <h2>Error Initializing Admin Panel</h2>
+                                    <p>${error.message}</p>
+                                    <button onclick="location.reload()">Retry</button>
+                                </div>
+                            `;
+                        }
+                    } else {
+                        console.error('Critical Error: initializeAdminPanel function not found!');
+                        adminContainer.innerHTML = `
+                            <div class="error-container" style="padding: 20px; color: red; text-align: center;">
+                                <h2>Critical Error</h2>
+                                <p>Admin panel initialization function not found. Please check if admin.js is loaded correctly.</p>
+                                <button onclick="location.reload()">Retry</button>
+                            </div>
+                        `;
                     }
                 } else {
-                    console.log('No user signed in');
-                    loginContainer.style.display = 'block';
+                    console.log('No user signed in, showing login form');
+                    loginContainer.style.display = 'flex';
                     adminContainer.style.display = 'none';
                     window.currentUser = null;
                 }
+                console.groupEnd();
             });
 
             // Handle login
@@ -202,6 +237,22 @@
                 } catch (error) {
                     console.error('Login error:', error);
                     alert('Feil ved innlogging. Sjekk e-post og passord.');
+                }
+            });
+
+            document.addEventListener('DOMContentLoaded', () => {
+                console.log('DOM fully loaded, preparing to initialize admin panel...');
+                try {
+                    initializeAdminPanel();
+                } catch (error) {
+                    console.error('Failed to initialize admin panel:', error);
+                    document.body.innerHTML = `
+                        <div class="error-container" style="padding: 20px; color: red; text-align: center;">
+                            <h2>Error Initializing Admin Panel</h2>
+                            <p>${error.message}</p>
+                            <button onclick="location.reload()">Retry</button>
+                        </div>
+                    `;
                 }
             });
         </script>
