@@ -145,7 +145,6 @@
             const firebaseConfig = {
                 apiKey: "AIzaSyCH4GmUe1lNR_RD4HxGY8K3e9Nv91EsOI0",
                 authDomain: "neas-46a46.firebaseapp.com",
-                databaseURL: "https://neas-46a46-default-rtdb.europe-west1.firebasedatabase.app",
                 projectId: "neas-46a46",
                 storageBucket: "neas-46a46.firebasestorage.app",
                 messagingSenderId: "199184712416",
@@ -153,15 +152,14 @@
                 measurementId: "G-S41TGV2SFR"
             };
 
-            // Initialize Firebase with specific database
+            // Initialize Firebase
             const app = firebase.initializeApp(firebaseConfig);
-            const db = firebase.firestore();
             
-            // Set the specific database name and region
+            // Initialize Firestore with settings
+            const db = firebase.firestore();
             db.settings({
-                host: 'firestore.googleapis.com',
-                ssl: true,
-                databaseId: 'neasdb'
+                ignoreUndefinedProperties: true,
+                experimentalForceLongPolling: true
             });
 
             const storage = firebase.storage();
