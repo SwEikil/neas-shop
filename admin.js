@@ -32,6 +32,15 @@ function initializeDOMElements() {
         categoryFormContainer: !!categoryFormContainer
     });
 
+    // Add navigation handlers
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const targetSection = e.target.dataset.tab;
+            console.log('Navigation clicked:', targetSection);
+            switchSection(targetSection);
+        });
+    });
+
     // Add handlers for add buttons
     const addProductBtn = document.querySelector('.add-product-btn');
     const addCategoryBtn = document.querySelector('.add-category-btn');
@@ -86,6 +95,40 @@ function initializeDOMElements() {
     });
 }
 
+// Handle category edit
+async function handleCategoryEdit(e) {
+    const categoryItem = e.target.closest('.category-item');
+    const categoryId = categoryItem.dataset.id;
+    const categoryName = categoryItem.querySelector('.category-name').textContent;
+    
+    const categoryForm = document.getElementById('categoryForm');
+    const categoryNameInput = categoryForm.querySelector('#categoryName');
+    
+    categoryNameInput.value = categoryName;
+    categoryForm.dataset.editId = categoryId;
+    categoryFormContainer.style.display = 'block';
+}
+
+// Handle category delete
+async function handleCategoryDelete(e) {
+    if (!confirm('Er du sikker på at du vil slette denne kategorien?')) {
+        return;
+    }
+
+    const categoryItem = e.target.closest('.category-item');
+    const categoryId = categoryItem.dataset.id;
+
+    try {
+        const docRef = window.firestore.doc(window.db, 'categories', categoryId);
+        await window.firestore.deleteDoc(docRef);
+        await loadCategories();
+        alert('Kategorien ble slettet!');
+    } catch (error) {
+        console.error('Error deleting category:', error);
+        alert('Feil ved sletting av kategori: ' + error.message);
+    }
+}
+
 // Handle form submissions
 async function handleFormSubmit(e) {
     e.preventDefault();
@@ -120,12 +163,12 @@ async function handleFormSubmit(e) {
                 alert(form.dataset.editId ? 'Kategori oppdatert!' : 'Kategori lagt til!');
             } catch (error) {
                 console.error('Error saving category:', error);
-                alert('Помилка при збереженні категорії: ' + error.message);
+                alert('Feil ved lagring av kategori: ' + error.message);
             }
         }
     } catch (error) {
         console.error('Error handling form submission:', error);
-        alert('Помилка: ' + error.message);
+        alert('Feil: ' + error.message);
     }
 }
 
@@ -155,10 +198,11 @@ async function initializeAdminPanel() {
         }
         console.log('All required DOM elements found');
 
-        // Show initial section
+        // Show initial section and load data
         console.log('Showing initial section...');
         switchSection('products');
-        console.log('Initial section displayed');
+        await loadCategories();
+        console.log('Initial section displayed and data loaded');
 
         isAdminPanelInitialized = true;
         console.log('Admin panel initialization completed successfully');
@@ -228,7 +272,7 @@ async function loadCategories() {
         });
     } catch (error) {
         console.error('Error loading categories:', error);
-        categoriesList.innerHTML = '<p class="error">Error loading categories</p>';
+        categoriesList.innerHTML = '<p class="error">Feil ved lasting av kategorier</p>';
     }
 }
 
