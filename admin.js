@@ -10,6 +10,26 @@ let productForm;
 let productFormContainer;
 let isFirebaseInitialized = false;
 
+// Initialize DOM elements
+function initializeDOMElements() {
+    console.log('Initializing DOM elements...');
+    productsGrid = document.querySelector('.products-grid');
+    categoriesList = document.querySelector('.categories-list');
+    ordersList = document.querySelector('.orders-list');
+    imagePreview = document.querySelector('.image-preview');
+    productForm = document.getElementById('productForm');
+    productFormContainer = document.querySelector('.product-form-container');
+    
+    console.log('DOM elements initialized:', {
+        productsGrid: !!productsGrid,
+        categoriesList: !!categoriesList,
+        ordersList: !!ordersList,
+        imagePreview: !!imagePreview,
+        productForm: !!productForm,
+        productFormContainer: !!productFormContainer
+    });
+}
+
 // Add direct event listener to document for testing
 document.addEventListener('click', function(e) {
     console.log('Document clicked!', e.target);
@@ -69,6 +89,9 @@ function initializeAdminPanel() {
     console.log('Starting admin panel initialization...');
 
     try {
+        // Initialize DOM elements first
+        initializeDOMElements();
+
         // Check if required DOM elements exist
         console.log('Checking required DOM elements...');
         if (!productsGrid || !categoriesList || !ordersList) {
@@ -77,17 +100,17 @@ function initializeAdminPanel() {
                 categoriesList: !!categoriesList,
                 ordersList: !!ordersList
             });
-            throw new Error('Required DOM elements not found');
+            throw new Error('Required DOM elements not found. Please check if the page is loaded correctly.');
         }
         console.log('All required DOM elements found');
 
         // Initialize navigation
         console.log('Setting up navigation handlers...');
-        document.querySelectorAll('.nav-link').forEach(link => {
-            link.addEventListener('click', (e) => {
-                console.log('Navigation clicked:', e.target.getAttribute('data-section'));
-                e.preventDefault();
-                const targetSection = e.target.getAttribute('data-section');
+        const navButtons = document.querySelectorAll('.nav-btn');
+        navButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                console.log('Navigation clicked:', e.target.dataset.tab);
+                const targetSection = e.target.dataset.tab;
                 switchSection(targetSection);
             });
         });
@@ -110,12 +133,43 @@ function initializeAdminPanel() {
         switchSection('products');
         console.log('Initial section displayed');
 
+        // Load initial data
+        loadProducts();
+        loadCategories();
+        loadOrders();
+
         console.log('Admin panel initialization completed successfully');
     } catch (error) {
         console.error('Error during admin panel initialization:', error);
         throw error;
     } finally {
         console.groupEnd();
+    }
+}
+
+// Function to switch between sections
+function switchSection(sectionId) {
+    console.log('Switching to section:', sectionId);
+    
+    // Hide all sections
+    document.querySelectorAll('.admin-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    // Remove active class from all nav buttons
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Show selected section
+    const targetSection = document.getElementById(sectionId);
+    if (targetSection) {
+        targetSection.classList.add('active');
+        // Add active class to corresponding nav button
+        const activeBtn = document.querySelector(`.nav-btn[data-tab="${sectionId}"]`);
+        if (activeBtn) {
+            activeBtn.classList.add('active');
+        }
     }
 }
 
