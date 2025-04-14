@@ -135,14 +135,18 @@
 
     <div>
         <!-- Firebase Scripts -->
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js" type="module"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js" type="module"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js" type="module"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js" type="module"></script>
-
         <script type="module">
             import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
-            import { getFirestore, collection, addDoc, getDocs, doc, deleteDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
+            import { 
+                getFirestore, 
+                collection, 
+                addDoc, 
+                getDocs, 
+                doc, 
+                deleteDoc, 
+                updateDoc,
+                serverTimestamp 
+            } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
             import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
             import { getStorage } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js';
 
@@ -163,30 +167,23 @@
             const auth = getAuth(app);
             const storage = getStorage(app);
 
-            console.log('Firebase initialized:', {
-                app: !!app,
-                db: !!db,
-                storage: !!storage,
-                auth: !!auth
-            });
-
             // Make Firebase available globally
-            window.app = app;
             window.db = db;
             window.auth = auth;
             window.storage = storage;
             
-            // Also export Firestore functions
-            window.firestore = {
-                collection,
+            // Make Firestore functions available globally
+            window.firestoreApi = {
+                collection: (path) => collection(db, path),
                 addDoc,
                 getDocs,
-                doc,
+                doc: (path, ...segments) => doc(db, path, ...segments),
                 deleteDoc,
-                updateDoc
+                updateDoc,
+                serverTimestamp: () => serverTimestamp(),
             };
 
-            console.log('Firebase services attached to window object');
+            console.log('Firebase initialized with Firestore API');
 
             // Show login form by default
             document.getElementById('loginContainer').style.display = 'flex';

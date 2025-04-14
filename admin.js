@@ -119,8 +119,8 @@ async function handleCategoryDelete(e) {
     const categoryId = categoryItem.dataset.id;
 
     try {
-        const docRef = window.firestore.doc(window.db, 'categories', categoryId);
-        await window.firestore.deleteDoc(docRef);
+        const docRef = window.firestoreApi.doc('categories', categoryId);
+        await window.firestoreApi.deleteDoc(docRef);
         await loadCategories();
         alert('Kategorien ble slettet!');
     } catch (error) {
@@ -141,20 +141,20 @@ async function handleFormSubmit(e) {
             console.log('Submitting category form...');
             const categoryData = {
                 name: form.categoryName.value,
-                createdAt: new Date(),
+                createdAt: window.firestoreApi.serverTimestamp(),
                 createdBy: window.currentUser.email
             };
 
             try {
-                const categoriesRef = window.firestore.collection(window.db, 'categories');
+                const categoriesRef = window.firestoreApi.collection('categories');
                 if (form.dataset.editId) {
-                    const docRef = window.firestore.doc(window.db, 'categories', form.dataset.editId);
-                    await window.firestore.updateDoc(docRef, {
+                    const docRef = window.firestoreApi.doc('categories', form.dataset.editId);
+                    await window.firestoreApi.updateDoc(docRef, {
                         ...categoryData,
-                        updatedAt: new Date()
+                        updatedAt: window.firestoreApi.serverTimestamp()
                     });
                 } else {
-                    await window.firestore.addDoc(categoriesRef, categoryData);
+                    await window.firestoreApi.addDoc(categoriesRef, categoryData);
                 }
 
                 form.reset();
@@ -243,8 +243,8 @@ function switchSection(sectionId) {
 // Load categories from Firestore
 async function loadCategories() {
     try {
-        const categoriesRef = window.firestore.collection(window.db, 'categories');
-        const snapshot = await window.firestore.getDocs(categoriesRef);
+        const categoriesRef = window.firestoreApi.collection('categories');
+        const snapshot = await window.firestoreApi.getDocs(categoriesRef);
         
         const categoriesHTML = [];
         snapshot.forEach((doc) => {
