@@ -96,18 +96,60 @@
         window.auth = auth;
         window.storage = storage;
         
-        // Make Firestore functions available globally
+        // Make Firestore functions available globally with proper error handling
         window.firestoreApi = {
-            collection: (path) => db.collection(path),
-            addDoc: (ref, data) => ref.add(data),
-            getDocs: (ref) => ref.get(),
-            doc: (collection, id) => db.collection(collection).doc(id),
-            deleteDoc: (ref) => ref.delete(),
-            updateDoc: (ref, data) => ref.update(data),
+            collection: (path) => {
+                try {
+                    return db.collection(path);
+                } catch (error) {
+                    console.error('Error accessing collection:', error);
+                    throw error;
+                }
+            },
+            addDoc: async (ref, data) => {
+                try {
+                    return await ref.add(data);
+                } catch (error) {
+                    console.error('Error adding document:', error);
+                    throw error;
+                }
+            },
+            getDocs: async (ref) => {
+                try {
+                    return await ref.get();
+                } catch (error) {
+                    console.error('Error getting documents:', error);
+                    throw error;
+                }
+            },
+            doc: (collection, id) => {
+                try {
+                    return db.collection(collection).doc(id);
+                } catch (error) {
+                    console.error('Error accessing document:', error);
+                    throw error;
+                }
+            },
+            deleteDoc: async (ref) => {
+                try {
+                    return await ref.delete();
+                } catch (error) {
+                    console.error('Error deleting document:', error);
+                    throw error;
+                }
+            },
+            updateDoc: async (ref, data) => {
+                try {
+                    return await ref.update(data);
+                } catch (error) {
+                    console.error('Error updating document:', error);
+                    throw error;
+                }
+            },
             serverTimestamp: () => firebase.firestore.FieldValue.serverTimestamp()
         };
 
-        console.log('Firebase initialized with Firestore API');
+        console.log('Firebase initialized with enhanced Firestore API');
 
         // Show login form by default
         document.getElementById('loginContainer').style.display = 'flex';
