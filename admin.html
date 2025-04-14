@@ -140,9 +140,6 @@
         <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
         <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
 
-        <!-- Admin Panel Script -->
-        <script src="admin.js"></script>
-
         <script>
             // Firebase configuration
             const firebaseConfig = {
@@ -176,86 +173,10 @@
             window.firebase = firebase;
 
             console.log('Firebase services attached to window object');
-
-            // Check auth state
-            auth.onAuthStateChanged((user) => {
-                console.group('Authentication State Change');
-                console.log('Auth state changed:', user ? 'User logged in' : 'No user');
-                
-                const loginContainer = document.getElementById('loginContainer');
-                const adminContainer = document.getElementById('adminContainer');
-                
-                if (user) {
-                    console.log('User is signed in:', user.email);
-                    loginContainer.style.display = 'none';
-                    adminContainer.style.display = 'block';
-                    window.currentUser = user;
-                    
-                    // Initialize admin panel after authentication
-                    if (typeof initializeAdminPanel === 'function') {
-                        console.log('Starting admin panel initialization...');
-                        try {
-                            initializeAdminPanel();
-                            console.log('Admin panel initialized successfully');
-                        } catch (error) {
-                            console.error('Failed to initialize admin panel:', error);
-                            adminContainer.innerHTML = `
-                                <div class="error-container" style="padding: 20px; color: red; text-align: center;">
-                                    <h2>Error Initializing Admin Panel</h2>
-                                    <p>${error.message}</p>
-                                    <button onclick="location.reload()">Retry</button>
-                                </div>
-                            `;
-                        }
-                    } else {
-                        console.error('Critical Error: initializeAdminPanel function not found!');
-                        adminContainer.innerHTML = `
-                            <div class="error-container" style="padding: 20px; color: red; text-align: center;">
-                                <h2>Critical Error</h2>
-                                <p>Admin panel initialization function not found. Please check if admin.js is loaded correctly.</p>
-                                <button onclick="location.reload()">Retry</button>
-                            </div>
-                        `;
-                    }
-                } else {
-                    console.log('No user signed in, showing login form');
-                    loginContainer.style.display = 'flex';
-                    adminContainer.style.display = 'none';
-                    window.currentUser = null;
-                }
-                console.groupEnd();
-            });
-
-            // Handle login
-            document.getElementById('loginForm').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const email = document.getElementById('email').value;
-                const password = document.getElementById('password').value;
-
-                try {
-                    await auth.signInWithEmailAndPassword(email, password);
-                } catch (error) {
-                    console.error('Login error:', error);
-                    alert('Feil ved innlogging. Sjekk e-post og passord.');
-                }
-            });
-
-            document.addEventListener('DOMContentLoaded', () => {
-                console.log('DOM fully loaded, preparing to initialize admin panel...');
-                try {
-                    initializeAdminPanel();
-                } catch (error) {
-                    console.error('Failed to initialize admin panel:', error);
-                    document.body.innerHTML = `
-                        <div class="error-container" style="padding: 20px; color: red; text-align: center;">
-                            <h2>Error Initializing Admin Panel</h2>
-                            <p>${error.message}</p>
-                            <button onclick="location.reload()">Retry</button>
-                        </div>
-                    `;
-                }
-            });
         </script>
+
+        <!-- Admin Panel Script -->
+        <script src="admin.js"></script>
     </div>
 </body>
 </html> 

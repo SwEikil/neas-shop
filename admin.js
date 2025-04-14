@@ -1,6 +1,20 @@
 // Simple test to check if script is loaded
 console.log('Admin script loaded and running!');
 
+// Handle login form
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    try {
+        await window.firebaseAuth.signInWithEmailAndPassword(email, password);
+    } catch (error) {
+        console.error('Login error:', error);
+        alert('Feil ved innlogging. Sjekk e-post og passord.');
+    }
+});
+
 // Global variables
 let productsGrid;
 let categoriesList;
