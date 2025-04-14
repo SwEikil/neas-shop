@@ -319,27 +319,43 @@ async function handleCategorySubmit(event) {
     }
     
     try {
+        // Check if user is authenticated
+        const user = window.currentUser;
+        if (!user) {
+            throw new Error('User is not authenticated');
+        }
+
+        console.log('Current user:', user.email);
+        
         if (form.dataset.mode === 'edit') {
             // Edit existing category
             const categoryId = form.dataset.editId;
+            console.log('Editing category:', categoryId);
+            
             const categoryRef = window.firestoreApi.doc('categories', categoryId);
             await window.firestoreApi.updateDoc(categoryRef, {
                 name: categoryName,
-                updatedAt: window.firestoreApi.serverTimestamp()
+                updatedAt: window.firestoreApi.serverTimestamp(),
+                updatedBy: user.email
             });
             console.log('Category updated successfully:', categoryId);
         } else {
             // Create new category
+            console.log('Creating new category:', categoryName);
+            
             const categoryData = {
                 name: categoryName,
                 createdAt: window.firestoreApi.serverTimestamp(),
-                updatedAt: window.firestoreApi.serverTimestamp()
+                updatedAt: window.firestoreApi.serverTimestamp(),
+                createdBy: user.email,
+                updatedBy: user.email
             };
-            await window.firestoreApi.addDoc(
+            
+            const docRef = await window.firestoreApi.addDoc(
                 window.firestoreApi.collection('categories'),
                 categoryData
             );
-            console.log('New category created successfully');
+            console.log('New category created successfully with ID:', docRef.id);
         }
         
         // Reset form and reload categories

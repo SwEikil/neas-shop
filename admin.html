@@ -86,70 +86,87 @@
         };
 
         // Initialize Firebase
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-        const auth = firebase.auth();
-        const storage = firebase.storage();
+        try {
+            firebase.initializeApp(firebaseConfig);
+            console.log('Firebase initialized successfully');
+            
+            const db = firebase.firestore();
+            const auth = firebase.auth();
+            const storage = firebase.storage();
 
-        // Make Firebase available globally
-        window.db = db;
-        window.auth = auth;
-        window.storage = storage;
-        
-        // Make Firestore functions available globally with proper error handling
-        window.firestoreApi = {
-            collection: (path) => {
-                try {
-                    return db.collection(path);
-                } catch (error) {
-                    console.error('Error accessing collection:', error);
-                    throw error;
-                }
-            },
-            addDoc: async (ref, data) => {
-                try {
-                    return await ref.add(data);
-                } catch (error) {
-                    console.error('Error adding document:', error);
-                    throw error;
-                }
-            },
-            getDocs: async (ref) => {
-                try {
-                    return await ref.get();
-                } catch (error) {
-                    console.error('Error getting documents:', error);
-                    throw error;
-                }
-            },
-            doc: (collection, id) => {
-                try {
-                    return db.collection(collection).doc(id);
-                } catch (error) {
-                    console.error('Error accessing document:', error);
-                    throw error;
-                }
-            },
-            deleteDoc: async (ref) => {
-                try {
-                    return await ref.delete();
-                } catch (error) {
-                    console.error('Error deleting document:', error);
-                    throw error;
-                }
-            },
-            updateDoc: async (ref, data) => {
-                try {
-                    return await ref.update(data);
-                } catch (error) {
-                    console.error('Error updating document:', error);
-                    throw error;
-                }
-            },
-            serverTimestamp: () => firebase.firestore.FieldValue.serverTimestamp()
-        };
+            // Make Firebase available globally
+            window.db = db;
+            window.auth = auth;
+            window.storage = storage;
+            
+            // Make Firestore functions available globally with proper error handling
+            window.firestoreApi = {
+                collection: (path) => {
+                    try {
+                        return db.collection(path);
+                    } catch (error) {
+                        console.error('Error accessing collection:', error);
+                        throw error;
+                    }
+                },
+                addDoc: async (ref, data) => {
+                    try {
+                        return await ref.add(data);
+                    } catch (error) {
+                        console.error('Error adding document:', error);
+                        throw error;
+                    }
+                },
+                getDocs: async (ref) => {
+                    try {
+                        return await ref.get();
+                    } catch (error) {
+                        console.error('Error getting documents:', error);
+                        throw error;
+                    }
+                },
+                doc: (collection, id) => {
+                    try {
+                        return db.collection(collection).doc(id);
+                    } catch (error) {
+                        console.error('Error accessing document:', error);
+                        throw error;
+                    }
+                },
+                deleteDoc: async (ref) => {
+                    try {
+                        return await ref.delete();
+                    } catch (error) {
+                        console.error('Error deleting document:', error);
+                        throw error;
+                    }
+                },
+                updateDoc: async (ref, data) => {
+                    try {
+                        return await ref.update(data);
+                    } catch (error) {
+                        console.error('Error updating document:', error);
+                        throw error;
+                    }
+                },
+                serverTimestamp: () => firebase.firestore.FieldValue.serverTimestamp()
+            };
 
-        console.log('Firebase initialized with enhanced Firestore API');
+            // Enable offline persistence
+            db.enablePersistence()
+                .catch((err) => {
+                    if (err.code === 'failed-precondition') {
+                        console.error('Multiple tabs open, persistence can only be enabled in one tab at a time.');
+                    } else if (err.code === 'unimplemented') {
+                        console.error('The current browser does not support persistence.');
+                    }
+                });
+
+            console.log('Firebase initialized with enhanced Firestore API');
+        } catch (error) {
+            console.error('Error initializing Firebase:', error);
+            alert('Error initializing Firebase. Please check the console for details.');
+        }
 
         // Show login form by default
         document.getElementById('loginContainer').style.display = 'flex';
