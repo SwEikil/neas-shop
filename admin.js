@@ -49,17 +49,6 @@ async function retryOperation(operation, maxAttempts = 3) {
     throw lastError;
 }
 
-// Make functions globally available
-window.editProduct = editProduct;
-window.deleteProduct = deleteProduct;
-window.editCategory = editCategory;
-window.deleteCategory = deleteCategory;
-window.updateOrderStatus = updateOrderStatus;
-window.loadProducts = loadProducts;
-window.loadCategories = loadCategories;
-window.loadOrders = loadOrders;
-window.initializeAdminPanel = initializeAdminPanel;
-
 // Initialize admin panel
 function initializeAdminPanel() {
     console.log('Initializing admin panel...');
@@ -88,6 +77,7 @@ function initializeAdminPanel() {
     navBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             const target = btn.dataset.tab;
+            console.log('Navigation clicked:', target);
             navBtns.forEach(b => b.classList.remove('active'));
             sections.forEach(s => s.classList.remove('active'));
             btn.classList.add('active');
@@ -435,9 +425,8 @@ function editCategory(categoryId) {
             throw new Error('Category ID is required');
         }
         
-        const docRef = doc(window.firebaseDb, 'categories', categoryId);
-        getDoc(docRef).then(docSnap => {
-            if (docSnap.exists()) {
+        window.firebaseDb.collection('categories').doc(categoryId).get().then(docSnap => {
+            if (docSnap.exists) {
                 const category = docSnap.data();
                 const nameInput = document.getElementById('categoryName');
                 const form = document.getElementById('categoryForm');
@@ -471,8 +460,7 @@ function deleteCategory(categoryId) {
         }
         
         if (confirm('Ви впевнені, що хочете видалити цю категорію?')) {
-            const categoryRef = doc(window.firebaseDb, 'categories', categoryId);
-            deleteDoc(categoryRef).then(() => {
+            window.firebaseDb.collection('categories').doc(categoryId).delete().then(() => {
                 loadCategories();
                 alert('Категорію успішно видалено!');
             }).catch(error => {
@@ -497,10 +485,9 @@ function updateOrderStatus(orderId) {
         
         const newStatus = prompt('Введіть новий статус замовлення:');
         if (newStatus) {
-            const orderRef = doc(window.firebaseDb, 'orders', orderId);
-            updateDoc(orderRef, {
+            window.firebaseDb.collection('orders').doc(orderId).update({
                 status: newStatus,
-                updatedAt: serverTimestamp()
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }).then(() => {
                 loadOrders();
                 alert('Статус замовлення оновлено!');
@@ -515,14 +502,13 @@ function updateOrderStatus(orderId) {
     }
 }
 
-// Export functions for module usage
-export {
-    editProduct,
-    deleteProduct,
-    editCategory,
-    deleteCategory,
-    updateOrderStatus,
-    loadProducts,
-    loadCategories,
-    loadOrders
-}; 
+// Make functions globally available
+window.editProduct = editProduct;
+window.deleteProduct = deleteProduct;
+window.editCategory = editCategory;
+window.deleteCategory = deleteCategory;
+window.updateOrderStatus = updateOrderStatus;
+window.loadProducts = loadProducts;
+window.loadCategories = loadCategories;
+window.loadOrders = loadOrders;
+window.initializeAdminPanel = initializeAdminPanel; 
