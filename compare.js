@@ -276,4 +276,179 @@ class CompareManager {
 // Ініціалізація менеджера порівняння при завантаженні сторінки
 document.addEventListener('DOMContentLoaded', () => {
     window.compareManager = new CompareManager();
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const compareModal = document.getElementById('compareModal');
+    const compareProducts = document.querySelector('.compare-products');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const compareCounter = document.querySelector('.compare-counter');
+    const MAX_COMPARE_ITEMS = 3;
+
+    // Функція закриття модального вікна
+    function closeModal() {
+        compareModal.classList.remove('active');
+        modalOverlay.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    // Функція для оновлення лічильника
+    function updateCounter() {
+        const count = compareProducts.children.length;
+        compareCounter.textContent = count;
+        compareCounter.style.display = count > 0 ? 'flex' : 'none';
+    }
+
+    // Функція перевірки чи можна додати товар
+    function canAddProduct() {
+        return compareProducts.children.length < MAX_COMPARE_ITEMS;
+    }
+
+    // Функція для оновлення стану всіх кнопок порівняння
+    function updateAllButtonStates() {
+        const allScalesButtons = document.querySelectorAll('.scales-btn');
+        const compareIds = Array.from(compareProducts.children).map(card => card.dataset.productId);
+
+        allScalesButtons.forEach(button => {
+            const productCard = button.closest('.product-card');
+            const productId = productCard.dataset.productId;
+            
+            // Якщо товар у порівнянні - кнопка активна
+            if (compareIds.includes(productId)) {
+                button.classList.add('active');
+            } else {
+                button.classList.remove('active');
+            }
+
+            // Якщо досягнуто ліміт - деактивуємо неактивні кнопки
+            if (compareIds.length >= MAX_COMPARE_ITEMS && !compareIds.includes(productId)) {
+                button.disabled = true;
+                button.style.opacity = '0.5';
+            } else {
+                button.disabled = false;
+                button.style.opacity = '1';
+            }
+        });
+    }
+
+    // Функція для видалення товару з порівняння
+    function removeFromCompare(productId) {
+        const cardToRemove = compareProducts.querySelector(`[data-product-id="${productId}"]`);
+        if (cardToRemove) {
+            cardToRemove.remove();
+            updateCounter();
+            updateAllButtonStates();
+
+            if (compareProducts.children.length === 0) {
+                closeModal();
+            }
+        }
+    }
+
+    // Функція для додавання товару до порівняння
+    function addToCompare(productCard) {
+        const productId = productCard.dataset.productId;
+        
+        if (!canAddProduct()) {
+            alert('Maksimalt antall produkter for sammenligning er nådd (3)');
+            return false;
+        }
+
+        const productImage = productCard.querySelector('.product-image img, img:not([src*="scales"]):not([src*="favorite"]):not([src*="Trash"]):not([src*="shopping"])').src;
+        
+        const productData = {
+            id: productId,
+            name: productCard.querySelector('h3').textContent,
+            price: productCard.querySelector('.price').textContent,
+            image: productImage,
+            oldPrice: productCard.querySelector('.old-price')?.textContent
+        };
+
+        const card = document.createElement('div');
+        card.className = 'compare-product-card';
+        card.dataset.productId = productId;
+        card.innerHTML = `
+            <div class="product-image">
+                <img src="${productData.image}" alt="${productData.name}">
+            </div>
+            <div class="product-info">
+                <h3 class="product-name">${productData.name}</h3>
+                <div class="product-price">
+                    <span class="current-price">${productData.price}</span>
+                    ${productData.oldPrice ? `<span class="old-price">${productData.oldPrice}</span>` : ''}
+                </div>
+            </div>
+            <div class="product-actions">
+                <button class="favorite-btn">
+                    <img src="img/favorite.svg" alt="Add to favorites">
+                </button>
+                <button class="delete-btn">
+                    <img src="img/Trash 2-light-grean.svg" alt="Delete">
+                </button>
+                <button class="cart-btn">
+                    <img src="img/shopping-trolley-grean.svg" alt="Add to cart">
+                </button>
+            </div>
+        `;
+
+        // Додаємо обробник для кнопки видалення
+        card.querySelector('.delete-btn').addEventListener('click', () => {
+            removeFromCompare(productId);
+        });
+
+        compareProducts.appendChild(card);
+        updateCounter();
+        updateAllButtonStates();
+        return true;
+    }
+
+    // Обробник для кнопок порівняння на основній сторінці
+    document.addEventListener('click', function(e) {
+        const scalesBtn = e.target.closest('.scales-btn');
+        if (!scalesBtn) return;
+
+        const productCard = scalesBtn.closest('.product-card');
+        const productId = productCard.dataset.productId;
+        const isInCompare = compareProducts.querySelector(`[data-product-id="${productId}"]`);
+
+        if (isInCompare) {
+            removeFromCompare(productId);
+        } else {
+            addToCompare(productCard);
+        }
+    });
+
+    // Відкриття модального вікна
+    document.getElementById('compareLink').addEventListener('click', function(e) {
+        e.preventDefault();
+        if (compareProducts.children.length > 0) {
+            compareModal.classList.add('active');
+            modalOverlay.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            updateAllButtonStates();
+        } else {
+            alert('Ingen produkter å sammenligne');
+        }
+    });
+
+    // Закриття по кліку на кнопку закриття
+    document.querySelector('.close-modal').addEventListener('click', closeModal);
+
+    // Закриття по кліку на оверлей
+    modalOverlay.addEventListener('click', function(e) {
+        if (e.target === modalOverlay) {
+            closeModal();
+        }
+    });
+
+    // Очистити всі товари
+    document.querySelector('.compare-clear').addEventListener('click', function() {
+        compareProducts.innerHTML = '';
+        updateCounter();
+        updateAllButtonStates();
+        closeModal();
+    });
+
+    // Ініціалізація стану кнопок при завантаженні
+    updateAllButtonStates();
 }); 

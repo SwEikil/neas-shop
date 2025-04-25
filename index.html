@@ -46,22 +46,69 @@
     console.log("Firebase initialized successfully!");
   </script>
 
-  ```
   <!-- Модальне вікно порівняння -->
   <div class="compare-modal" id="compareModal">
     <div class="compare-modal-content">
       <div class="compare-header">
         <h2 class="compare-title">Sammenlign</h2>
-        <div class="compare-actions">
-          <button class="compare-share">
-            <img src="img/Share.svg" alt="Del">
-            Slett liste
-          </button>
-          <button class="compare-clear">Tøm listen</button>
-        </div>
+        <button class="compare-clear">Slett liste</button>
+        <button class="close-modal">
+          <img src="img/X.svg" alt="Close">
+        </button>
       </div>
-      <div class="compare-table-container">
-            </div>
+      
+      <div class="compare-products">
+        <!-- Картки товарів будуть додаватися динамічно через JavaScript -->
+      </div>
+
+      <div class="compare-details">
+        <div class="details-section">
+          <h3 class="section-title">Vekt og dimensjoner</h3>
+          <div class="details-row">
+            <div class="details-label">Nettomål uten emballasje (D x B x H)</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Bruttomål med emballasje (D x B x H)</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Nettovekt</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Bruttovekt</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+        </div>
+
+        <div class="details-section">
+          <h3 class="section-title">Design og utforming</h3>
+          <div class="details-row">
+            <div class="details-label">Materiale</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Primærfarge</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Sekundærfarger</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
           </div>
         </div>
       </div>
