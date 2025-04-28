@@ -233,14 +233,16 @@ header {
 .cabinet-container {
     display: flex;
     gap: 2rem;
-    max-width: 1440px;
-    margin: 2rem auto;
-    padding: 0 2rem;
+    width: 100%;
+    margin: 2rem 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 /* Sidebar */
 .sidebar {
     width: 320px;
+    min-width: 320px;
     background-color: #003D2D;
     border-radius: 2rem;
     padding: 2rem;
@@ -248,6 +250,8 @@ header {
     display: flex;
     flex-direction: column;
     min-height: 600px;
+    text-align: center;
+    margin-left: 2rem;
 }
 
 .sidebar h1 {
@@ -299,28 +303,28 @@ header {
     flex: 1;
     background-color: white;
     border-radius: 2rem;
-    padding: 2rem;
+    padding: 3rem;
+    margin-right: 2rem;
 }
 
 .profile-content h2 {
-    font-size: 1.75rem;
-    margin-bottom: 2rem;
-    font-weight: 600;
+    font-size: 2rem;
+    margin-bottom: 3rem;
+    font-weight: 500;
 }
 
 .profile-info {
-    display: flex;
-    align-items: flex-start;
-    gap: 1.5rem;
-    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 2rem;
+    margin-bottom: 4rem;
 }
 
 .profile-image {
-    width: 120px;
-    height: 120px;
+    width: 180px;
+    height: 180px;
     border-radius: 50%;
     overflow: hidden;
-    flex-shrink: 0;
 }
 
 .profile-image img {
@@ -330,68 +334,83 @@ header {
 }
 
 .contact-wrapper {
-    margin: 0;
-    padding: 0;
+    display: flex;
+    flex-direction: column;
+    margin-left: calc(50% - 4.8rem);
+    margin-right: 26.5%;
+    padding-top: 1rem;
 }
 
 .email-info,
 .mobile-info {
-    margin-bottom: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.5rem;
 }
 
 .email-info label,
 .mobile-info label {
-    display: block;
     color: #666;
-    font-size: 0.875rem;
-    margin: 0 0 0.25rem 0;
-    padding: 0;
+    font-size: 1.4rem;
+    font-weight: 500;
+    margin-bottom: 0.2rem;
 }
 
 .email-info p,
 .mobile-info p {
-    display: block;
-    font-size: 1rem;
     color: #000;
-    margin: 0;
-    padding: 0;
+    font-size: 1.6rem;
+    font-weight: 400;
+    padding-left: 1.5rem;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem 4rem;
+    margin-bottom: 3rem;
 }
 
 .details-row {
-    display: flex;
-    gap: 2rem;
+    display: contents;
 }
 
 .details-group {
-    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
 }
 
 .details-group label {
-    display: block;
-    color: #5D5D5D;
-    font-size: 1rem;
-    margin-bottom: 0.5rem;
+    color: #666;
+    font-size: 1.4rem;
+    font-weight: 500;
 }
 
 .details-group input {
-    width: 100%;
-    padding: 0.75rem 0;
-    font-size: 1.125rem;
+    color: #000;
+    font-size: 1.6rem;
+    font-weight: 400;
+    margin: 0;
+    padding-left: 1.5rem;
     border: none;
     background: none;
-    color: black;
+    outline: none;
 }
 
 .edit-profile-btn {
-    margin-top: 2rem;
     background-color: #003D2D;
     color: white;
     border: none;
     border-radius: 1rem;
     padding: 1rem 2rem;
-    font-size: 1.125rem;
+    font-size: 1.4rem;
     cursor: pointer;
-    width: fit-content;
+    transition: background-color 0.2s;
+}
+
+.edit-profile-btn:hover {
+    background-color: #004d39;
 }
 
 /* === FOOTER (copied from style.css) === */
@@ -424,6 +443,13 @@ footer {
 
 .contact-info {
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.footer-contact-info {
+    display: flex;
+    flex-direction: row;
     justify-content: space-between;
     align-items: center;
 }
@@ -636,8 +662,9 @@ footer {
     }
     
     .sidebar {
-        width: 100%;
-        min-height: auto;
+        width: 280px;
+        min-width: 280px;
+        margin-left: 1.5rem;
     }
     
     .profile-info {
@@ -645,8 +672,8 @@ footer {
         align-items: center;
     }
     
-    .details-row {
-        flex-direction: column;
+    .profile-details {
+        gap: 2rem;
     }
     
     .edit-profile-btn {
@@ -702,19 +729,30 @@ footer {
         height: 150px;
     }
     
-    .info-group label,
-    .details-group label {
-        font-size: 0.875rem;
+    .profile-content h2 {
+        font-size: 1.8rem;
+        margin-bottom: 2rem;
     }
     
-    .info-group p,
-    .details-group input {
-        font-size: 1rem;
+    .contact-info label {
+        font-size: 1.2rem;
     }
 
-    .contact-info {
-        gap: 1.5rem;
-        padding-top: 1rem;
+    .contact-info p {
+        font-size: 1.4rem;
+    }
+
+    .details-group label {
+        font-size: 1.2rem;
+    }
+
+    .details-group p {
+        font-size: 1.4rem;
+    }
+
+    .edit-profile-btn {
+        width: 100%;
+        text-align: center;
     }
 }
 
@@ -751,7 +789,8 @@ footer {
     }
     
     .profile-content h2 {
-        font-size: 1.5rem;
+        font-size: 1.8rem;
+        margin-bottom: 2rem;
     }
     
     .logout-btn {
@@ -770,7 +809,7 @@ footer {
 
 .order-history-header h2 {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: 2rem;
     font-weight: 500;
 }
 
@@ -781,17 +820,12 @@ footer {
 }
 
 .sort-dropdown label {
-    color: #666;
-    font-size: 0.875rem;
+    font-size: 1.1rem;
 }
 
 .sort-dropdown select {
+    font-size: 1.1rem;
     padding: 0.5rem 2rem 0.5rem 1rem;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    background-color: white;
-    font-size: 0.875rem;
-    cursor: pointer;
 }
 
 .orders-list {
@@ -804,7 +838,7 @@ footer {
     background-color: white;
     border-radius: 0.5rem;
     overflow: hidden;
-    border: 1px solid #E5E5E5;
+    border: 3px solid #003D2D;
 }
 
 .order-status-row {
@@ -822,14 +856,14 @@ footer {
 }
 
 .status-label, .date-label {
+    font-size: 1rem;
     color: #C2C2C2;
-    font-size: 0.75rem;
     font-weight: 500;
 }
 
 .status, .date {
+    font-size: 1.1rem;
     color: white;
-    font-size: 0.875rem;
 }
 
 .status.delivered {
@@ -849,9 +883,9 @@ footer {
     background: none;
     border: none;
     color: white;
-    font-size: 0.875rem;
+    font-size: 1.1rem;
     cursor: pointer;
-    padding: 0.5rem 1rem;
+    padding: 0.75rem 1.25rem;
     border-radius: 0.25rem;
     transition: background-color 0.2s;
 }
@@ -881,24 +915,24 @@ footer {
 
 .product-info h3 {
     margin: 0 0 0.25rem 0;
-    font-size: 1rem;
+    font-size: 1.2rem;
     font-weight: 500;
 }
 
 .product-subtitle {
+    font-size: 1.1rem;
     color: #666;
-    font-size: 0.875rem;
     margin: 0 0 0.5rem 0;
 }
 
 .order-number {
+    font-size: 1rem;
     color: #666;
-    font-size: 0.75rem;
 }
 
 .product-price {
+    font-size: 1.3rem;
     font-weight: 600;
-    font-size: 1.125rem;
     color: #000000;
 }
 
@@ -939,7 +973,7 @@ footer {
 
 .favorites-header h2 {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: 2rem;
     font-weight: 500;
 }
 
@@ -950,25 +984,25 @@ footer {
 
 .delete-all,
 .select-all {
+    font-size: 1.1rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
     background: none;
     border: none;
     cursor: pointer;
-    font-size: 0.875rem;
     color: #666;
 }
 
 .delete-all img,
 .select-all img {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
 }
 
 .favorites-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 1.5rem;
     padding: 0.5rem;
 }
@@ -977,18 +1011,18 @@ footer {
     background-color: white;
     border-radius: 0.75rem;
     border: 3px solid #003D2D;
-    padding: 1.5rem;
+    padding: 1.25rem;
     position: relative;
     display: flex;
     flex-direction: column;
-    height: 400px;
+    height: 250px;
 }
 
 .card-actions {
     position: absolute;
-    top: 1.5rem;
-    left: 1.5rem;
-    right: 1.5rem;
+    top: 1rem;
+    left: 1rem;
+    right: 1rem;
     display: flex;
     justify-content: space-between;
     z-index: 2;
@@ -1015,30 +1049,35 @@ footer {
 
 .remove-btn img,
 .select-btn img {
-    width: 20px;
-    height: 20px;
+    width: 28px;
+    height: 28px;
 }
 
 .product-image {
     width: 100%;
-    height: 200px;
+    height: 120px;
     object-fit: contain;
-    margin: 1rem 0 1.5rem;
+    margin: 0.5rem 0;
 }
 
 .product-info {
-    flex: 1;
     display: flex;
     flex-direction: column;
+    flex: 1;
+    min-height: 0;
 }
 
 .product-info h3 {
     margin: 0;
-    font-size: 1rem;
-    font-weight: 400;
+    font-size: 1.2rem;
+    font-weight: 600;
     color: #000;
     line-height: 1.4;
-    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .price-cart {
@@ -1046,21 +1085,27 @@ footer {
     justify-content: space-between;
     align-items: center;
     margin-top: auto;
+    height: 48px;
 }
 
 .price {
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: 1.4rem;
+    font-weight: 700;
     color: #000;
+    display: flex;
+    align-items: center;
 }
 
 .add-to-cart {
     background: none;
     border: none;
     cursor: pointer;
-    padding: 8px;
-    margin: -8px;
+    padding: 12px;
+    margin: -12px;
     transition: transform 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .add-to-cart:hover {
@@ -1068,41 +1113,131 @@ footer {
 }
 
 .add-to-cart img {
-    width: 28px;
-    height: 28px;
+    width: 36px;
+    height: 36px;
+}
+
+@media (min-width: 1920px) {
+    .favorites-grid {
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 2rem;
+    }
+
+    .product-card {
+        height: 280px;
+        padding: 1.5rem;
+    }
+
+    .product-info h3 {
+        font-size: 1.3rem;
+    }
+
+    .price {
+        font-size: 1.5rem;
+    }
+
+    .add-to-cart img {
+        width: 42px;
+        height: 42px;
+    }
+
+    .profile-content h2 {
+        font-size: 2.2rem;
+    }
+
+    .email-info label,
+    .mobile-info label,
+    .details-group label {
+        font-size: 1.2rem;
+    }
+
+    .email-info p,
+    .mobile-info p,
+    .details-group input {
+        font-size: 1.3rem;
+    }
+
+    .edit-profile-btn {
+        font-size: 1.3rem;
+    }
+
+    .order-history-header h2,
+    .favorites-header h2 {
+        font-size: 2.2rem;
+    }
+
+    .product-info h3 {
+        font-size: 1.3rem;
+    }
+
+    .price {
+        font-size: 1.5rem;
+    }
+
+    .settings-section h3 {
+        font-size: 1.6rem;
+    }
+
+    .toggle-label,
+    .checkbox-container,
+    .text-link {
+        font-size: 1.2rem;
+    }
+
+    .remove-btn img,
+    .select-btn img {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+@media (max-width: 1400px) {
+    .favorites-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
 }
 
 @media (max-width: 1200px) {
-    .favorites-grid {
-        grid-template-columns: repeat(2, 1fr);
+    .sidebar {
+        width: 280px;
+        min-width: 280px;
+        margin-left: 1.5rem;
+    }
+
+    .profile-content {
+        margin-right: 1.5rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .cabinet-container {
+        flex-direction: column;
+        padding: 0 1.5rem;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: auto;
+        margin: 0 0 2rem 0;
+    }
+
+    .profile-content {
+        margin: 0;
     }
 }
 
 @media (max-width: 768px) {
-    .favorites-grid {
-        grid-template-columns: 1fr;
+    .cabinet-container {
+        padding: 0 1rem;
     }
 
-    .favorites-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 1rem;
+    .favorites-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     }
 
     .product-card {
-        height: 350px;
+        height: 220px;
         padding: 1rem;
-    }
-
-    .card-actions {
-        top: 1rem;
-        left: 1rem;
-        right: 1rem;
-    }
-
-    .product-image {
-        height: 150px;
-        margin: 0.75rem 0 1rem;
     }
 }
 
@@ -1113,7 +1248,7 @@ footer {
 
 .settings-section h3 {
     color: #003D2D;
-    font-size: 1.125rem;
+    font-size: 1.5rem;
     font-weight: 500;
     margin: 0 0 1rem 0;
 }
@@ -1138,8 +1273,8 @@ footer {
 }
 
 .toggle-label {
+    font-size: 1.1rem;
     color: #666;
-    font-size: 0.875rem;
 }
 
 /* Switch styles */
@@ -1204,7 +1339,7 @@ input:checked + .slider:before {
     align-items: center;
     gap: 0.75rem;
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: 1.1rem;
     color: #333;
 }
 
@@ -1251,7 +1386,7 @@ input:checked + .slider:before {
 .text-link {
     color: #003D2D;
     text-decoration: none;
-    font-size: 0.875rem;
+    font-size: 1.1rem;
     transition: color 0.2s;
 }
 
