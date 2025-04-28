@@ -9,56 +9,94 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 </head>
 <body>
+    <!-- Firebase App (the core Firebase SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    
+    <!-- Add Firebase products that you want to use -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCH4GmUe1lNR_RD4HxGY8K3e9Nv91EsOI0",
+            authDomain: "neas-46a46.firebaseapp.com",
+            projectId: "neas-46a46",
+            storageBucket: "neas-46a46.firebasestorage.app",
+            messagingSenderId: "199184712416",
+            appId: "1:199184712416:web:3d9979c514685b4f884685",
+            measurementId: "G-S41TGV2SFR"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+
+        // Initialize services
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+        const storage = firebase.storage();
+
+        // Make services available globally
+        window.db = db;
+        window.auth = auth;
+        window.storage = storage;
+
+        console.log("Firebase initialized successfully!");
+    </script>
+
     <!-- Header -->
     <header>
         <div class="header-container">
-            <div class="logo">
-                <a href="../index.html">
-                    <img src="../img/neas-logotype-sunlight-yellow.svg" alt="Neas Logo">
-                </a>
-            </div>
+            <a href="../index.html" class="logo">
+                <img src="../img/neas-logotype-sunlight-yellow.svg" alt="Neas Logo">
+            </a>
             
             <div class="search-container">
                 <div class="search-input-wrapper">
                     <button class="category-menu-button">
-                        <img src="../img/menu.svg" alt="Kategorier">
+                        <img src="../img/menu.svg" alt="Menu">
                     </button>
-                    <input type="text" placeholder="Søk etter produkter, kategori, merke eller artikkel" class="search-input">
+                    <input type="text" class="search-input" placeholder="Søk etter produkter, kategori, merke eller artikkel">
                     <button class="search-button">
-                        <img src="../img/search.svg" alt="Søk">
+                        <img src="../img/search.svg" alt="Search">
                     </button>
                 </div>
             </div>
-            
-            <nav class="header-nav">
+
+            <div class="header-nav">
                 <div class="nav-item">
                     <a href="#">
                         <img src="../img/favorite.svg" alt="Favoritt">
                         <span>Favoritt</span>
                     </a>
                 </div>
-                
                 <div class="nav-item">
                     <a href="#">
                         <img src="../img/shopping-cart.svg" alt="Handlekurv">
                         <span>Handlekurv</span>
                     </a>
                 </div>
-                
                 <div class="nav-item">
                     <a href="#">
                         <img src="../img/scales.svg" alt="Skalaer">
                         <span>Skalaer</span>
+                        <div class="compare-counter">0</div>
                     </a>
                 </div>
-                
                 <div class="nav-item">
                     <a href="#" class="active">
                         <img src="../img/account_circle.svg" alt="Min profil">
                         <span>Min profil</span>
                     </a>
                 </div>
-            </nav>
+                <div class="nav-item">
+                    <a href="../admin.html">
+                        <img src="../img/settings.svg" alt="Admin">
+                        <span>Admin</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -75,7 +113,7 @@
             </nav>
             <button class="logout-btn">
                 <span>Logg ut</span>
-                <img src="../img/log-in.svg" alt="Logg ut">
+                <img src="../img/Logg ut.svg" alt="Logg ut">
             </button>
         </aside>
 
@@ -85,16 +123,16 @@
             
             <div class="profile-info">
                 <div class="profile-image">
-                    <img src="../img/profile-placeholder.jpg" alt="Profile Image">
+                    <img src="../img/Frame 43.png" alt="Profile Image">
                     <input type="file" id="profile-image-input" accept="image/*" style="display: none;">
                 </div>
                 
-                <div class="contact-info">
-                    <div class="info-group">
+                <div class="contact-wrapper">
+                    <div class="email-info">
                         <label>Email</label>
                         <p>email.email@gmail.com</p>
                     </div>
-                    <div class="info-group">
+                    <div class="mobile-info">
                         <label>Mobil</label>
                         <p>+47 93 94 84 11</p>
                     </div>
@@ -204,7 +242,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="footer-column">
                     <h3>Snarveier</h3>
                     <div class="links-grid">
@@ -219,7 +257,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="footer-column">
                     <h3>Annet</h3>
                     <div class="links-grid">
@@ -238,6 +276,7 @@
             </div>
         </div>
 
+        <!-- Footer Bottom -->
         <div class="footer-bottom">
             <div class="footer-logo">
                 <img src="../img/neas-logotype-pine-green.svg" alt="Neas Logo">
