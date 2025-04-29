@@ -536,4 +536,23 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log('Changes saved!');
         }
     });
+
+    const categoryMenuButton = document.querySelector('.category-menu-button');
+    const categoryMenu = document.getElementById('categoryMenu');
+    let isMenuOpen = false;
+
+    // Toggle category menu
+    categoryMenuButton.addEventListener('click', function(e) {
+        e.stopPropagation();
+        isMenuOpen = !isMenuOpen;
+        categoryMenu.style.display = isMenuOpen ? 'block' : 'none';
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!categoryMenu.contains(e.target) && !categoryMenuButton.contains(e.target)) {
+            isMenuOpen = false;
+            categoryMenu.style.display = 'none';
+        }
+    });
 }); 

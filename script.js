@@ -644,208 +644,72 @@ function toggleSearch() {
   
   // Compare Functionality
   document.addEventListener('DOMContentLoaded', function() {
-    const compareModal = document.getElementById('compareModal');
+    // Get elements
     const compareLink = document.getElementById('compareLink');
-    const compareCounter = document.querySelector('.compare-counter');
-    const compareContainer = document.querySelector('.compare-table-container');
-    let compareItems = [];
-
-    // Open compare modal
-    compareLink.addEventListener('click', function(e) {
-        e.preventDefault();
-        compareModal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    });
-
-    // Close compare modal
-    document.addEventListener('click', function(e) {
-        if (e.target === compareModal) {
-            compareModal.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-    });
-
-    // Handle compare button clicks
-    document.addEventListener('click', function(e) {
-        const scalesBtn = e.target.closest('.scales-btn');
-        if (!scalesBtn) return;
-
-        e.preventDefault();
-        e.stopPropagation();
-        
-        const card = scalesBtn.closest('.product-card');
-        const productId = card.dataset.productId;
-        
-        if (scalesBtn.classList.contains('active')) {
-            // Remove from compare
-            removeFromCompare(productId);
-        } else {
-            // Add to compare
-            if (compareItems.length >= 4) {
-                alert('Максимальна кількість товарів для порівняння: 4');
-                return;
-            }
-            addToCompare(card);
-        }
-    });
-
-    // Add to compare
-    function addToCompare(card) {
-        const productId = card.dataset.productId;
-        const scalesBtn = card.querySelector('.scales-btn');
-        
-        // Перевіряємо чи товар вже є в порівнянні
-        if (compareItems.some(item => item.id === productId)) {
-            return;
-        }
-
-        // Перевіряємо ліміт
-        if (compareItems.length >= 4) {
-            alert('Максимальна кількість товарів для порівняння: 4');
-            return;
-        }
-
-        const product = {
-            id: productId,
-            name: card.querySelector('.product-name').textContent,
-            price: card.querySelector('.price').textContent,
-            image: card.querySelector('.product-image-container img').src,
-            specs: {
-                dimensions: '100 x 50 x 25 cm',
-                packageDimensions: '105 x 55 x 30 cm',
-                weight: '5 kg',
-                packageWeight: '5.5 kg',
-                material: 'Метал, пластик',
-                primaryColor: 'Чорний',
-                secondaryColors: 'Сірий'
-            }
-        };
-
-        compareItems.push(product);
-        
-        // Оновлюємо візуальний стан
-        if (scalesBtn) {
-            scalesBtn.classList.add('active');
-        }
-        
-        updateCompareCounter();
-        renderCompareItems();
-    }
-
-    // Remove from compare
-    function removeFromCompare(productId) {
-        // Видаляємо з масиву
-        compareItems = compareItems.filter(item => item.id !== productId);
-        
-        // Оновлюємо візуальний стан кнопки в основному списку
-        const mainScalesBtn = document.querySelector(`.product-card[data-product-id="${productId}"] .scales-btn`);
-        if (mainScalesBtn) {
-            mainScalesBtn.classList.remove('active');
-        }
-        
-        updateCompareCounter();
-        renderCompareItems();
-    }
-
-    // Render compare items
-    function renderCompareItems() {
-        compareContainer.innerHTML = '';
-        
-        if (compareItems.length === 0) {
-            compareContainer.innerHTML = '<div class="empty-compare">Немає товарів для порівняння</div>';
-            return;
-        }
-
-        compareItems.forEach(product => {
-            const itemHTML = `
-                <div class="compare-product-card" data-product-id="${product.id}">
-                    <div class="compare-product-actions">
-                        <button class="trash-btn">
-                            <img src="img/Trash 2.svg" alt="Remove">
-                        </button>
-                        <button class="compare-favorite-btn">
-                            <img src="img/favorite.svg" alt="Add to favorites">
-                        </button>
-                    </div>
-                    <img src="${product.image}" alt="${product.name}" class="compare-product-image">
-                    <div class="compare-product-info">
-                        <h3 class="compare-product-name">${product.name}</h3>
-                        <p class="compare-product-price">${product.price}</p>
-                    </div>
-                    <div class="compare-product-specs">
-                        <div class="compare-product-spec">
-                            <span class="compare-product-spec-label">Розміри (Д x Ш x В)</span>
-                            <span class="compare-product-spec-value">${product.specs.dimensions}</span>
-                        </div>
-                        <div class="compare-product-spec">
-                            <span class="compare-product-spec-label">Розміри в упаковці</span>
-                            <span class="compare-product-spec-value">${product.specs.packageDimensions}</span>
-                        </div>
-                        <div class="compare-product-spec">
-                            <span class="compare-product-spec-label">Вага</span>
-                            <span class="compare-product-spec-value">${product.specs.weight}</span>
-                        </div>
-                        <div class="compare-product-spec">
-                            <span class="compare-product-spec-label">Вага в упаковці</span>
-                            <span class="compare-product-spec-value">${product.specs.packageWeight}</span>
-                        </div>
-                        <div class="compare-product-spec">
-                            <span class="compare-product-spec-label">Матеріал</span>
-                            <span class="compare-product-spec-value">${product.specs.material}</span>
-                        </div>
-                        <div class="compare-product-spec">
-                            <span class="compare-product-spec-label">Основний колір</span>
-                            <span class="compare-product-spec-value">${product.specs.primaryColor}</span>
-                        </div>
-                        <div class="compare-product-spec">
-                            <span class="compare-product-spec-label">Додаткові кольори</span>
-                            <span class="compare-product-spec-value">${product.specs.secondaryColors}</span>
-                        </div>
-                    </div>
-                </div>
-            `;
-            compareContainer.insertAdjacentHTML('beforeend', itemHTML);
+    const compareModal = document.getElementById('compareModal');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const closeModalBtn = document.querySelector('.close-modal');
+    const favoritesList = document.querySelector('.favorites-list');
+    
+    // Initialize compare functionality if elements exist
+    if (compareLink && compareModal) {
+        compareLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            compareModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
         });
 
-        // Add event listeners for trash buttons
-        compareContainer.querySelectorAll('.trash-btn').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                const productId = this.closest('.compare-product-card').dataset.productId;
-                removeFromCompare(productId);
+        // Close compare modal
+        document.addEventListener('click', function(e) {
+            if (e.target === compareModal) {
+                compareModal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    }
+
+    // Initialize modal close functionality
+    if (closeModalBtn && modalOverlay) {
+        closeModalBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', closeModal);
+    }
+
+    // Initialize favorites functionality
+    if (favoritesList) {
+        // Select all button functionality
+        const selectAllBtn = document.querySelector('.select-all-btn');
+        if (selectAllBtn) {
+            selectAllBtn.addEventListener('click', function() {
+                const selectBtns = favoritesList.querySelectorAll('.select-btn');
+                if (selectBtns.length === 0) return;
+                
+                const selectedBtns = favoritesList.querySelectorAll('.select-btn img[src*="Check square.svg"]');
+                const shouldSelect = selectedBtns.length !== selectBtns.length;
+                
+                selectBtns.forEach(btn => {
+                    const img = btn.querySelector('img');
+                    if (img) {
+                        img.src = shouldSelect ? 'img/Check square.svg' : 'img/Square.svg';
+                    }
+                });
+                
+                const selectAllImg = this.querySelector('img');
+                if (selectAllImg) {
+                    selectAllImg.src = shouldSelect ? 'img/Check square.svg' : 'img/Square.svg';
+                }
             });
-        });
-    }
-
-    // Update compare counter
-    function updateCompareCounter() {
-        const count = compareItems.length;
-        compareCounter.textContent = count;
-        compareCounter.classList.toggle('active', count > 0);
-    }
-
-    // Clear compare list
-    document.querySelector('.compare-clear').addEventListener('click', function() {
-        compareItems.forEach(item => {
-            const mainScalesBtn = document.querySelector(`.product-card[data-product-id="${item.id}"] .scales-btn`);
-            if (mainScalesBtn) {
-                mainScalesBtn.classList.remove('active');
-            }
-        });
-        compareItems = [];
-        renderCompareItems();
-        updateCompareCounter();
-    });
-
-    // Share compare list
-    document.querySelector('.compare-share').addEventListener('click', function() {
-        if (compareItems.length === 0) {
-            alert('Немає товарів для поширення');
-            return;
         }
-        // Implementation for sharing functionality
-        console.log('Share compare list:', compareItems);
-    });
+    }
+
+    // Helper functions
+    function closeModal() {
+        if (compareModal) {
+            compareModal.classList.remove('active');
+        }
+        if (modalOverlay) {
+            modalOverlay.style.display = 'none';
+        }
+        document.body.style.overflow = 'auto';
+    }
   });
   

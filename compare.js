@@ -14,23 +14,37 @@ const MESSAGES = {
 // Клас для управління порівнянням товарів
 class CompareManager {
     constructor() {
-        this.items = this.loadItems();
-        this.modal = document.getElementById('compareModal');
+        // Initialize properties
+        this.items = [];
+        this.maxItems = 4;
+        
+        // Get DOM elements
         this.compareLink = document.getElementById('compareLink');
-        this.init();
+        this.modal = document.getElementById('compareModal');
+        this.counter = document.querySelector('.compare-counter');
+        this.productsContainer = document.querySelector('.compare-products');
+        
+        // Initialize if elements exist
+        if (this.compareLink && this.modal && this.counter && this.productsContainer) {
+            this.init();
+        } else {
+            console.log('Some required elements for compare functionality are missing');
+        }
     }
 
-    // Ініціалізація менеджера порівняння
     init() {
-        this.updateCompareCounter();
-        this.setupCompareButtons();
+        // Load saved items from localStorage
+        this.loadFromStorage();
+        // Setup event listeners
         this.setupEventListeners();
-        this.setupFavoritesButtons();
+        // Initial render
+        this.render();
     }
 
-    // Налаштування обробників подій
     setupEventListeners() {
-        // Відкриття модального вікна
+        if (!this.compareLink || !this.modal) return;
+
+        // Open modal
         this.compareLink.addEventListener('click', (e) => {
             e.preventDefault();
             if (this.items.length > 0) {
@@ -40,20 +54,30 @@ class CompareManager {
             }
         });
 
-        // Очищення списку
+        // Clear list
         const clearBtn = this.modal.querySelector('.compare-clear');
-        clearBtn.addEventListener('click', () => this.clearItems());
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => this.clearItems());
+        }
 
-        // Поділ списку
+        // Share list
         const shareBtn = this.modal.querySelector('.compare-share');
-        shareBtn.addEventListener('click', () => this.shareList());
+        if (shareBtn) {
+            shareBtn.addEventListener('click', () => this.shareList());
+        }
 
-        // Закриття по кліку поза модальним вікном
+        // Close modal on outside click
         this.modal.addEventListener('click', (e) => {
             if (e.target === this.modal) {
                 this.hideCompareModal();
             }
         });
+
+        // Close button
+        const closeBtn = this.modal.querySelector('.close-modal');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => this.hideCompareModal());
+        }
     }
 
     // Налаштування кнопок порівняння в улюблених
@@ -78,9 +102,13 @@ class CompareManager {
     }
 
     // Завантаження товарів з localStorage
-    loadItems() {
+    loadFromStorage() {
         const items = localStorage.getItem(STORAGE_KEY);
-        return items ? JSON.parse(items) : [];
+        if (items) {
+            this.items = JSON.parse(items);
+            this.updateCompareCounter();
+            this.updateCompareButtons();
+        }
     }
 
     // Збереження товарів в localStorage

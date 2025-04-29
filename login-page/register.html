@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrer deg - NEAS</title>
+    <link rel="stylesheet" href="../styles/styles.css">
+    <style>
+        .register-container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .register-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .register-button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        .register-button:hover {
+            background-color: #0056b3;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .login-link a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .password-requirements {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <a href="../index.html">
+                <img src="../images/neas-logo.png" alt="NEAS Logo" class="logo">
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <div class="register-container">
+            <h1>Registrer deg</h1>
+            <form id="registerForm" class="register-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">Fornavn</label>
+                        <input type="text" id="firstName" name="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Etternavn</label>
+                        <input type="text" id="lastName" name="lastName" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="email">E-post</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Passord</label>
+                    <input type="password" id="password" name="password" required>
+                    <div class="password-requirements">
+                        Passordet må inneholde minst 8 tegn, inkludert tall og bokstaver
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Bekreft passord</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required>
+                </div>
+                <button type="submit" class="register-button">Registrer</button>
+                <div id="errorMessage" class="error-message"></div>
+            </form>
+            <div class="login-link">
+                <p>Har du allerede en konto? <a href="login.html">Logg inn</a></p>
+            </div>
+        </div>
+    </main>
+
+    <script src="../auth-local.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // Reset error message
+            errorMessage.style.display = 'none';
+            
+            // Validate password
+            if (password.length < 8) {
+                errorMessage.textContent = 'Passordet må være minst 8 tegn langt';
+                errorMessage.style.display = 'block';
+                return;
+            }
+            
+            if (!/\d/.test(password) || !/[a-zA-Z]/.test(password)) {
+                errorMessage.textContent = 'Passordet må inneholde både tall og bokstaver';
+                errorMessage.style.display = 'block';
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                errorMessage.textContent = 'Passordene matcher ikke';
+                errorMessage.style.display = 'block';
+                return;
+            }
+            
+            // Create user object
+            const userData = {
+                email: email,
+                password: password,
+                name: `${firstName} ${lastName}`,
+                role: 'user',
+                isAdmin: false
+            };
+            
+            try {
+                if (UserManager.register(userData)) {
+                    // Successful registration, automatically log in
+                    if (UserManager.login(email, password)) {
+                        window.location.href = '../index.html';
+                    }
+                } else {
+                    errorMessage.textContent = 'En bruker med denne e-postadressen eksisterer allerede';
+                    errorMessage.style.display = 'block';
+                }
+            } catch (error) {
+                errorMessage.textContent = 'Det oppstod en feil under registrering. Vennligst prøv igjen.';
+                errorMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html> 

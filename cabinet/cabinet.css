@@ -47,6 +47,7 @@ header {
     flex: 1;
     max-width: 800px;
     margin: 0 20px;
+    position: relative;
 }
 
 .search-input-wrapper {
@@ -71,6 +72,25 @@ header {
 .category-menu-button img {
     width: 20px;
     height: 20px;
+}
+
+.admin-button {
+    background: none;
+    border: none;
+    padding: 0 15px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.admin-button img {
+    width: 24px;
+    height: 24px;
+}
+
+.admin-button:hover {
+    background-color: rgba(0, 0, 0, 0.05);
 }
 
 .search-input {
@@ -255,9 +275,9 @@ header {
 }
 
 .sidebar h1 {
-    font-size: 2rem;
+    font-size: 2.2rem;
     margin-bottom: 2rem;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .sidebar-nav {
@@ -269,8 +289,10 @@ header {
 .sidebar-nav a {
     color: white;
     text-decoration: none;
-    font-size: 1.125rem;
+    font-size: 1.25rem;
+    font-weight: 600;
     transition: color 0.3s;
+    padding-left: 5px;
 }
 
 .sidebar-nav a.active {
@@ -278,19 +300,20 @@ header {
 }
 
 .logout-btn {
-    margin-top: auto;
+    margin: auto auto 0;
     background-color: #95C672;
     border: none;
     border-radius: 2rem;
     padding: 1rem 1.5rem;
     color: #003D2D;
-    font-size: 1.125rem;
+    font-size: 1.25rem;
+    font-weight: 600;
     cursor: pointer;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 40px;
+    justify-content: center;
     width: 200px;
-    margin-left: 2rem;
 }
 
 .logout-btn img {
@@ -565,8 +588,9 @@ footer {
 }
 
 .login-btn img {
-    width: 16px;
-    height: 16px;
+    width: 1.5rem;
+    height: 1.5rem;
+    filter: brightness(0) saturate(100%) invert(100%);
 }
 
 /* Responsive Footer */
@@ -1409,4 +1433,95 @@ input:checked + .slider:before {
         width: 100%;
         justify-content: space-between;
     }
+}
+
+.search-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: white;
+    border-radius: 0 0 20px 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+    z-index: 10;
+    display: none;
+    padding: 15px;
+    margin-top: 5px;
+}
+
+/* Category Menu */
+.category-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 380px;
+    background-color: #f5f5f5;
+    border-radius: 12px;
+    z-index: 1000;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    font-family: 'Inter', sans-serif;
+    padding-bottom: 10px;
+    margin-top: 5px;
+}
+
+.category-title {
+    font-size: 20px;
+    font-weight: 500;
+    padding: 20px 20px 15px;
+    border-bottom: 1px solid #e0e0e0;
+    margin-bottom: 10px;
+    color: #222;
+}
+
+.category-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    text-decoration: none;
+    color: #333;
+    transition: background-color 0.2s;
+}
+
+.category-item:hover {
+    background-color: #e6e6e6;
+}
+
+.category-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    width: 28px;
+    height: 28px;
+}
+
+.category-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: brightness(0);
+    opacity: 0.8;
+}
+
+.category-item span {
+    font-size: 16px;
+    font-weight: 400;
+}
+
+/* Admin item specific styles */
+.admin-item {
+    border-bottom: 1px solid #e0e0e0;
+    margin-bottom: 5px;
+    padding-bottom: 15px;
+}
+
+.admin-item .category-icon img {
+    filter: none;
+    opacity: 1;
+}
+
+/* Show menu when button is clicked */
+.category-menu.active {
+    display: block;
 } 

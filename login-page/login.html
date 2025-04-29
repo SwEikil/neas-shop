@@ -3,19 +3,186 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Logg inn - Neas</title>
+    <title>Logg inn - NEAS</title>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/loader.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-analytics-compat.js"></script>
+    <style>
+        body {
+            background-color: #0B4D3E;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .header-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-logo img {
+            max-width: 200px;
+            margin-bottom: 20px;
+        }
+
+        .header-logo h2 {
+            color: white;
+            font-size: 24px;
+            margin: 0;
+        }
+
+        .login-box {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            color: #0B4D3E;
+            border-bottom: 2px solid #0B4D3E;
+            margin-bottom: -2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .phone-input-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .country-code {
+            padding: 10px;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-right: none;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .phone-input-container input {
+            border-radius: 0 4px 4px 0;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #0B4D3E;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #083D31;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 45%;
+            height: 1px;
+            background-color: #ddd;
+        }
+
+        .divider::before {
+            left: 0;
+        }
+
+        .divider::after {
+            right: 0;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .vipps-login {
+            text-align: center;
+        }
+
+        .vipps-button-img {
+            max-width: 200px;
+            cursor: pointer;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+        }
+
+        .register-link a {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .verification-code {
+            display: none;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
         <div class="header-logo">
-            <img src="images/logo.png" alt="Neas logo">
+            <img src="images/logo.png" alt="NEAS logo">
             <h2>Logg inn på Minside</h2>
         </div>
         
@@ -93,8 +260,9 @@
         </div>
     </div>
     
-    <script src="js/script.js"></script>
+    <!-- Auth scripts -->
+    <script src="../auth-local.js"></script>
+    <script src="login.js"></script>
     <script src="js/vipps-login.js"></script>
-    <script src="js/firebase-config.js"></script>
 </body>
 </html>

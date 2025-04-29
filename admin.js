@@ -1,5 +1,9 @@
-// Simple test to check if script is loaded
-console.log('Admin script loaded and running!');
+// Constants for localStorage
+const STORAGE_KEYS = {
+    CATEGORIES: 'neas_categories',
+    PRODUCTS: 'neas_products',
+    ORDERS: 'neas_orders'
+};
 
 // Global variables
 let productsGrid;
@@ -11,8 +15,20 @@ let productFormContainer;
 let categoryFormContainer;
 let isAdminPanelInitialized = false;
 
+// Check admin access
+function checkAdminAccess() {
+    const currentUser = UserManager.getCurrentUser();
+    if (!currentUser || !currentUser.isAdmin) {
+        window.location.href = 'index.html';
+        return false;
+    }
+    return true;
+}
+
 // Initialize DOM elements
 function initializeDOMElements() {
+    if (!checkAdminAccess()) return;
+
     console.log('Initializing DOM elements...');
     productsGrid = document.querySelector('.products-grid');
     categoriesList = document.querySelector('.categories-list');
@@ -104,6 +120,11 @@ function initializeDOMElements() {
             form.addEventListener('submit', (e) => handleFormSubmit(e, form.id));
         }
     });
+
+    // Initial load
+    loadCategories();
+    loadProducts();
+    loadOrders();
 }
 
 // Handle category edit
@@ -130,8 +151,9 @@ async function handleCategoryDelete(event) {
     
     if (confirm(`Er du sikker på at du vil slette kategorien "${categoryName}"?`)) {
         try {
-            const categoryRef = window.firestoreApi.doc('categories', categoryId);
-            await window.firestoreApi.deleteDoc(categoryRef);
+            const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
+            const newCategories = categories.filter(cat => cat.id !== categoryId);
+            localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(newCategories));
             console.log('Category deleted successfully:', categoryId);
             await loadCategories(); // Refresh the list
         } catch (error) {
@@ -151,22 +173,24 @@ async function handleFormSubmit(event, formType) {
         if (formType === 'categoryForm') {
             const categoryData = {
                 name: formData.get('name'),
-                updatedAt: window.firestoreApi.serverTimestamp(),
-                updatedBy: window.currentUser.uid
+                updatedAt: new Date().toISOString(),
+                updatedBy: UserManager.getCurrentUser().email
             };
 
             if (form.dataset.editId) {
-                const docRef = window.firestoreApi.doc('categories', form.dataset.editId);
-                await window.firestoreApi.updateDoc(docRef, categoryData);
-                console.log('Category updated successfully');
+                const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
+                const index = categories.findIndex(cat => cat.id === form.dataset.editId);
+                if (index !== -1) {
+                    categories[index] = { ...categories[index], ...categoryData };
+                }
             } else {
-                categoryData.createdAt = window.firestoreApi.serverTimestamp();
-                categoryData.createdBy = window.currentUser.uid;
-                const categoriesRef = window.firestoreApi.collection('categories');
-                await window.firestoreApi.addDoc(categoriesRef, categoryData);
-                console.log('Category added successfully');
+                categoryData.createdAt = new Date().toISOString();
+                categoryData.createdBy = UserManager.getCurrentUser().email;
+                const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
+                categories.push(categoryData);
             }
 
+            localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(categories));
             form.reset();
             delete form.dataset.editId;
             categoryFormContainer.style.display = 'none';
@@ -247,126 +271,67 @@ function switchSection(sectionId) {
     }
 }
 
-// Load categories from Firestore
+// Load categories from localStorage
 async function loadCategories() {
     console.log('Loading categories...');
     try {
-        const categoriesRef = window.firestoreApi.collection('categories');
-        const snapshot = await window.firestoreApi.getDocs(categoriesRef);
-        const categoriesList = document.querySelector('.categories-list');
+        const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
         
-        if (!categoriesList) {
-            console.error('Categories list element not found');
-            return;
+        if (categoriesList) {
+            categoriesList.innerHTML = categories.map(category => `
+                <div class="category-item" data-id="${category.id}">
+                    <span class="category-name">${category.name}</span>
+                    <div class="category-actions">
+                        <button class="edit-category-btn">Rediger</button>
+                        <button class="delete-category-btn">Slett</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Add event listeners for edit and delete
+            categoriesList.querySelectorAll('.category-item').forEach(item => {
+                const id = item.dataset.id;
+                item.querySelector('.edit-category-btn').addEventListener('click', () => editCategory(id));
+                item.querySelector('.delete-category-btn').addEventListener('click', () => deleteCategory(id));
+            });
         }
 
-        categoriesList.innerHTML = ''; // Clear existing list
-
-        snapshot.forEach(doc => {
-            const category = doc.data();
-            const categoryItem = document.createElement('div');
-            categoryItem.className = 'category-item';
-            categoryItem.dataset.id = doc.id;
-            
-            categoryItem.innerHTML = `
-                <span class="category-name">${category.name}</span>
-                <div class="category-actions">
-                    <button class="edit-btn">Rediger</button>
-                    <button class="delete-btn">Slett</button>
-                </div>
+        // Update product category select
+        const categorySelect = document.getElementById('productCategory');
+        if (categorySelect) {
+            categorySelect.innerHTML = `
+                <option value="">Velg kategori</option>
+                ${categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('')}
             `;
-
-            // Add event listeners
-            const editBtn = categoryItem.querySelector('.edit-btn');
-            const deleteBtn = categoryItem.querySelector('.delete-btn');
-            
-            editBtn.addEventListener('click', handleCategoryEdit);
-            deleteBtn.addEventListener('click', handleCategoryDelete);
-
-            categoriesList.appendChild(categoryItem);
-        });
-
-        console.log('Categories loaded successfully');
+        }
     } catch (error) {
         console.error('Error loading categories:', error);
         alert('Feil ved lasting av kategorier: ' + error.message);
     }
 }
 
-async function deleteCategory(categoryId) {
-    try {
-        if (confirm('Are you sure you want to delete this category?')) {
-            const docRef = window.firestoreApi.doc('categories', categoryId);
-            await window.firestoreApi.deleteDoc(docRef);
-            console.log('Category deleted successfully');
-            await loadCategories();
-        }
-    } catch (error) {
-        console.error('Error deleting category:', error);
-        alert('Error deleting category. Please check the console for details.');
+// Edit category
+function editCategory(categoryId) {
+    const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
+    const category = categories.find(cat => cat.id === categoryId);
+    
+    if (category) {
+        const form = document.getElementById('categoryForm');
+        form.elements.name.value = category.name;
+        form.dataset.editId = categoryId;
+        categoryFormContainer.style.display = 'block';
     }
 }
 
-async function handleCategorySubmit(event) {
-    event.preventDefault();
-    const form = event.target;
-    const nameInput = form.querySelector('[name="name"]');
-    const categoryName = nameInput.value.trim();
-    
-    if (!categoryName) {
-        alert('Vennligst skriv inn et kategorinavn');
-        return;
-    }
-    
-    try {
-        // Check if user is authenticated
-        const user = window.currentUser;
-        if (!user) {
-            throw new Error('User is not authenticated');
-        }
+// Delete category
+async function deleteCategory(categoryId) {
+    if (!checkAdminAccess()) return;
 
-        console.log('Current user:', user.email);
-        
-        if (form.dataset.mode === 'edit') {
-            // Edit existing category
-            const categoryId = form.dataset.editId;
-            console.log('Editing category:', categoryId);
-            
-            const categoryRef = window.firestoreApi.doc('categories', categoryId);
-            await window.firestoreApi.updateDoc(categoryRef, {
-                name: categoryName,
-                updatedAt: window.firestoreApi.serverTimestamp(),
-                updatedBy: user.email
-            });
-            console.log('Category updated successfully:', categoryId);
-        } else {
-            // Create new category
-            console.log('Creating new category:', categoryName);
-            
-            const categoryData = {
-                name: categoryName,
-                createdAt: window.firestoreApi.serverTimestamp(),
-                updatedAt: window.firestoreApi.serverTimestamp(),
-                createdBy: user.email,
-                updatedBy: user.email
-            };
-            
-            const docRef = await window.firestoreApi.addDoc(
-                window.firestoreApi.collection('categories'),
-                categoryData
-            );
-            console.log('New category created successfully with ID:', docRef.id);
-        }
-        
-        // Reset form and reload categories
-        form.reset();
-        form.dataset.mode = 'create';
-        delete form.dataset.editId;
+    if (confirm('Er du sikker på at du vil slette denne kategorien?')) {
+        const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
+        const newCategories = categories.filter(cat => cat.id !== categoryId);
+        localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(newCategories));
         await loadCategories();
-        
-    } catch (error) {
-        console.error('Error saving category:', error);
-        alert('Feil ved lagring av kategori: ' + error.message);
     }
 }
 
