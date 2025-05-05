@@ -3,98 +3,253 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Logg inn - Neas</title>
-    <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/loader.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-analytics-compat.js"></script>
+    <title>Logg inn - NEAS</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #0B4D3E;
+            font-family: Arial, sans-serif;
+        }
+
+        .logo {
+            margin-top: 60px;
+            margin-bottom: 20px;
+        }
+
+        .logo img {
+            width: 120px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 24px;
+            font-weight: normal;
+            margin-bottom: 40px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 420px;
+            padding: 32px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 24px;
+            border-radius: 100px;
+            width: fit-content;
+            padding: 4px;
+            background: #F5F5F5;
+            gap: 4px;
+        }
+
+        .tab {
+            padding: 6px 20px;
+            border: none;
+            font-size: 15px;
+            cursor: pointer;
+            border-radius: 100px;
+            transition: all 0.2s ease;
+            min-width: 80px;
+            text-align: center;
+            background: transparent;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: #0B4D3E;
+            color: white;
+        }
+
+        .tab:not(.active):hover {
+            background: rgba(11, 77, 62, 0.05);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            color: #2C2C2C;
+            font-size: 15px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #E0E0E0;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+            color: #2C2C2C;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #0B4D3E;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: #0B4D3E;
+            color: white;
+            border: none;
+            border-radius: 100px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 32px;
+        }
+
+        .divider {
+            text-align: center;
+            color: #757575;
+            font-size: 15px;
+            margin-bottom: 32px;
+        }
+
+        .btn-vipps {
+            width: 100%;
+            display: block;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 0;
+            margin-bottom: 0;
+        }
+
+        .btn-vipps img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .register-link {
+            position: fixed;
+            bottom: 40px;
+            text-align: center;
+            color: white;
+        }
+
+        .register-link a {
+            color: white;
+            text-decoration: underline;
+        }
+
+        #mobile-tab {
+            display: none;
+        }
+    </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header-logo">
-            <img src="images/logo.png" alt="Neas logo">
-            <h2>Logg inn på Minside</h2>
-        </div>
-        
-        <div class="login-box">
-            <div class="tabs">
-                <button class="tab-btn active" data-tab="email">E-post</button>
-                <button class="tab-btn" data-tab="mobile">Mobil</button>
-            </div>
-            
-            <div class="tab-content" id="email-tab">
-                <form id="login-form">
-                    <div class="form-group">
-                        <label for="email">Skriv inn din e-post</label>
-                        <input type="email" id="email" name="email" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="password">Skriv inn ditt passord</label>
-                        <input type="password" id="password" name="password" required>
-                    </div>
-                    
-                    <div class="form-group verification-code" style="display: none;">
-                        <label for="code">Skriv inn kode</label>
-                        <input type="text" id="code" name="code">
-                    </div>
-                    
-                    <button type="button" id="send-code-btn" class="btn primary-btn">Send kode</button>
-                    <button type="submit" id="login-btn" class="btn primary-btn" style="display: none;">Logg inn</button>
-                    
-                    <div class="divider">
-                        <span>Eller</span>
-                    </div>
-                    
-                    <div class="vipps-login">
-                        <a href="#" id="vipps-login-btn">
-                            <img src="images/buttons/vipps-button.png" alt="Logg inn med Vipps" class="vipps-button-img">
-                        </a>
-                    </div>
-                </form>
-            </div>
-            
-            <div class="tab-content" id="mobile-tab" style="display: none;">
-                <form id="mobile-form">
-                    <div class="form-group">
-                        <label for="phone">Skriv inn ditt mobilnummer</label>
-                        <div class="phone-input-container">
-                            <div class="country-code">+47</div>
-                            <input type="tel" id="phone" name="phone" required>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group verification-code" style="display: none;">
-                        <label for="mobile-code">Skriv inn kode</label>
-                        <input type="text" id="mobile-code" name="mobile-code">
-                    </div>
-                    
-                    <button type="button" id="send-mobile-code-btn" class="btn primary-btn">Send kode</button>
-                    <button type="submit" id="mobile-login-btn" class="btn primary-btn" style="display: none;">Logg inn</button>
-                    
-                    <div class="divider">
-                        <span>Eller</span>
-                    </div>
-                    
-                    <div class="vipps-login">
-                        <a href="#" id="vipps-login-btn-mobile">
-                            <img src="images/buttons/vipps-button.png" alt="Logg inn med Vipps" class="vipps-button-img">
-                        </a>
-                    </div>
-                </form>
-            </div>
-        </div>
-        
-        <div class="register-link">
-            <p>Er du ikke kunde? <a href="#">Klikk her for å opprette konto</a></p>
-        </div>
+    <div class="logo">
+        <img src="images/logo.png" alt="NEAS">
     </div>
     
-    <script src="js/script.js"></script>
-    <script src="js/vipps-login.js"></script>
-    <script src="js/firebase-config.js"></script>
+    <h1>Logg inn på Minside</h1>
+    
+    <div class="login-container">
+        <div class="tabs">
+            <button class="tab active" data-tab="email">E-post</button>
+            <button class="tab" data-tab="mobile">Mobil</button>
+        </div>
+        
+        <div id="email-tab">
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="email">Skriv inn din e-post</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Skriv inn ditt passord</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <button type="submit" class="btn-primary">Send kode</button>
+                
+                <div class="divider">Eller</div>
+                
+                <button type="button" class="btn-vipps">
+                    <img src="images/buttons/vipps-button.png" alt="Logg inn med Vipps">
+                </button>
+            </form>
+        </div>
+        
+        <div id="mobile-tab">
+            <form id="mobile-form">
+                <div class="form-group">
+                    <label for="phone">Skriv inn ditt mobilnummer</label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+                
+                <button type="submit" class="btn-primary">Send kode</button>
+                
+                <div class="divider">Eller</div>
+                
+                <button type="button" class="btn-vipps">
+                    <img src="images/buttons/vipps-button.png" alt="Logg inn med Vipps">
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="register-link">
+        Er du ikke kunde? <a href="#">Klikk her for å opprette konto</a>
+    </div>
+
+    <script src="../auth-local.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabs = document.querySelectorAll('.tab');
+            const emailTab = document.getElementById('email-tab');
+            const mobileTab = document.getElementById('mobile-tab');
+            const loginForm = document.getElementById('login-form');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    if (tab.dataset.tab === 'email') {
+                        emailTab.style.display = 'block';
+                        mobileTab.style.display = 'none';
+                    } else {
+                        emailTab.style.display = 'none';
+                        mobileTab.style.display = 'block';
+                    }
+                });
+            });
+
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+
+                try {
+                    const loginSuccess = UserManager.login(email, password);
+                    if (loginSuccess) {
+                        window.location.href = '../index.html';
+                    } else {
+                        alert('Feil e-post eller passord. Vennligst prøv igjen.');
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    alert('Det oppstod en feil under innlogging. Prøv igjen.');
+                }
+            });
+        });
+    </script>
 </body>
 </html>

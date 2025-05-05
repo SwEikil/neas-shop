@@ -55,8 +55,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Handle logout
     if (logoutBtn) {
         logoutBtn.addEventListener('click', function() {
-            // Here you would typically handle the logout process
-            handleLogout();
+            UserManager.logout();
         });
     }
 
@@ -109,18 +108,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Function to handle logout
     function handleLogout() {
-        // Example API call - replace with your actual API endpoint
-        fetch('/api/auth/logout', {
-            method: 'POST'
-        })
-        .then(response => response.json())
-        .then(data => {
-            // Redirect to login page or home page
-            window.location.href = '/login';
-        })
-        .catch(error => {
-            console.error('Error logging out:', error);
-        });
+        UserManager.logout();
     }
 
     // Store the current profile content HTML as a template
@@ -534,6 +522,25 @@ document.addEventListener('DOMContentLoaded', function() {
             // Here you would typically save the changes to your backend
             // For now, we'll just log the changes
             console.log('Changes saved!');
+        }
+    });
+
+    const categoryMenuButton = document.querySelector('.category-menu-button');
+    const categoryMenu = document.getElementById('categoryMenu');
+    let isMenuOpen = false;
+
+    // Toggle category menu
+    categoryMenuButton.addEventListener('click', function(e) {
+        e.stopPropagation();
+        isMenuOpen = !isMenuOpen;
+        categoryMenu.style.display = isMenuOpen ? 'block' : 'none';
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!categoryMenu.contains(e.target) && !categoryMenuButton.contains(e.target)) {
+            isMenuOpen = false;
+            categoryMenu.style.display = 'none';
         }
     });
 }); 

@@ -10,41 +10,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 </head>
 <body>
-  <!-- Firebase App (the core Firebase SDK) -->
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  
-  <!-- Add Firebase products that you want to use -->
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
-
-  <script>
-    // Firebase configuration
-    const firebaseConfig = {
-      apiKey: "AIzaSyCH4GmUe1lNR_RD4HxGY8K3e9Nv91EsOI0",
-      authDomain: "neas-46a46.firebaseapp.com",
-      projectId: "neas-46a46",
-      storageBucket: "neas-46a46.firebasestorage.app",
-      messagingSenderId: "199184712416",
-      appId: "1:199184712416:web:3d9979c514685b4f884685",
-      measurementId: "G-S41TGV2SFR"
-    };
-
-    // Initialize Firebase
-    firebase.initializeApp(firebaseConfig);
-
-    // Initialize services
-    const db = firebase.firestore();
-    const auth = firebase.auth();
-    const storage = firebase.storage();
-
-    // Make services available globally
-    window.db = db;
-    window.auth = auth;
-    window.storage = storage;
-
-    console.log("Firebase initialized successfully!");
-  </script>
+  <!-- Application Scripts -->
+  <script src="auth-local.js"></script>
+  <script src="script.js"></script>
+  <script src="compare.js"></script>
 
   <!-- Модальне вікно порівняння -->
   <div class="compare-modal" id="compareModal">
@@ -172,6 +141,12 @@
         </div>
         <div class="category-menu" id="categoryMenu">
           <div class="category-title">Kategorier</div>
+          <a href="admin/admin.html" class="category-item admin-item">
+            <div class="category-icon">
+              <img src="img/system-administrator.png" alt="Admin">
+            </div>
+            <span>Administrasjonspanel</span>
+          </a>
           <a href="#" class="category-item">
             <div class="category-icon">
               <img src="img/phone-black.svg" alt="Mobil">
@@ -229,17 +204,9 @@
         </div>
         
         <div class="nav-item">
-          <a href="login-page/login.html">
+          <a href="login-page/login.html" id="authLink">
             <img src="img/account_circle.svg" alt="Logg inn">
-            <span>Logg inn</span>
-          </a>
-        </div>
-
-        <!-- Додаємо кнопку для адмін-панелі -->
-        <div class="nav-item">
-          <a href="admin.html" class="admin-link">
-            <img src="img/settings.svg" alt="Admin">
-            <span>Admin</span>
+            <span id="authLinkText">Logg inn</span>
           </a>
         </div>
       </nav>
@@ -888,7 +855,5 @@
       </a>
     </div>
   </footer>
-  <script src="script.js"></script>
-  <script src="compare.js"></script>
 </body>
 </html>
