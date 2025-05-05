@@ -55,8 +55,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Handle logout
     if (logoutBtn) {
         logoutBtn.addEventListener('click', function() {
-            // Here you would typically handle the logout process
-            handleLogout();
+            UserManager.logout();
         });
     }
 
@@ -109,18 +108,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Function to handle logout
     function handleLogout() {
-        // Example API call - replace with your actual API endpoint
-        fetch('/api/auth/logout', {
-            method: 'POST'
-        })
-        .then(response => response.json())
-        .then(data => {
-            // Redirect to login page or home page
-            window.location.href = '/login';
-        })
-        .catch(error => {
-            console.error('Error logging out:', error);
-        });
+        UserManager.logout();
     }
 
     // Store the current profile content HTML as a template
