@@ -8,6 +8,104 @@
   <link rel="icon" type="img/neas" href="../img/neas-symbol-pine-green.svg">
 </head>
 <body>
+  <!-- Модальне вікно порівняння -->
+  <div class="compare-modal" id="compareModal">
+    <div class="compare-modal-content">
+      <div class="compare-header">
+        <h2 class="compare-title">Sammenlign</h2>
+        <button class="compare-clear">Slett liste</button>
+        <button class="close-modal">
+          <img src="../img/X.svg" alt="Close">
+        </button>
+      </div>
+      <div class="compare-products">
+        <!-- Картки товарів будуть додаватися динамічно через JavaScript -->
+      </div>
+      <div class="compare-details">
+        <div class="details-section">
+          <h3 class="section-title">Vekt og dimensjoner</h3>
+          <div class="details-row">
+            <div class="details-label">Nettomål uten emballasje (D x B x H)</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Bruttomål med emballasje (D x B x H)</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Nettovekt</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Bruttovekt</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+        </div>
+        <div class="details-section">
+          <h3 class="section-title">Design og utforming</h3>
+          <div class="details-row">
+            <div class="details-label">Materiale</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Primærfarge</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Sekundærfarger</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно для обраних товарів -->
+  <div class="favorites-modal" id="favoritesModal">
+    <div class="favorites-content">
+      <div class="favorites-header">
+        <h2>Mine favoritter</h2>
+        <div class="favorites-actions">
+          <button class="select-all-btn">
+            <img src="../img/Square.svg" alt="Select All">
+            Marker alle
+          </button>
+          <button class="share-list">
+            <img src="../img/Share.svg" alt="Share">
+            Del liste
+          </button>
+          <button class="clear-list">
+            <img src="../img/Trash 2.svg" alt="Clear">
+            Slett liste
+          </button>
+          <button class="close-modal">
+            <img src="../img/X.svg" alt="Close">
+          </button>
+        </div>
+      </div>
+      <div class="favorites-list">
+        <!-- Product cards will be added here dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Затемнення фону -->
+  <div class="modal-overlay" id="modalOverlay"></div>
+
   <!-- HEADER (копія з index.html) -->
   <header>
     <div class="header-container">
@@ -99,7 +197,142 @@
 
   <!-- Основний контент сторінки mobiler -->
   <main class="mobiler-main">
-    <!-- Тут будуть секції згідно макету: банер, фільтри, продукти, рекомендації -->
+    <section class="mobiler-title-section">
+      <h1 class="mobiler-title">MOBIL, NETTBRETT OG SMARTKLOKKER</h1>
+      <p class="mobiler-desc">Gled deg overrolig utvalg av mobil, nettbrett og smartklokker. Finn det du trenger her.</p>
+    </section>
+
+    <section class="mobiler-categories-skeleton">
+      <div class="mobiler-categories-grid real-categories">
+        <div class="mobiler-category-card">
+          <img src="../img/mobiltelefon.avif" alt="Mobiltelefon">
+          <div class="mobiler-category-title">Mobiltelefon</div>
+        </div>
+        <div class="mobiler-category-card">
+          <img src="../img/Mobiltilbehør.jpeg" alt="Mobiltilbehør">
+          <div class="mobiler-category-title">Mobiltilbehør</div>
+        </div>
+        <div class="mobiler-category-card">
+          <img src="../img/Nettbrett.webp" alt="Nettbrett">
+          <div class="mobiler-category-title">Nettbrett</div>
+        </div>
+        <div class="mobiler-category-card">
+          <img src="../img/nettbrett-tilbehor.avif" alt="Tilbehør til nettbrett">
+          <div class="mobiler-category-title">Tilbehør til nettbrett</div>
+        </div>
+        <div class="mobiler-category-card">
+          <img src="../img/smartring.jpeg" alt="Smart ring">
+          <div class="mobiler-category-title">Smart ring</div>
+        </div>
+        <div class="mobiler-category-card">
+          <img src="../img/smartklokke.webp" alt="Smartklokker">
+          <div class="mobiler-category-title">Smartklokker</div>
+        </div>
+        <div class="mobiler-category-card">
+          <img src="../img/sportsklokke.jpeg" alt="Sportsklokke">
+          <div class="mobiler-category-title">Sportsklokke</div>
+        </div>
+        <div class="mobiler-category-card">
+          <img src="../img/aktivitetsmaler.jpeg" alt="Aktivitetsmåler">
+          <div class="mobiler-category-title">Aktivitetsmåler</div>
+        </div>
+        <div class="mobiler-category-card">
+          <img src="../img/smartklokke-tilbehor.png" alt="Smartklokke-tilbehør">
+          <div class="mobiler-category-title">Smartklokke-tilbehør</div>
+        </div>
+        <div class="mobiler-category-card">
+          <img src="../img/brukt-mobil.png" alt="Brukt mobil">
+          <div class="mobiler-category-title">Brukt mobil</div>
+        </div>
+        <div class="mobiler-category-card">
+          <img src="../img/gps-bluetooth.png" alt="GPS og Bluetooth tracker">
+          <div class="mobiler-category-title">GPS og Bluetooth tracker</div>
+        </div>
+        <div class="mobiler-category-card all-categories">
+          <div class="mobiler-category-title">SE ALLE KATEGORIER</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mobiler-banner-section">
+      <section class="banner">
+        <div class="banner-container">
+          <div class="banner-slides">
+            <div class="banner-slide active">
+              <img src="../img/iphone16.png" alt="iPhone 16">
+            </div>
+            <div class="banner-slide">
+              <img src="../img/reklame.png" alt="Reklame">
+            </div>
+          </div>
+          <button class="banner-nav banner-prev">
+            <img src="../img/navigate_before.svg" alt="Previous">
+          </button>
+          <button class="banner-nav banner-next">
+            <img src="../img/navigate_next.svg" alt="Next">
+          </button>
+          <div class="banner-indicators">
+            <span class="indicator active"></span>
+            <span class="indicator"></span>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="mobiler-popular-section">
+      <h2 class="mobiler-section-title">UKENS TILBUD - MOBIL OG SMARTKLOKKER</h2>
+      <div class="mobiler-popular-slider">
+        <div class="mobiler-popular-slide"></div>
+        <div class="mobiler-popular-slide"></div>
+        <div class="mobiler-popular-slide"></div>
+      </div>
+      <h2 class="mobiler-section-title">POPULÆRE PRODUKTER</h2>
+      <div class="mobiler-popular-slider">
+        <div class="mobiler-popular-slide"></div>
+        <div class="mobiler-popular-slide"></div>
+        <div class="mobiler-popular-slide"></div>
+      </div>
+    </section>
+
+    <section class="mobiler-filter-section">
+      <div class="mobiler-filter-row">
+        <button class="mobiler-filter-btn">Se filtre</button>
+        <select class="mobiler-sort-select">
+          <option>Popularitet</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="mobiler-products-section">
+      <h2 class="mobiler-section-title">PRODUKTER:</h2>
+      <div class="mobiler-products-grid">
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+        <div class="mobiler-product-card"></div>
+      </div>
+      <button class="mobiler-show-more-btn">Se flere produkter [...]</button>
+    </section>
+
+    <section class="mobiler-recommended-section">
+      <h2 class="mobiler-section-title">ANBEFALT TIL DEG</h2>
+      <div class="mobiler-recommended-slider">
+        <div class="mobiler-recommended-slide"></div>
+        <div class="mobiler-recommended-slide"></div>
+        <div class="mobiler-recommended-slide"></div>
+      </div>
+    </section>
   </main>
 
   <!-- FOOTER (копія з index.html) -->
@@ -217,5 +450,8 @@
       </a>
     </div>
   </footer>
+  <script src="../auth-local.js"></script>
+  <script src="../script.js"></script>
+  <script src="../compare.js"></script>
 </body>
 </html> 

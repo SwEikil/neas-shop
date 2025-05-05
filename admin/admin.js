@@ -193,6 +193,7 @@ async function handleProductEdit(event) {
         productForm.elements.name.value = product.name;
         productForm.elements.price.value = product.price;
         productForm.elements.category.value = product.category;
+        productForm.elements.brand.value = product.brand;
         productForm.elements.description.value = product.description;
         productForm.dataset.editId = productId;
         
@@ -273,6 +274,7 @@ async function handleFormSubmit(event, formType) {
                 name: formData.get('name'),
                 price: formData.get('price'),
                 category: formData.get('category'),
+                brand: formData.get('brand'),
                 description: formData.get('description'),
                 image: imagePreview.querySelector('img')?.src || '',
                 updatedAt: new Date().toISOString(),
@@ -356,6 +358,7 @@ async function loadProducts() {
                         <h3 class="product-name">${product.name}</h3>
                         <p class="product-price">${product.price} kr</p>
                         <p class="product-category">${categories.find(c => c.id === product.category)?.name || 'Uncategorized'}</p>
+                        <p class="product-brand">${product.brand || 'No brand'}</p>
                     </div>
                     <div class="product-actions">
                         <button class="edit-product-btn">Rediger</button>

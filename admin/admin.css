@@ -160,6 +160,13 @@ button[type="submit"]:hover {
     margin: 5px 0;
 }
 
+.product-brand {
+    color: #666;
+    font-size: 0.9em;
+    margin: 5px 0;
+    font-style: italic;
+}
+
 .product-actions {
     display: flex;
     gap: 10px;
