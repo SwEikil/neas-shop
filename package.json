@@ -1,14 +1,17 @@
 {
   "name": "neas",
   "version": "1.0.0",
-  "description": "NEAS project",
+  "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "firebase serve",
-    "deploy": "firebase deploy"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
   },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
   "dependencies": {
-    "firebase": "11.6.0",
-    "firebase-tools": "^13.0.2"
+    "express": "^4.18.2",
+    "mongoose": "^8.1.0"
   }
 }
