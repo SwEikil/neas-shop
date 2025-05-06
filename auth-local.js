@@ -108,7 +108,17 @@ function updateUI() {
     if (currentUser) {
         // User is logged in
         if (authLink && authLinkText) {
-            authLink.href = 'cabinet/cabinet.html';
+            // Універсальний шлях до кабінету
+            let cabinetHref = 'cabinet/cabinet.html';
+            const path = window.location.pathname;
+            if (path.includes('/mobiler/')) {
+                cabinetHref = '../cabinet/cabinet.html';
+            } else if (path.includes('/admin/')) {
+                cabinetHref = '../cabinet/cabinet.html';
+            } else if (path.includes('/some-other-folder/')) {
+                cabinetHref = '../../cabinet/cabinet.html'; // додайте інші умови за потреби
+            }
+            authLink.href = cabinetHref;
             authLinkText.textContent = 'Min profil';
         }
 
