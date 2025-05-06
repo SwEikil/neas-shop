@@ -15,6 +15,7 @@
   <script src="auth-local.js"></script>
   <script type="module" src="script.js"></script>
   <script src="compare.js"></script>
+  <script type="module" src="Handlekurv/cart.js"></script>
 
   <!-- Модальне вікно порівняння -->
   <div class="compare-modal" id="compareModal">
@@ -201,11 +202,11 @@
             </button>
             
             <div class="product-modal-action-btns">
-              <button class="product-modal-favorite-btn">
-                <img src="img/favorite.svg" alt="Add to favorites">
-                Legg til favoritter
+              <button class="product-modal-favorite-btn" type="button" id="modalFavoriteBtn" onclick="console.log('Пряме натискання на кнопку в HTML');">
+                <img src="img/favorite.svg" alt="Add to favorites" id="modalFavoriteBtnImg">
+                <span id="modalFavoriteBtnText">Legg til favoritter</span>
               </button>
-              <button class="product-modal-compare-btn">
+              <button class="product-modal-compare-btn" type="button">
                 <img src="img/scales.svg" alt="Compare">
                 Legg til sammenligning
               </button>
@@ -291,9 +292,10 @@
         </div>
         
         <div class="nav-item">
-          <a href="#">
+          <a href="Handlekurv/cart.html">
             <img src="img/shopping-cart.svg" alt="Handlekurv">
             <span>Handlekurv</span>
+            <span class="cart-counter">0</span>
           </a>
         </div>
         
