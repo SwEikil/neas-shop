@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Betaling - Neas Shop</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../styles/footer.css">
+  <link rel="stylesheet" href="cart.css">
+  <link rel="stylesheet" href="checkout.css">
+  <link rel="icon" type="img/neas" href="../img/neas-symbol-pine-green.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+  <!-- Application Scripts -->
+  <script src="../auth-local.js"></script>
+  <script type="module" src="../script.js"></script>
+  <script type="module" src="cart.js"></script>
+  <script type="module" src="checkout.js"></script>
+
+  <!-- Затемнення фону -->
+  <div class="modal-overlay" id="modalOverlay"></div>
+
+  <!-- HEADER / TOPPEN AV SIDEN -->
+  <header>
+    <div class="header-container">
+      <div class="logo">
+        <a href="../maine.html">
+          <img src="../img/neas-logotype-sunlight-yellow.svg" alt="Neas Logo">
+        </a>
+      </div>
+      
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <button class="category-menu-button" id="categoryMenuButton">
+            <img src="../img/menu.svg" alt="Kategorier">
+          </button>
+          <input type="text" placeholder="Søk etter produkter, kategori, merke eller artikkel" class="search-input">
+          <button class="search-button">
+            <img src="../img/search.svg" alt="Søk">
+          </button>
+        </div>
+        <div class="search-dropdown" id="searchDropdown">
+          <!-- Dropdown menu content will be added later -->
+        </div>
+        <div class="category-menu" id="categoryMenu">
+          <div class="category-title">Kategorier</div>
+          <a href="../admin/admin.html" class="category-item admin-item">
+            <div class="category-icon">
+              <img src="../img/system-administrator.png" alt="Admin">
+            </div>
+            <span>Administrasjonspanel</span>
+          </a>
+          <a href="../mobiler/index.html" class="category-item">
+            <div class="category-icon">
+              <img src="../img/phone-black.svg" alt="Mobil">
+            </div>
+            <span>Mobil og smartklokker</span>
+          </a>
+          <a href="#" class="category-item">
+            <div class="category-icon">
+              <img src="../img/pc-black.svg" alt="PC">
+            </div>
+            <span>PC, datautstyr og kontor</span>
+          </a>
+          <a href="#" class="category-item">
+            <div class="category-icon">
+              <img src="../img/tv-black.svg" alt="TV">
+            </div>
+            <span>TV, lyd og smarte hjem</span>
+          </a>
+          <a href="#" class="category-item">
+            <div class="category-icon">
+              <img src="../img/game_black.svg" alt="Gaming">
+            </div>
+            <span>Gaming</span>
+          </a>
+          <a href="#" class="category-item">
+            <div class="category-icon">
+              <img src="../img/cpu-black.svg" alt="PC-komponenter">
+            </div>
+            <span>PC-komponenter</span>
+          </a>
+        </div>
+      </div>
+      
+      <nav class="header-nav">
+        <div class="nav-item">
+          <a href="#">
+            <img src="../img/favorite.svg" alt="Favoritt">
+            <span>Favoritt</span>
+          </a>
+        </div>
+        
+        <div class="nav-item active">
+          <a href="cart.html">
+            <img src="../img/shopping-cart.svg" alt="Handlekurv">
+            <span>Handlekurv</span>
+            <span class="cart-counter">0</span>
+          </a>
+        </div>
+        
+        <div class="nav-item">
+          <a href="#" id="compareLink">
+            <img src="../img/scales.svg" alt="Skalaer">
+            <span>Skalaer</span>
+            <span class="compare-counter">0</span>
+          </a>
+        </div>
+        
+        <div class="nav-item">
+          <a href="../login-page/login.html" id="authLink">
+            <img src="../img/account_circle.svg" alt="Logg inn">
+            <span id="authLinkText">Logg inn</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основний контент -->
+  <main class="checkout-page">
+    <div class="checkout-container">
+      <!-- Кроки оформлення замовлення -->
+      <div class="checkout-steps">
+        <div class="step completed">
+          <div class="step-number">1</div>
+          <div class="step-title">Handlekurv</div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step active">
+          <div class="step-number">2</div>
+          <div class="step-title">Leveringsadresse</div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-title">Betaling</div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <div class="step-title">Bekreftelse</div>
+        </div>
+      </div>
+
+      <div class="checkout-content">
+        <div class="checkout-form">
+          <div class="checkout-section delivery-address">
+            <h2>Leveringsadresse</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="firstname">Fornavn <span class="help-icon" title="Skriv inn ditt fornavn, f.eks. 'Ole' eller 'Anne Marie'">?</span></label>
+                <input type="text" id="firstname" name="firstname" required pattern="[A-Za-zÆØÅæøå\s]+" data-error="Kun bokstaver tillatt">
+                <span class="error-message"></span>
+              </div>
+              <div class="form-group">
+                <label for="lastname">Etternavn <span class="help-icon" title="Skriv inn ditt etternavn, f.eks. 'Hansen' eller 'Olsen-Berg'">?</span></label>
+                <input type="text" id="lastname" name="lastname" required pattern="[A-Za-zÆØÅæøå\s]+" data-error="Kun bokstaver tillatt">
+                <span class="error-message"></span>
+              </div>
+              <div class="form-group grid-full">
+                <label for="email">E-post <span class="help-icon" title="Din e-postadresse for å motta ordrebekreftelse, f.eks. 'navn@eksempel.no'">?</span></label>
+                <input type="email" id="email" name="email" required data-error="Ugyldig e-postadresse">
+                <span class="error-message"></span>
+              </div>
+              <div class="form-group grid-full">
+                <label for="phone">Telefon <span class="help-icon" title="Ditt 8-sifret telefonnummer uten mellomrom eller landkode, f.eks. '98765432'">?</span></label>
+                <input type="tel" id="phone" name="phone" required pattern="[0-9]{8}" data-error="Vennligst skriv inn et gyldig 8-sifret telefonnummer">
+                <span class="error-message"></span>
+              </div>
+              <div class="form-group grid-full">
+                <label for="address">Adresse <span class="help-icon" title="Din gateadresse med husnummer, f.eks. 'Storgata 10' eller 'Bjørkealléen 23B'">?</span></label>
+                <input type="text" id="address" name="address" required data-error="Vennligst fyll inn din adresse">
+                <span class="error-message"></span>
+              </div>
+              <div class="form-group">
+                <label for="postal">Postnummer <span class="help-icon" title="Ditt 4-sifret postnummer, f.eks. '0150' for Oslo eller '5020' for Bergen">?</span></label>
+                <input type="text" id="postal" name="postal" required pattern="[0-9]{4}" data-error="Vennligst skriv inn et gyldig 4-sifret postnummer">
+                <span class="error-message"></span>
+              </div>
+              <div class="form-group">
+                <label for="city">Sted <span class="help-icon" title="Navnet på byen eller stedet der du bor, f.eks. 'Oslo', 'Trondheim' eller 'Lillestrøm'">?</span></label>
+                <input type="text" id="city" name="city" required pattern="[A-Za-zÆØÅæøå\s]+" data-error="Vennligst skriv inn et gyldig stedsnavn">
+                <span class="error-message"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkout-section delivery-method">
+            <h2>Leveringsmetode</h2>
+            <div class="delivery-options">
+              <div class="delivery-option">
+                <input type="radio" id="delivery-home" name="delivery" value="home" checked>
+                <label for="delivery-home" class="delivery-label">
+                  <div class="delivery-icon">
+                    <i class="fas fa-home"></i>
+                  </div>
+                  <div class="delivery-info">
+                    <div class="delivery-title">Hjemlevering</div>
+                    <div class="delivery-description">Levering på døren innen 2-4 virkedager</div>
+                  </div>
+                  <div class="delivery-price">49,00 kr</div>
+                </label>
+              </div>
+              <div class="delivery-option">
+                <input type="radio" id="delivery-postnord" name="delivery" value="postnord">
+                <label for="delivery-postnord" class="delivery-label">
+                  <div class="delivery-icon">
+                    <i class="fas fa-box"></i>
+                  </div>
+                  <div class="delivery-info">
+                    <div class="delivery-title">PostNord pakkeboks</div>
+                    <div class="delivery-description">Hent pakken når det passer deg</div>
+                  </div>
+                  <div class="delivery-price">39,00 kr</div>
+                </label>
+              </div>
+              <div class="delivery-option">
+                <input type="radio" id="delivery-postoffice" name="delivery" value="postoffice">
+                <label for="delivery-postoffice" class="delivery-label">
+                  <div class="delivery-icon">
+                    <i class="fas fa-store"></i>
+                  </div>
+                  <div class="delivery-info">
+                    <div class="delivery-title">Postkontor</div>
+                    <div class="delivery-description">Hent pakken på nærmeste postkontor</div>
+                  </div>
+                  <div class="delivery-price">39,00 kr</div>
+                </label>
+              </div>
+              <div class="delivery-option">
+                <input type="radio" id="delivery-store" name="delivery" value="store">
+                <label for="delivery-store" class="delivery-label">
+                  <div class="delivery-icon">
+                    <i class="fas fa-shopping-bag"></i>
+                  </div>
+                  <div class="delivery-info">
+                    <div class="delivery-title">Hent i butikk</div>
+                    <div class="delivery-description">Hent pakken i en av våre butikker</div>
+                  </div>
+                  <div class="delivery-price">Gratis</div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkout-section payment-method">
+            <h2>Betalingsmetode</h2>
+            <div class="payment-options">
+              <div class="payment-option">
+                <input type="radio" id="payment-visa" name="payment" value="visa" checked>
+                <label for="payment-visa" class="payment-label">
+                  <div class="payment-icon">
+                    <img src="../img/Visa.png" alt="Visa">
+                  </div>
+                  <div class="payment-title">Visa</div>
+                </label>
+              </div>
+              <div class="payment-option">
+                <input type="radio" id="payment-mastercard" name="payment" value="mastercard">
+                <label for="payment-mastercard" class="payment-label">
+                  <div class="payment-icon">
+                    <img src="../img/mastercard.png" alt="Mastercard">
+                  </div>
+                  <div class="payment-title">Mastercard</div>
+                </label>
+              </div>
+              <div class="payment-option">
+                <input type="radio" id="payment-vipps" name="payment" value="vipps">
+                <label for="payment-vipps" class="payment-label">
+                  <div class="payment-icon">
+                    <img src="../img/Vipps.png" alt="Vipps">
+                  </div>
+                  <div class="payment-title">Vipps</div>
+                </label>
+              </div>
+              <div class="payment-option">
+                <input type="radio" id="payment-googlepay" name="payment" value="googlepay">
+                <label for="payment-googlepay" class="payment-label">
+                  <div class="payment-icon">
+                    <img src="../img/Google_Pay_Logo.svg.png" alt="Google Pay">
+                  </div>
+                  <div class="payment-title">Google Pay</div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-details">
+            <h3>Kortopplysninger</h3>
+            <div class="form-grid">
+              <div class="form-group grid-full">
+                <label for="cardnumber">Kortnummer <span class="help-icon" title="16-sifret kortnummer, f.eks. '1234 5678 9012 3456'. Mellomrom legges til automatisk.">?</span></label>
+                <input type="text" id="cardnumber" name="cardnumber" placeholder="XXXX XXXX XXXX XXXX" data-error="Ugyldig kortnummer">
+                <span class="error-message"></span>
+              </div>
+              <div class="form-group">
+                <label for="expiry">Utløpsdato <span class="help-icon" title="Kortets utløpsdato i format MM/ÅÅ, f.eks. '06/25' for juni 2025">?</span></label>
+                <input type="text" id="expiry" name="expiry" placeholder="MM/ÅÅ" data-error="Ugyldig utløpsdato">
+                <span class="error-message"></span>
+              </div>
+              <div class="form-group">
+                <label for="cvv">CVV <span class="help-icon" title="3-sifret sikkerhetskode som står på baksiden av kortet, f.eks. '123'">?</span></label>
+                <input type="text" id="cvv" name="cvv" placeholder="XXX" data-error="Ugyldig CVV-kode">
+                <span class="error-message"></span>
+              </div>
+              <div class="form-group grid-full">
+                <label for="cardholder">Kortinnehaver <span class="help-icon" title="Navnet som står på kortet, f.eks. 'OLA NORDMANN' eller 'ANNE K HANSEN'">?</span></label>
+                <input type="text" id="cardholder" name="cardholder" data-error="Vennligst skriv inn navnet på kortinnehaveren">
+                <span class="error-message"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkout-actions">
+            <a href="cart.html" class="back-button">Tilbake til handlekurven</a>
+            <button type="submit" class="continue-button">Bekreft bestilling</button>
+          </div>
+        </div>
+
+        <div class="order-summary">
+          <h2>Bestillingsoversikt</h2>
+          
+          <div class="order-items">
+            <!-- Динамічно додані елементи корзини -->
+            <div class="order-item">
+              <img src="../img/iPhone-16-5G-smarttelefon-128GB-sort.avif" class="order-item-image">
+              <div class="order-item-details">
+                <div class="order-item-title">iPhone 16 5G</div>
+                <div class="order-item-variant">128GB, Sort</div>
+                <div class="order-item-quantity">Antall: 1</div>
+              </div>
+              <div class="order-item-price">12 990,00 kr</div>
+            </div>
+            <div class="order-item">
+              <img src="../img/20000mAh Powerbank.webp" class="order-item-image">
+              <div class="order-item-details">
+                <div class="order-item-title">20000mAh Powerbank</div>
+                <div class="order-item-variant">USB-C, Sort</div>
+                <div class="order-item-quantity">Antall: 2</div>
+              </div>
+              <div class="order-item-price">499,00 kr</div>
+            </div>
+          </div>
+          
+          <div class="summary-items">
+            <div class="summary-item">
+              <span>Produkter</span>
+              <span class="subtotal">13 988,00 kr</span>
+            </div>
+            <div class="summary-item">
+              <span>Levering</span>
+              <span class="delivery-cost">49,00 kr</span>
+            </div>
+            <div class="summary-total">
+              <span>Totalt</span>
+              <span class="total-price">14 037,00 kr</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-content">
+      <div class="contact-container">
+        <h3>Kontakt oss</h3>
+        <div class="contact-info">
+          <div class="contact-details">
+            <div class="contact-group">
+              <span class="location">Kristiansund</span>
+              <span class="phone">71 56 55 25</span>
+            </div>
+            <span class="separator">
+              <img src="../img/asterisk.svg" alt="*">
+            </span>
+            <div class="contact-group">
+              <span class="location">Oppdal & Rennebu</span>
+              <span class="phone">72 42 44 44</span>
+            </div>
+            <span class="separator">
+              <img src="../img/asterisk.svg" alt="*">
+            </span>
+            <div class="contact-group">
+              <span class="location">Røros</span>
+              <span class="phone">72 41 48 60</span>
+            </div>
+            <span class="separator">
+              <img src="../img/asterisk.svg" alt="*">
+            </span>
+            <div class="contact-group">
+              <span class="location">Elektro</span>
+              <span class="phone">71 56 65 00</span>
+            </div>
+            <span class="separator">
+              <img src="../img/asterisk.svg" alt="*">
+            </span>
+            <div class="contact-group">
+              <span class="location">IT</span>
+              <span class="phone">71 67 84 90</span>
+            </div>
+          </div>
+          <div class="social-icons">
+            <a href="#" class="social-icon">
+              <img src="../img/facebook.svg" alt="Facebook">
+            </a>
+            <a href="#" class="social-icon">
+              <img src="../img/instagram.svg" alt="Instagram">
+            </a>
+            <a href="#" class="social-icon">
+              <img src="../img/linkedin.svg" alt="LinkedIn">
+            </a>
+            <a href="#" class="social-icon">
+              <img src="../img/youtube.svg" alt="YouTube">
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-links">
+        <div class="footer-column">
+          <h3>Om oss</h3>
+          <div class="links-grid">
+            <div class="links-column">
+              <a href="#">Kontakt</a>
+              <a href="#">Om oss</a>
+              <a href="#">Sponsorat</a>
+              <a href="#">Jobb hos oss</a>
+            </div>
+            <div class="links-column">
+              <a href="#">Hva skjer i nabolaget?</a>
+              <a href="#">Neas forklarer</a>
+              <a href="#">Bærekraft</a>
+              <a href="#">Logo og profil</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-column">
+          <h3>Snarveier</h3>
+          <div class="links-grid">
+            <div class="links-column">
+              <a href="#">Webmail Nordmøre</a>
+              <a href="#">Webmail Oppdal</a>
+              <a href="#">Live kamera og vær</a>
+              <a href="#">Driftsmeldinger</a>
+            </div>
+            <div class="links-column">
+              <a href="#">Flytte?</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-column">
+          <h3>Annet</h3>
+          <div class="links-grid">
+            <div class="links-column">
+              <a href="#">Strømguiden</a>
+              <a href="#">Historiske strømpriser</a>
+              <a href="#">Personvern og Cookies</a>
+              <a href="#">Vilkår og betingelser</a>
+            </div>
+            <div class="links-column">
+              <a href="#">Grossist</a>
+              <a href="#">Hjelp</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-logo">
+        <img src="../img/neas-logotype-pine-green.svg" alt="Neas Logo">
+      </div>
+      <a href="../login-page/login.html" class="login-btn">
+        <span>Logg inn</span>
+        <img src="../img/log-in.svg" alt="Log in">
+      </a>
+    </div>
+  </footer>
+</body>
+</html> 

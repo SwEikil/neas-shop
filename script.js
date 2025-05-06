@@ -144,9 +144,39 @@ function toggleSearch() {
     let currentProductId = null;
 
     if (addToCartBtn) {
+      // Додаємо позначку, що кнопка вже має обробник
+      addToCartBtn._hasCartEventListener = true;
+      
       addToCartBtn.addEventListener('click', function() {
-        // Тут буде логіка додавання товару в кошик
-        alert('Produktet er lagt i handlekurven!');
+        // Логіка додавання товару в кошик, якщо є екземпляр корзини
+        if (window.cart) {
+          // Якщо це модальне вікно
+          const modalName = document.getElementById('productModalName').textContent;
+          const modalPrice = document.getElementById('productModalPrice').textContent;
+          const modalImage = document.getElementById('productModalImage').src;
+          
+          // Отримуємо кількість товару з модального вікна
+          const quantityInput = document.querySelector('.quantity-input');
+          const quantity = quantityInput ? parseInt(quantityInput.value, 10) : 1;
+          
+          // Додаємо товар до корзини
+          const product = {
+            id: currentProductId,
+            name: modalName,
+            price: parseFloat(modalPrice.replace(/[^0-9,]/g, '').replace(',', '.')),
+            image: modalImage,
+            quantity: quantity
+          };
+          
+          // Додаємо товар до корзини
+          cart.addToCart(product);
+          
+          // Закриваємо модальне вікно після додавання в кошик
+          closeProductModal();
+        } else {
+          // Старий спосіб, якщо корзина не ініціалізована
+          alert('Produktet er lagt i handlekurven!');
+        }
       });
     }
 

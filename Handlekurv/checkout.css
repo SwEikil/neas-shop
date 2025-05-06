@@ -1,0 +1,510 @@
+/* Стилі для сторінки оформлення замовлення */
+.checkout-page {
+  padding: 40px 20px;
+  background-color: #F2F2F2;
+}
+
+.checkout-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  padding: 30px;
+}
+
+/* Кроки оформлення замовлення */
+.checkout-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.step-number {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: #E0E0E0;
+  color: #666;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.step-title {
+  font-size: 14px;
+  color: #666;
+}
+
+.step.completed .step-number {
+  background-color: #003D2D;
+  color: #fff;
+}
+
+.step.active .step-number {
+  background-color: #FFCD29;
+  color: #333;
+}
+
+.step.completed .step-title,
+.step.active .step-title {
+  color: #333;
+  font-weight: 500;
+}
+
+.step-connector {
+  height: 2px;
+  background-color: #E0E0E0;
+  width: 60px;
+  margin: 0 10px;
+  margin-bottom: 28px;
+}
+
+/* Основний контент */
+.checkout-content {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 30px;
+}
+
+/* Форма */
+.checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.checkout-section {
+  background-color: #FFFFFF;
+  border-radius: 8px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.checkout-section h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #003D2D;
+  margin-bottom: 20px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group.grid-full {
+  grid-column: span 2;
+}
+
+.form-group label {
+  font-size: 14px;
+  color: #555;
+}
+
+.form-group input {
+  padding: 12px;
+  border: 1px solid #E0E0E0;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.form-group input:focus {
+  border-color: #003D2D;
+  outline: none;
+}
+
+/* Опції доставки */
+.delivery-options {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.delivery-option {
+  position: relative;
+}
+
+.delivery-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.delivery-label {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  border: 1px solid #E0E0E0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.delivery-option input[type="radio"]:checked + .delivery-label {
+  border-color: #003D2D;
+  background-color: #F9FCFA;
+}
+
+.delivery-icon {
+  width: 40px;
+  height: 40px;
+  background-color: #F5F5F5;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 15px;
+  color: #003D2D;
+  font-size: 20px;
+}
+
+.delivery-info {
+  flex-grow: 1;
+}
+
+.delivery-title {
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+
+.delivery-description {
+  font-size: 12px;
+  color: #888;
+}
+
+.delivery-price {
+  font-weight: 600;
+  color: #003D2D;
+}
+
+/* Опції оплати */
+.payment-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.payment-option {
+  position: relative;
+}
+
+.payment-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.payment-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15px;
+  border: 1px solid #E0E0E0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  height: 100%;
+}
+
+.payment-option input[type="radio"]:checked + .payment-label {
+  border-color: #003D2D;
+  background-color: #F9FCFA;
+}
+
+.payment-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  height: 40px;
+}
+
+.payment-icon img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.payment-icon i {
+  font-size: 30px;
+  color: #003D2D;
+}
+
+.payment-title {
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Деталі картки */
+.card-details {
+  background-color: #FFFFFF;
+  border-radius: 8px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.card-details h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #003D2D;
+  margin-bottom: 20px;
+}
+
+/* Кнопки дій */
+.checkout-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.back-button {
+  padding: 14px 20px;
+  background-color: #f5f5f5;
+  color: #333;
+  border: none;
+  border-radius: 8px;
+  font-weight: 500;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  transition: background-color 0.3s;
+}
+
+.back-button:hover {
+  background-color: #e8e8e8;
+}
+
+.continue-button {
+  padding: 14px 30px;
+  background-color: #FFCD29;
+  color: #333;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.continue-button:hover {
+  background-color: #FFD54F;
+}
+
+/* Підсумок замовлення */
+.order-summary {
+  background-color: #FFFFFF;
+  border-radius: 8px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  height: fit-content;
+}
+
+.order-summary h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #003D2D;
+  margin-bottom: 20px;
+}
+
+.order-items {
+  max-height: 400px;
+  overflow-y: auto;
+  margin-bottom: 20px;
+}
+
+.order-item {
+  display: grid;
+  grid-template-columns: 70px 1fr auto;
+  gap: 15px;
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #E0E0E0;
+}
+
+.order-item:last-child {
+  border-bottom: none;
+}
+
+.order-item-image {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.order-item-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.order-item-title {
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+
+.order-item-variant,
+.order-item-quantity {
+  font-size: 12px;
+  color: #888;
+}
+
+.order-item-price {
+  font-weight: 600;
+  color: #003D2D;
+  align-self: center;
+}
+
+.summary-items {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #E0E0E0;
+}
+
+/* Адаптивність */
+@media (max-width: 992px) {
+  .checkout-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .order-summary {
+    order: -1;
+    margin-bottom: 30px;
+  }
+  
+  .payment-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .checkout-steps {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  
+  .step, .step-connector {
+    margin-bottom: 15px;
+  }
+  
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-group.grid-full {
+    grid-column: auto;
+  }
+  
+  .payment-options {
+    grid-template-columns: 1fr;
+  }
+  
+  .checkout-actions {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .back-button, .continue-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .checkout-page {
+    padding: 20px 10px;
+  }
+  
+  .checkout-container {
+    padding: 20px 15px;
+  }
+  
+  .checkout-section, 
+  .order-summary, 
+  .card-details {
+    padding: 15px;
+  }
+  
+  .order-item {
+    grid-template-columns: 50px 1fr auto;
+  }
+  
+  .order-item-image {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+/* Стилі для іконки допомоги і повідомлень про помилки */
+.help-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background-color: #F0F0F0;
+  color: #003D2D;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 18px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-left: 5px;
+  cursor: help;
+  transition: all 0.3s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.help-icon:hover {
+  background-color: #FFCD29;
+  color: #003D2D;
+  transform: scale(1.1);
+}
+
+.error-message {
+  display: none;
+  color: #FF5252;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.form-group input:invalid + .error-message {
+  display: none;
+}
+
+.form-group input.show-error:invalid + .error-message {
+  display: block;
+}
+
+.form-group input.show-error:invalid {
+  border-color: #FF5252;
+}
+
+/* Спеціальні стилі для Google Pay */
+.payment-option input[value="googlepay"] + .payment-label .payment-icon img {
+  height: 35px;
+  object-fit: contain;
+  border-radius: 4px;
+  padding: 2px;
+} 

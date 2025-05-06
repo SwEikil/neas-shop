@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 324.68">
+  <rect width="1000" height="324.68" fill="#0071ce" rx="30" ry="30"/>
+  <g transform="translate(100, 60)" fill="#fff">
+    <!-- Літера A -->
+    <path d="M50,0h60v40h-20v140h-60V40H10V0h40z"/>
+    <!-- Літера D -->
+    <path d="M120,0h80c60,0,90,40,90,90s-30,90-90,90h-80V0z M180,40v100h20c30,0,30-25,30-50s0-50-30-50H180z"/>
+    <!-- Літера N -->
+    <path d="M310,0h60l50,90V0h60v180h-60l-50-90v90h-60V0z"/>
+    <!-- Схожі на F/Р -->
+    <path d="M500,0h60v180h-60V0z"/>
+    <path d="M570,0h140v40h-80v30h60v40h-60v70h-60V0z"/>
+  </g>
+</svg> 
