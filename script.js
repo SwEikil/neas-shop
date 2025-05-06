@@ -93,6 +93,212 @@ function toggleSearch() {
         categoryMenuButton.addEventListener('mouseleave', handleMouseLeave);
         categoryMenu.addEventListener('mouseleave', handleMouseLeave);
     }
+
+    // Додавання обробників подій для відкриття модального вікна детального перегляду товару
+    const productCards = document.querySelectorAll('.product-card');
+    const productModal = document.getElementById('productModal');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const closeProductModalBtn = document.querySelector('#productModal .close-modal');
+    
+    if (productCards && modalOverlay) {
+      productCards.forEach(card => {
+        // Додаємо обробник кліку на всю карточку товару, крім кнопок
+        card.addEventListener('click', (event) => {
+          // Перевіряємо, що клік не по кнопках scale або favorite
+          const isButton = event.target.closest('.scales-btn') || event.target.closest('.favorite-btn');
+          if (!isButton) {
+            const productId = card.getAttribute('data-product-id');
+            openProductModal(productId);
+          }
+        });
+      });
+    }
+
+    // Обробники подій для кнопок кількості товару
+    const quantityMinusBtn = document.querySelector('.quantity-btn.minus');
+    const quantityPlusBtn = document.querySelector('.quantity-btn.plus');
+    const quantityInput = document.querySelector('.quantity-input');
+
+    if (quantityMinusBtn && quantityInput) {
+      quantityMinusBtn.addEventListener('click', function() {
+        let quantity = parseInt(quantityInput.value);
+        if (quantity > 1) {
+          quantityInput.value = quantity - 1;
+        }
+      });
+    }
+
+    if (quantityPlusBtn && quantityInput) {
+      quantityPlusBtn.addEventListener('click', function() {
+        let quantity = parseInt(quantityInput.value);
+        if (quantity < 99) {
+          quantityInput.value = quantity + 1;
+        }
+      });
+    }
+
+    // Обробники подій для кнопок у модальному вікні
+    const addToCartBtn = document.querySelector('.add-to-cart-btn');
+    const modalFavoriteBtn = document.querySelector('.product-modal-favorite-btn');
+    const modalCompareBtn = document.querySelector('.product-modal-compare-btn');
+    let currentProductId = null;
+
+    if (addToCartBtn) {
+      addToCartBtn.addEventListener('click', function() {
+        // Тут буде логіка додавання товару в кошик
+        alert('Produktet er lagt i handlekurven!');
+      });
+    }
+
+    if (modalFavoriteBtn) {
+      modalFavoriteBtn.addEventListener('click', function() {
+        if (currentProductId) {
+          const mainCard = document.querySelector(`.product-card[data-product-id="${currentProductId}"]`);
+          if (mainCard) {
+            const favoriteBtn = mainCard.querySelector('.favorite-btn');
+            if (favoriteBtn) {
+              // Імітуємо клік по кнопці "улюблене" на картці товару
+              favoriteBtn.click();
+              
+              // Оновлюємо стан кнопки в модальному вікні
+              const isInFavorites = mainCard.classList.contains('in-favorites');
+              modalFavoriteBtn.innerHTML = isInFavorites ? 
+                '<img src="img/favorite-active.svg" alt="Remove from favorites">Fjern fra favoritter' : 
+                '<img src="img/favorite.svg" alt="Add to favorites">Legg til favoritter';
+              
+              // Оновлюємо клас активності
+              modalFavoriteBtn.classList.toggle('active', isInFavorites);
+            }
+          }
+        }
+      });
+    }
+
+    if (modalCompareBtn) {
+      modalCompareBtn.addEventListener('click', function() {
+        if (currentProductId) {
+          const mainCard = document.querySelector(`.product-card[data-product-id="${currentProductId}"]`);
+          if (mainCard) {
+            const scalesBtn = mainCard.querySelector('.scales-btn');
+            if (scalesBtn) {
+              // Імітуємо клік по кнопці "порівняти" на картці товару
+              scalesBtn.click();
+              
+              // Оновлюємо стан кнопки в модальному вікні
+              const isInCompare = mainCard.classList.contains('in-compare');
+              modalCompareBtn.innerHTML = isInCompare ? 
+                '<img src="img/scales-active.svg" alt="Remove from comparison">Fjern fra sammenligning' : 
+                '<img src="img/scales.svg" alt="Compare">Legg til sammenligning';
+              
+              // Оновлюємо клас активності
+              modalCompareBtn.classList.toggle('active', isInCompare);
+            }
+          }
+        }
+      });
+    }
+
+    // Оновлена функція відкриття модального вікна
+    function openProductModal(productId) {
+      // Зберігаємо поточний ID товару
+      currentProductId = productId;
+      
+      // Знайти відповідну картку товару
+      const productCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+      if (!productCard) return;
+
+      // Отримуємо дані товару
+      const productName = productCard.querySelector('h3').textContent;
+      // Беремо основне зображення товару (не іконки)
+      const productImages = productCard.querySelectorAll('img');
+      let productImage = '';
+      
+      // Знаходимо основне зображення (не іконки кнопок)
+      for(let img of productImages) {
+        // Берем зображення, яке не знаходиться в кнопках
+        if (!img.closest('.product-actions')) {
+          productImage = img.src;
+          break;
+        }
+      }
+      
+      const productPrice = productCard.querySelector('.price').textContent;
+      const productRating = productCard.querySelector('.rating').getAttribute('data-rating');
+      const ratingCount = productCard.querySelector('.count').textContent;
+
+      // Заповнюємо модальне вікно
+      document.getElementById('productModalImage').src = productImage;
+      document.getElementById('productModalName').textContent = productName;
+      document.getElementById('productModalPrice').textContent = productPrice;
+      
+      // Встановлюємо рейтинг
+      const modalRating = document.getElementById('productModalRating');
+      modalRating.setAttribute('data-rating', productRating);
+      document.getElementById('productModalRatingCount').textContent = ratingCount;
+      
+      // Перевіряємо чи товар в улюблених/порівнянні
+      const isInFavorites = productCard.classList.contains('in-favorites');
+      const isInCompare = productCard.classList.contains('in-compare');
+      
+      // Оновлюємо текст кнопок
+      if (modalFavoriteBtn) {
+        modalFavoriteBtn.innerHTML = isInFavorites ? 
+          '<img src="img/favorite-active.svg" alt="Remove from favorites">Fjern fra favoritter' : 
+          '<img src="img/favorite.svg" alt="Add to favorites">Legg til favoritter';
+        
+        // Оновлюємо клас активності
+        modalFavoriteBtn.classList.toggle('active', isInFavorites);
+      }
+      
+      if (modalCompareBtn) {
+        modalCompareBtn.innerHTML = isInCompare ? 
+          '<img src="img/scales-active.svg" alt="Remove from comparison">Fjern fra sammenligning' : 
+          '<img src="img/scales.svg" alt="Compare">Legg til sammenligning';
+        
+        // Оновлюємо клас активності
+        modalCompareBtn.classList.toggle('active', isInCompare);
+      }
+      
+      // Скидаємо кількість до 1
+      if (quantityInput) {
+        quantityInput.value = 1;
+      }
+      
+      // Відображаємо модальне вікно з анімацією
+      modalOverlay.style.display = 'block';
+      productModal.style.display = 'block';
+      
+      // Анімація появи вікна
+      setTimeout(() => {
+        productModal.classList.add('active');
+      }, 10);
+    }
+
+    // Закриття модального вікна товару
+    function closeProductModal() {
+      // Анімація закриття
+      productModal.classList.remove('active');
+      
+      // Після завершення анімації приховуємо модальне вікно
+      setTimeout(() => {
+        productModal.style.display = 'none';
+        modalOverlay.style.display = 'none';
+      }, 300);
+    }
+
+    // Додаємо обробник для закриття вікна при кліку на кнопку "X"
+    if (closeProductModalBtn) {
+      closeProductModalBtn.addEventListener('click', closeProductModal);
+    }
+
+    // Закриття при кліку поза модальним вікном
+    if (modalOverlay) {
+      modalOverlay.addEventListener('click', function(event) {
+        if (event.target === modalOverlay) {
+          closeProductModal();
+        }
+      });
+    }
   });
   
   // Банер слайдер
@@ -258,7 +464,7 @@ function toggleSearch() {
     const favoritesModal = document.getElementById('favoritesModal');
     const modalOverlay = document.getElementById('modalOverlay');
     const favoriteBtn = document.querySelector('.nav-item a img[src*="favorite.svg"]').closest('a');
-    const closeModalBtn = document.querySelector('.close-modal');
+    const closeFavoritesModalBtn = document.querySelector('#favoritesModal .close-modal');
     const favoritesList = document.querySelector('.favorites-list');
     
     // Функції
@@ -277,10 +483,10 @@ function toggleSearch() {
             console.log('Оновлюємо стан головної картки, видаляємо клас in-favorites');
             
             // Видаляємо клас in-favorites
-                mainCard.classList.remove('in-favorites');
+            mainCard.classList.remove('in-favorites');
             
             // Знаходимо і оновлюємо іконку серця
-                const heartIcon = mainCard.querySelector('.favorite-btn img');
+            const heartIcon = mainCard.querySelector('.favorite-btn img');
             if (heartIcon) {
                 // Встановлюємо правильне зображення
                 heartIcon.src = 'img/favorite.svg';
@@ -298,6 +504,7 @@ function toggleSearch() {
         
         updateSelectAllButton();
         checkEmptyState();
+        updateAllHeartIcons(); // Додаємо виклик функції для оновлення всіх іконок сердечок
     }
     
     function updateSelectAllButton() {
@@ -307,8 +514,8 @@ function toggleSearch() {
         // Отримуємо всі кнопки вибору в списку улюблених
         const selectBtns = favoritesList.querySelectorAll('.select-btn');
         
-        // Отримуємо всі вибрані кнопки (ті, що мають зображення з Check square)
-        const selectedBtns = favoritesList.querySelectorAll('.select-btn img[src*="Check square.svg"]');
+        // Отримуємо всі вибрані кнопки (ті, що мають dataset.selected="true")
+        const selectedBtns = Array.from(selectBtns).filter(btn => btn.dataset.selected === 'true');
         
         // Отримуємо зображення кнопки Marker alle
         const selectAllImg = selectAllBtn.querySelector('img');
@@ -318,8 +525,10 @@ function toggleSearch() {
         // - В іншому випадку показуємо Square
         if (selectBtns.length > 0 && selectBtns.length === selectedBtns.length) {
             selectAllImg.src = 'img/Check square.svg';
+            selectAllBtn.dataset.selected = 'true';
         } else {
             selectAllImg.src = 'img/Square.svg';
+            selectAllBtn.dataset.selected = 'false';
         }
     }
     
@@ -364,69 +573,84 @@ function toggleSearch() {
             clone.querySelector('.product-info').insertBefore(description, clone.querySelector('.price'));
         }
         
-        // Replace scales button with delete button
-        const scalesBtn = clone.querySelector('.scales-btn');
-        if (scalesBtn) {
-            const deleteBtn = document.createElement('button');
-            deleteBtn.className = 'delete-btn';
-            deleteBtn.innerHTML = '<img src="img/Trash 2.svg" alt="Delete">';
-            deleteBtn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                console.log('Натиснуто кнопку видалення для картки з ID:', productId);
+        // Видаляємо стару структуру з кнопками дій
+        const oldActions = clone.querySelector('.product-actions');
+        if (oldActions) {
+            oldActions.remove();
+        }
+        
+        // Створюємо новий контейнер для кнопки видалення (урни) у верхньому лівому куті
+        const deleteContainer = document.createElement('div');
+        deleteContainer.className = 'delete-container';
+        clone.appendChild(deleteContainer);
+        
+        // Додаємо кнопку видалення (урну) в ліву верхню частину
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.innerHTML = '<img src="img/Trash 2.svg" alt="Delete">';
+        deleteBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            console.log('Натиснуто кнопку видалення для картки з ID:', productId);
+            
+            // Знаходимо відповідну картку в головному списку
+            const mainCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+            
+            // Змінюємо стан картки в головному списку
+            if (mainCard) {
+                console.log('Знайдено головну картку, оновлюємо стан');
                 
-                // Знаходимо відповідну картку в головному списку
-                const mainCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+                // Видаляємо клас in-favorites
+                mainCard.classList.remove('in-favorites');
                 
-                // Змінюємо стан картки в головному списку
-                if (mainCard) {
-                    console.log('Знайдено головну картку, оновлюємо стан');
-                    
-                    // Видаляємо клас in-favorites
-                    mainCard.classList.remove('in-favorites');
-                    
-                    // Знаходимо і оновлюємо іконку серця
-                    const heartIcon = mainCard.querySelector('.favorite-btn img');
-                    if (heartIcon) {
-                        // Встановлюємо правильне зображення
-                        heartIcon.src = 'img/favorite.svg';
-                        console.log('Змінено src іконки серця на favorite.svg');
-                    }
+                // Знаходимо і оновлюємо іконку серця
+                const heartIcon = mainCard.querySelector('.favorite-btn img');
+                if (heartIcon) {
+                    // Встановлюємо правильне зображення
+                    heartIcon.src = 'img/favorite.svg';
+                    console.log('Змінено src іконки серця на favorite.svg');
                 }
-                
-                // Видаляємо картку з улюблених
-                clone.remove();
-                console.log('Картку видалено з улюблених');
-                
-                // Оновлюємо стан інтерфейсу
-                updateSelectAllButton();
-                checkEmptyState();
-            });
-            scalesBtn.replaceWith(deleteBtn);
-        }
+            }
+            
+            // Видаляємо картку з улюблених
+            clone.remove();
+            console.log('Картку видалено з улюблених');
+            
+            // Оновлюємо стан інтерфейсу
+            updateSelectAllButton();
+            checkEmptyState();
+            updateAllHeartIcons();
+        });
+        deleteContainer.appendChild(deleteBtn);
+        
+        // Створюємо контейнер для кнопки вибору квадрата
+        const selectContainer = document.createElement('div');
+        selectContainer.className = 'select-container';
+        clone.appendChild(selectContainer);
+        
+        // Додаємо кнопку вибору (квадрат) в праву верхню частину
+        const selectBtn = document.createElement('button');
+        selectBtn.className = 'select-btn';
+        selectBtn.dataset.selected = 'false'; // Додаємо атрибут стану вибору
+        selectBtn.innerHTML = '<img src="img/Square.svg" alt="Select">';
+        selectBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            
+            // Перевіряємо поточний стан вибору
+            const isSelected = this.dataset.selected === 'true';
+            
+            // Оновлюємо атрибут стану вибору
+            this.dataset.selected = isSelected ? 'false' : 'true';
+            
+            // Змінюємо іконку на протилежну
+            const img = this.querySelector('img');
+            img.src = isSelected ? 'img/Square.svg' : 'img/Check square.svg';
+            
+            // Оновлюємо стан кнопки "Marker alle"
+            updateSelectAllButton();
+        });
+        selectContainer.appendChild(selectBtn);
 
-        // Replace heart icon with select button
-        const favoriteBtn = clone.querySelector('.favorite-btn');
-        if (favoriteBtn) {
-            const selectBtn = document.createElement('button');
-            selectBtn.className = 'select-btn';
-            selectBtn.innerHTML = '<img src="img/Square.svg" alt="Select">';
-            selectBtn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                
-                // Змінюємо стан кнопки вибору
-                const img = this.querySelector('img');
-                const isSelected = img.src.includes('Check square.svg');
-                
-                // Змінюємо іконку на протилежну
-                img.src = isSelected ? 'img/Square.svg' : 'img/Check square.svg';
-                
-                // Оновлюємо стан кнопки "Marker alle"
-                updateSelectAllButton();
-            });
-            favoriteBtn.replaceWith(selectBtn);
-        }
-
-        // Add purchase button
+        // Додаємо кнопку "додати в корзину" в нижній правий кут
         const purchaseBtn = document.createElement('button');
         purchaseBtn.className = 'purchase-btn';
         purchaseBtn.innerHTML = '<img src="img/shopping-trolley-grean.svg" alt="Buy">';
@@ -449,46 +673,57 @@ function toggleSearch() {
     }
     
     // Close modal
-    function closeModal() {
+    function closeFavoritesModal() {
         favoritesModal.style.display = 'none';
         modalOverlay.style.display = 'none';
         document.body.style.overflow = '';
     }
     
-    if (closeModalBtn) {
-    closeModalBtn.addEventListener('click', closeModal);
+    if (closeFavoritesModalBtn) {
+        closeFavoritesModalBtn.addEventListener('click', closeFavoritesModal);
     }
     
     if (modalOverlay) {
-        modalOverlay.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', function(e) {
+            // Перевіряємо, яке вікно зараз відкрите
+            if (favoritesModal.style.display === 'block') {
+                closeFavoritesModal();
+            } else if (document.getElementById('productModal').style.display === 'block') {
+                closeProductModal();
+            }
+        });
     }
     
     // Select all button functionality
     const selectAllBtn = document.querySelector('.select-all-btn');
     if (selectAllBtn) {
+        // Ініціалізуємо атрибут вибору
+        selectAllBtn.dataset.selected = 'false';
+        
         selectAllBtn.addEventListener('click', function() {
             // Отримуємо всі кнопки вибору в списку улюблених
             const selectBtns = favoritesList.querySelectorAll('.select-btn');
             if (selectBtns.length === 0) return; // Якщо немає кнопок, нічого не робимо
             
-            // Підраховуємо кількість вже вибраних елементів
-            const selectedBtns = favoritesList.querySelectorAll('.select-btn img[src*="Check square.svg"]');
+            // Перевіряємо поточний стан кнопки "Вибрати всі"
+            const isAllSelected = this.dataset.selected === 'true';
             
-            // Визначаємо дію: якщо всі елементи вже вибрані - знімаємо вибір,
-            // інакше - вибираємо всі
-            const shouldSelect = selectedBtns.length !== selectBtns.length;
+            // Інвертуємо стан
+            const newState = !isAllSelected;
+            this.dataset.selected = newState ? 'true' : 'false';
             
-            // Застосовуємо вибрану дію до всіх елементів
+            // Застосовуємо стан до всіх кнопок
             selectBtns.forEach(btn => {
+                btn.dataset.selected = newState ? 'true' : 'false';
                 const img = btn.querySelector('img');
                 if (img) {
-                    img.src = shouldSelect ? 'img/Check square.svg' : 'img/Square.svg';
+                    img.src = newState ? 'img/Check square.svg' : 'img/Square.svg';
                 }
             });
             
-            // Оновлюємо іконку кнопки "Marker alle" відповідно до дії
+            // Оновлюємо іконку кнопки "Marker alle"
             const selectAllImg = this.querySelector('img');
-            selectAllImg.src = shouldSelect ? 'img/Check square.svg' : 'img/Square.svg';
+            selectAllImg.src = newState ? 'img/Check square.svg' : 'img/Square.svg';
         });
     }
 
@@ -595,6 +830,7 @@ function toggleSearch() {
             
             updateSelectAllButton();
             checkEmptyState();
+            updateAllHeartIcons(); // Додаємо виклик функції для оновлення всіх іконок сердечок
         });
     }
 
@@ -613,6 +849,29 @@ function toggleSearch() {
             if (heartIcon) {
                 heartIcon.src = 'img/fill-heart.svg';
                 console.log('Оновлено іконку серця для картки в головному списку');
+            }
+        });
+        
+        // Знайдемо всі картки в списку улюблених
+        const favoritesListItems = document.querySelectorAll('.favorites-list .product-card');
+        const favoritesIds = Array.from(favoritesListItems).map(card => card.dataset.productId);
+        
+        // Переконаємось, що всі картки, які не є в списку улюблених, мають правильні іконки
+        const allCards = document.querySelectorAll('.product-card');
+        allCards.forEach(card => {
+            if (!favoritesIds.includes(card.dataset.productId)) {
+                card.classList.remove('in-favorites');
+                const heartIcon = card.querySelector('.favorite-btn img');
+                if (heartIcon) {
+                    heartIcon.src = 'img/favorite.svg';
+                }
+            } else {
+                // Якщо ID є в улюблених, додаємо клас та змінюємо іконку
+                card.classList.add('in-favorites');
+                const heartIcon = card.querySelector('.favorite-btn img');
+                if (heartIcon) {
+                    heartIcon.src = 'img/fill-heart.svg';
+                }
             }
         });
         
@@ -652,7 +911,7 @@ function toggleSearch() {
     const compareLink = document.getElementById('compareLink');
     const compareModal = document.getElementById('compareModal');
     const modalOverlay = document.getElementById('modalOverlay');
-    const closeModalBtn = document.querySelector('.close-modal');
+    const closeCompareBtn = document.querySelector('#compareModal .close-modal');
     const favoritesList = document.querySelector('.favorites-list');
     
     // Initialize compare functionality if elements exist
@@ -673,9 +932,8 @@ function toggleSearch() {
     }
 
     // Initialize modal close functionality
-    if (closeModalBtn && modalOverlay) {
-        closeModalBtn.addEventListener('click', closeModal);
-        modalOverlay.addEventListener('click', closeModal);
+    if (closeCompareBtn && modalOverlay) {
+        closeCompareBtn.addEventListener('click', closeCompareModal);
     }
 
     // Initialize favorites functionality
@@ -706,12 +964,9 @@ function toggleSearch() {
     }
 
     // Helper functions
-    function closeModal() {
+    function closeCompareModal() {
         if (compareModal) {
             compareModal.classList.remove('active');
-        }
-        if (modalOverlay) {
-            modalOverlay.style.display = 'none';
         }
         document.body.style.overflow = 'auto';
     }

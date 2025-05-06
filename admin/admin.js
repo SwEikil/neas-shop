@@ -46,7 +46,7 @@ function initializeDefaultCategories() {
 function checkAdminAccess() {
     const currentUser = UserManager.getCurrentUser();
     if (!currentUser || !currentUser.isAdmin) {
-        window.location.href = 'index.html';
+        window.location.href = '../index.html';
         return false;
     }
     return true;
@@ -193,22 +193,23 @@ async function handleProductEdit(event) {
         productForm.elements.name.value = product.name;
         productForm.elements.price.value = product.price;
         productForm.elements.category.value = product.category;
-        productForm.elements.brand.value = product.brand;
-        productForm.elements.description.value = product.description;
+        productForm.elements.brand.value = product.brand || '';
+        productForm.elements.description.value = product.description || '';
         productForm.dataset.editId = productId;
         
         // Show image preview if exists
         if (product.image && imagePreview) {
-            imagePreview.innerHTML = `<img src="${product.image}" alt="Preview">`;
+            imagePreview.innerHTML = `<img src="${product.image}" alt="${product.name}">`;
         }
         
-        // Show the form container
         productFormContainer.style.display = 'block';
     }
 }
 
 // Handle product delete
 async function handleProductDelete(event) {
+    if (!checkAdminAccess()) return;
+    
     const productItem = event.target.closest('.product-item');
     const productId = productItem.dataset.id;
     const productName = productItem.querySelector('.product-name').textContent;
@@ -218,10 +219,11 @@ async function handleProductDelete(event) {
             const products = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS) || '[]');
             const newProducts = products.filter(p => p.id !== productId);
             localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(newProducts));
-            await loadProducts(); // Refresh the list
+            productItem.remove();
+            alert('Produkt slettet');
         } catch (error) {
             console.error('Error deleting product:', error);
-            alert('Feil ved sletting av produkt: ' + error.message);
+            alert('Error deleting product: ' + error.message);
         }
     }
 }
@@ -239,11 +241,12 @@ async function handleCategoryEdit(event) {
     
     // Show the form container
     categoryFormContainer.style.display = 'block';
-    console.log('Category edit mode activated for ID:', categoryId);
 }
 
 // Handle category delete
 async function handleCategoryDelete(event) {
+    if (!checkAdminAccess()) return;
+    
     const categoryItem = event.target.closest('.category-item');
     const categoryId = categoryItem.dataset.id;
     const categoryName = categoryItem.querySelector('.category-name').textContent;
@@ -253,11 +256,14 @@ async function handleCategoryDelete(event) {
             const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
             const newCategories = categories.filter(cat => cat.id !== categoryId);
             localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(newCategories));
-            console.log('Category deleted successfully:', categoryId);
-            await loadCategories(); // Refresh the list
+            categoryItem.remove();
+            alert('Kategori slettet');
+            
+            // Reload products to update category displays
+            await loadProducts();
         } catch (error) {
             console.error('Error deleting category:', error);
-            alert('Feil ved sletting av kategori: ' + error.message);
+            alert('Error deleting category: ' + error.message);
         }
     }
 }
@@ -265,17 +271,20 @@ async function handleCategoryDelete(event) {
 // Handle form submissions
 async function handleFormSubmit(event, formType) {
     event.preventDefault();
-    const form = event.target;
-    const formData = new FormData(form);
-
+    
+    if (!checkAdminAccess()) return;
+    
     try {
+        const form = event.target;
+        const formData = new FormData(form);
+        
         if (formType === 'productForm') {
             const productData = {
                 name: formData.get('name'),
-                price: formData.get('price'),
+                price: Number(formData.get('price')),
                 category: formData.get('category'),
-                brand: formData.get('brand'),
-                description: formData.get('description'),
+                brand: formData.get('brand') || '',
+                description: formData.get('description') || '',
                 image: imagePreview.querySelector('img')?.src || '',
                 updatedAt: new Date().toISOString(),
                 updatedBy: UserManager.getCurrentUser().email
@@ -288,12 +297,14 @@ async function handleFormSubmit(event, formType) {
                 const index = products.findIndex(p => p.id === form.dataset.editId);
                 if (index !== -1) {
                     products[index] = { ...products[index], ...productData };
+                    alert('Produkt oppdatert');
                 }
             } else {
                 productData.id = Date.now().toString(); // Generate unique ID
                 productData.createdAt = new Date().toISOString();
                 productData.createdBy = UserManager.getCurrentUser().email;
                 products.push(productData);
+                alert('Produkt opprettet');
             }
 
             localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
@@ -308,18 +319,21 @@ async function handleFormSubmit(event, formType) {
                 updatedBy: UserManager.getCurrentUser().email
             };
 
+            let categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
+            if (!Array.isArray(categories)) categories = [];
+
             if (form.dataset.editId) {
-                const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
                 const index = categories.findIndex(cat => cat.id === form.dataset.editId);
                 if (index !== -1) {
                     categories[index] = { ...categories[index], ...categoryData };
+                    alert('Kategori oppdatert');
                 }
             } else {
                 categoryData.id = Date.now().toString(); // Generate unique ID
                 categoryData.createdAt = new Date().toISOString();
                 categoryData.createdBy = UserManager.getCurrentUser().email;
-                const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
                 categories.push(categoryData);
+                alert('Kategori opprettet');
             }
 
             localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(categories));
@@ -327,16 +341,24 @@ async function handleFormSubmit(event, formType) {
             delete form.dataset.editId;
             categoryFormContainer.style.display = 'none';
             await loadCategories(); // Refresh the categories list
+            
+            // Також оновлюємо продукти, щоб відобразити нові категорії
+            await loadProducts();
         }
     } catch (error) {
         console.error('Error in form submission:', error);
-        alert('An error occurred. Please check the console for details.');
+        alert('An error occurred: ' + error.message);
     }
 }
 
 // Load products
 async function loadProducts() {
     try {
+        // Show loading indicator
+        if (productsGrid) {
+            productsGrid.innerHTML = '<div class="loading">Laster produkter...</div>';
+        }
+        
         let products = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS) || '[]');
         if (!Array.isArray(products)) products = [];
         let categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
@@ -351,44 +373,59 @@ async function loadProducts() {
 
         // Render products grid
         if (productsGrid) {
-            productsGrid.innerHTML = products.map(product => `
-                <div class="product-item" data-id="${product.id}">
-                    <img src="${product.image || 'img/placeholder.png'}" alt="${product.name}">
-                    <div class="product-info">
-                        <h3 class="product-name">${product.name}</h3>
-                        <p class="product-price">${product.price} kr</p>
-                        <p class="product-category">${categories.find(c => c.id === product.category)?.name || 'Uncategorized'}</p>
-                        <p class="product-brand">${product.brand || 'No brand'}</p>
+            if (products.length === 0) {
+                productsGrid.innerHTML = '<div class="no-items">Ingen produkter lagt til ennå</div>';
+            } else {
+                productsGrid.innerHTML = products.map(product => `
+                    <div class="product-item" data-id="${product.id}">
+                        <img src="${product.image || '../img/placeholder.jpg'}" alt="${product.name}">
+                        <div class="product-info">
+                            <h3 class="product-name">${product.name}</h3>
+                            <p class="product-price">${product.price} kr</p>
+                            <p class="product-category">${categories.find(c => c.id === product.category)?.name || 'Uncategorized'}</p>
+                            <p class="product-brand">${product.brand || 'No brand'}</p>
+                        </div>
+                        <div class="product-actions">
+                            <button class="edit-product-btn">Rediger</button>
+                            <button class="delete-product-btn">Slett</button>
+                        </div>
                     </div>
-                    <div class="product-actions">
-                        <button class="edit-product-btn">Rediger</button>
-                        <button class="delete-product-btn">Slett</button>
-                    </div>
-                </div>
-            `).join('');
+                `).join('');
+            }
         }
     } catch (error) {
         console.error('Error loading products:', error);
-        alert('Error loading products: ' + error.message);
+        if (productsGrid) {
+            productsGrid.innerHTML = `<div class="error">Error loading products: ${error.message}</div>`;
+        }
     }
 }
 
 // Load categories
 async function loadCategories() {
     try {
+        // Show loading indicator
+        if (categoriesList) {
+            categoriesList.innerHTML = '<div class="loading">Laster kategorier...</div>';
+        }
+        
         const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
         
         // Render categories list
         if (categoriesList) {
-            categoriesList.innerHTML = categories.map(category => `
-                <div class="category-item" data-id="${category.id}">
-                    <span class="category-name">${category.name}</span>
-                    <div class="category-actions">
-                        <button class="edit-category-btn">Rediger</button>
-                        <button class="delete-category-btn">Slett</button>
+            if (categories.length === 0) {
+                categoriesList.innerHTML = '<div class="no-items">Ingen kategorier lagt til ennå</div>';
+            } else {
+                categoriesList.innerHTML = categories.map(category => `
+                    <div class="category-item" data-id="${category.id}">
+                        <span class="category-name">${category.name}</span>
+                        <div class="category-actions">
+                            <button class="edit-category-btn">Rediger</button>
+                            <button class="delete-category-btn">Slett</button>
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `).join('');
+            }
         }
 
         // Update product category select
@@ -401,32 +438,16 @@ async function loadCategories() {
         }
     } catch (error) {
         console.error('Error loading categories:', error);
-        alert('Error loading categories: ' + error.message);
+        if (categoriesList) {
+            categoriesList.innerHTML = `<div class="error">Error loading categories: ${error.message}</div>`;
+        }
     }
 }
 
-// Edit category
-function editCategory(categoryId) {
-    const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
-    const category = categories.find(cat => cat.id === categoryId);
-    
-    if (category) {
-        const form = document.getElementById('categoryForm');
-        form.elements.name.value = category.name;
-        form.dataset.editId = categoryId;
-        categoryFormContainer.style.display = 'block';
-    }
-}
-
-// Delete category
-async function deleteCategory(categoryId) {
-    if (!checkAdminAccess()) return;
-
-    if (confirm('Er du sikker på at du vil slette denne kategorien?')) {
-        const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
-        const newCategories = categories.filter(cat => cat.id !== categoryId);
-        localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(newCategories));
-        await loadCategories();
+// Load orders
+async function loadOrders() {
+    if (ordersList) {
+        ordersList.innerHTML = '<div class="no-items">Ingen bestillinger ennå</div>';
     }
 }
 
@@ -462,7 +483,6 @@ async function initializeAdminPanel() {
         // Show initial section and load data
         console.log('Showing initial section...');
         switchSection('products');
-        await loadCategories();
         console.log('Initial section displayed and data loaded');
 
         isAdminPanelInitialized = true;

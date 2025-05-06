@@ -114,6 +114,107 @@
     </div>
   </div>
 
+  <!-- Модальне вікно детального перегляду товару -->
+  <div class="product-modal" id="productModal">
+    <div class="product-modal-content">
+      <div class="product-modal-header">
+        <button class="close-modal">
+          <img src="img/X.svg" alt="Close">
+        </button>
+      </div>
+      
+      <div class="product-modal-body">
+        <div class="product-modal-gallery">
+          <div class="product-modal-main-img">
+            <img id="productModalImage" src="" alt="Product">
+          </div>
+          <div class="product-modal-thumbnails">
+            <!-- Тут може бути галерея зображень для товару -->
+          </div>
+        </div>
+        
+        <div class="product-modal-info">
+          <h2 id="productModalName" class="product-modal-title"></h2>
+          
+          <div id="productModalRating" class="rating" data-rating="0">
+            <div class="stars">
+              <span class="star" data-value="1">☆</span>
+              <span class="star" data-value="2">☆</span>
+              <span class="star" data-value="3">☆</span>
+              <span class="star" data-value="4">☆</span>
+              <span class="star" data-value="5">☆</span>
+            </div>
+            <span id="productModalRatingCount" class="count">(0)</span>
+          </div>
+          
+          <div class="product-modal-price-container">
+            <h3 id="productModalPrice" class="product-modal-price"></h3>
+            <p class="product-modal-availability">På lager</p>
+          </div>
+          
+          <div class="product-modal-description">
+            <h4>Produktbeskrivelse</h4>
+            <p>Dette produktet er perfekt for å møte dine behov. Dens høykvalitets design sikrer langvarig ytelse og pålitelighet. Laget med premium materialer for å sikre holdbarhet og funksjonalitet gjennom hele dens levetid.</p>
+          </div>
+          
+          <div class="product-modal-specifications">
+            <h4>Spesifikasjoner</h4>
+            <div class="product-modal-spec-grid">
+              <div class="product-modal-spec">
+                <span class="spec-label">Merke</span>
+                <span class="spec-value">NEAS</span>
+              </div>
+              <div class="product-modal-spec">
+                <span class="spec-label">Modell</span>
+                <span class="spec-value">Premium</span>
+              </div>
+              <div class="product-modal-spec">
+                <span class="spec-label">Dimensjoner</span>
+                <span class="spec-value">15 x 10 x 5 cm</span>
+              </div>
+              <div class="product-modal-spec">
+                <span class="spec-label">Vekt</span>
+                <span class="spec-value">500g</span>
+              </div>
+              <div class="product-modal-spec">
+                <span class="spec-label">Materiale</span>
+                <span class="spec-value">Aluminium</span>
+              </div>
+              <div class="product-modal-spec">
+                <span class="spec-label">Farge</span>
+                <span class="spec-value">Sølv</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="product-modal-actions">
+            <div class="quantity-selector">
+              <button class="quantity-btn minus">-</button>
+              <input type="number" value="1" min="1" max="99" class="quantity-input">
+              <button class="quantity-btn plus">+</button>
+            </div>
+            
+            <button class="add-to-cart-btn">
+              <img src="img/shopping-cart.svg" alt="Cart">
+              Legg i handlekurv
+            </button>
+            
+            <div class="product-modal-action-btns">
+              <button class="product-modal-favorite-btn">
+                <img src="img/favorite.svg" alt="Add to favorites">
+                Legg til favoritter
+              </button>
+              <button class="product-modal-compare-btn">
+                <img src="img/scales.svg" alt="Compare">
+                Legg til sammenligning
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Затемнення фону -->
   <div class="modal-overlay" id="modalOverlay"></div>
 
