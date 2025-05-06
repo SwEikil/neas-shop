@@ -115,6 +115,8 @@ function updateUI() {
                 cabinetHref = '../cabinet/cabinet.html';
             } else if (path.includes('/admin/')) {
                 cabinetHref = '../cabinet/cabinet.html';
+            } else if (path.includes('/Handlekurv/')) {
+                cabinetHref = '../cabinet/cabinet.html';
             } else if (path.includes('/some-other-folder/')) {
                 cabinetHref = '../../cabinet/cabinet.html'; // додайте інші умови за потреби
             }

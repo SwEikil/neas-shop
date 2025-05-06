@@ -1334,23 +1334,6 @@ body {
     }
 }
 
-/* Лічильник товарів у корзині */
-.cart-counter {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    background-color: #FFCD29;
-    color: #333;
-    font-size: 12px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-}
-
 /* Стилі для повідомлення про додавання в корзину */
 .cart-notification {
     position: fixed;

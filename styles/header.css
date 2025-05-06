@@ -8,6 +8,7 @@ header {
     top: 0;
     left: 0;
     z-index: 1000;
+    height: 70px;
 }
 
 .header-container {
@@ -18,6 +19,8 @@ header {
     align-items: center;
     justify-content: space-between;
     padding: 15px 20px;
+    height: 100%;
+    box-sizing: border-box;
 }
 
 .logo {
@@ -38,6 +41,24 @@ header {
     position: relative;
     max-width: 800px;
     width: 100%;
+    flex: 1;
+    margin: 0 20px;
+}
+
+.cart-counter {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background-color: #ff4444;
+    color: #ffffff;
+    font-size: 12px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
 }
 
 .search-input-wrapper {
@@ -260,4 +281,8 @@ header {
         width: 20px;
         height: 20px;
     }
+}
+
+body {
+    padding-top: 70px;
 } 

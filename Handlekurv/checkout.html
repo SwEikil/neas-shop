@@ -6,10 +6,12 @@
   <title>Betaling - Neas Shop</title>
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../styles/footer.css">
-  <link rel="stylesheet" href="cart.css">
+  <link rel="stylesheet" href="../compare.css">
+  <link rel="stylesheet" href="../styles/cart.css">
   <link rel="stylesheet" href="checkout.css">
   <link rel="icon" type="img/neas" href="../img/neas-symbol-pine-green.svg">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="../styles/header.css">
 </head>
 <body>
   <!-- Application Scripts -->
@@ -17,6 +19,8 @@
   <script type="module" src="../script.js"></script>
   <script type="module" src="cart.js"></script>
   <script type="module" src="checkout.js"></script>
+  <script src="../compare.js"></script>
+  <script type="module" src="../styles/header.js"></script>
 
   <!-- Затемнення фону -->
   <div class="modal-overlay" id="modalOverlay"></div>
@@ -24,25 +28,20 @@
   <!-- HEADER / TOPPEN AV SIDEN -->
   <header>
     <div class="header-container">
-      <div class="logo">
-        <a href="../maine.html">
-          <img src="../img/neas-logotype-sunlight-yellow.svg" alt="Neas Logo">
-        </a>
-      </div>
-      
+      <a href="../maine.html" class="logo">
+        <img src="../img/neas-logotype-sunlight-yellow.svg" alt="Neas Logo">
+      </a>
       <div class="search-container">
         <div class="search-input-wrapper">
           <button class="category-menu-button" id="categoryMenuButton">
             <img src="../img/menu.svg" alt="Kategorier">
           </button>
-          <input type="text" placeholder="Søk etter produkter, kategori, merke eller artikkel" class="search-input">
+          <input type="text" class="search-input" placeholder="Søk etter produkter, kategori, merke eller artikkel">
           <button class="search-button">
             <img src="../img/search.svg" alt="Søk">
           </button>
         </div>
-        <div class="search-dropdown" id="searchDropdown">
-          <!-- Dropdown menu content will be added later -->
-        </div>
+        <div class="search-dropdown" id="searchDropdown"></div>
         <div class="category-menu" id="categoryMenu">
           <div class="category-title">Kategorier</div>
           <a href="../admin/admin.html" class="category-item admin-item">
@@ -83,15 +82,13 @@
           </a>
         </div>
       </div>
-      
-      <nav class="header-nav">
+      <div class="header-nav">
         <div class="nav-item">
           <a href="#">
             <img src="../img/favorite.svg" alt="Favoritt">
             <span>Favoritt</span>
           </a>
         </div>
-        
         <div class="nav-item active">
           <a href="cart.html">
             <img src="../img/shopping-cart.svg" alt="Handlekurv">
@@ -99,7 +96,6 @@
             <span class="cart-counter">0</span>
           </a>
         </div>
-        
         <div class="nav-item">
           <a href="#" id="compareLink">
             <img src="../img/scales.svg" alt="Skalaer">
@@ -107,14 +103,13 @@
             <span class="compare-counter">0</span>
           </a>
         </div>
-        
         <div class="nav-item">
           <a href="../login-page/login.html" id="authLink">
             <img src="../img/account_circle.svg" alt="Logg inn">
             <span id="authLinkText">Logg inn</span>
           </a>
         </div>
-      </nav>
+      </div>
     </div>
   </header>
 

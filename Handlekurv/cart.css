@@ -285,22 +285,6 @@
   background-color: #00513B;
 }
 
-.cart-counter {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  background-color: #FFCD29;
-  color: #333;
-  font-size: 12px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-}
-
 /* Медіа-запити для адаптивності */
 @media (max-width: 992px) {
   .cart-content {
