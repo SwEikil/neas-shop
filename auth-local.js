@@ -131,7 +131,7 @@ function updateUI() {
     } else {
         // User is logged out
         if (authLink && authLinkText) {
-            authLink.href = 'login-page/login.html';
+            authLink.href = '/login-page/login.html';
             authLinkText.textContent = 'Logg inn';
         }
 

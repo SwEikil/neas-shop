@@ -175,30 +175,52 @@ function initializeDOMElements() {
     loadCategories();
     loadProducts();
     loadOrders();
+
+    // Додаю обробник кліку для відкриття модального вікна з усіма зображеннями
+    productsGrid.querySelectorAll('.product-item-img-wrapper img').forEach(img => {
+        img.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const productItem = img.closest('.product-item');
+            const images = JSON.parse(productItem.dataset.images || '[]');
+            showProductImagesModal(images);
+        });
+    });
 }
 
 // Handle product edit
 async function handleProductEdit(event) {
     const productItem = event.target.closest('.product-item');
     const productId = productItem.dataset.id;
-    const products = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS) || '[]');
-    const product = products.find(p => p.id === productId);
-    
+    console.log('productId for edit:', productId, typeof productId);
+
+    // Отримуємо продукт з API
+    let response = await fetch(`http://localhost:3000/api/products/${productId}`);
+    if (!response.ok) {
+        alert('Не вдалося завантажити продукт для редагування');
+        return;
+    }
+    const product = await response.json();
+
     if (product) {
-        // Populate the form for editing
         const productForm = document.getElementById('productForm');
-        productForm.elements.name.value = product.name;
-        productForm.elements.price.value = product.price;
-        productForm.elements.category.value = product.category;
-        productForm.elements.brand.value = product.brand || '';
-        productForm.elements.description.value = product.description || '';
+        if (productForm.elements.name) productForm.elements.name.value = product.name || '';
+        if (productForm.elements.price) productForm.elements.price.value = product.price || '';
+        if (productForm.elements.category) productForm.elements.category.value = product.category || '';
+        if (productForm.elements.brand) productForm.elements.brand.value = product.brand || '';
+        if (productForm.elements.description) productForm.elements.description.value = product.description || '';
+        if (productForm.elements.model) productForm.elements.model.value = product.model || '';
+        if (productForm.elements.stock) productForm.elements.stock.value = product.stock || '';
+        if (productForm.elements.sku) productForm.elements.sku.value = product.sku || '';
+        if (productForm.elements.features) productForm.elements.features.value = product.features || '';
         productForm.dataset.editId = productId;
-        
-        // Show image preview if exists
-        if (product.image && imagePreview) {
-            imagePreview.innerHTML = `<img src="${product.image}" alt="${product.name}">`;
+        productForm.dataset.image = product.image || '';
+        productForm.dataset.images = JSON.stringify(product.images || []);
+        // Показуємо превʼю всіх зображень
+        if (product.images && Array.isArray(product.images) && imagePreview) {
+            imagePreview.innerHTML = product.images.map(img => `<img src="${img}" alt="${product.name}" style="max-width:60px;max-height:60px;margin:2px;">`).join('');
+        } else if (imagePreview) {
+            imagePreview.innerHTML = '';
         }
-        
         productFormContainer.style.display = 'flex';
     }
 }
@@ -273,17 +295,38 @@ async function handleFormSubmit(event, formType) {
         const form = event.target;
         const formData = new FormData(form);
         if (formType === 'productForm') {
-            // Додаємо додаткові поля
             formData.set('model', form.elements.model.value);
             formData.set('stock', form.elements.stock.value);
             formData.set('sku', form.elements.sku.value);
-            formData.set('rating', form.elements.rating.value);
             formData.set('features', form.elements.features.value);
             formData.set('createdAt', new Date().toISOString());
-            // Відправляємо на сервер
-            const response = await fetch('http://localhost:3000/api/products', { ... });
-            if (!response.ok) throw new Error('Kunne ikke legge til et produkt
-            alert('Produkt opprettet!');
+            const editId = form.dataset.editId;
+            const method = editId ? 'PUT' : 'POST';
+            const url = editId ? `http://localhost:3000/api/products/${editId}` : 'http://localhost:3000/api/products';
+            // Зчитуємо всі зображення
+            const imagesInput = form.elements.images;
+            if (imagesInput && imagesInput.files && imagesInput.files.length > 0) {
+                const files = Array.from(imagesInput.files);
+                const readers = files.map(file => new Promise(resolve => {
+                    const reader = new FileReader();
+                    reader.onload = e => resolve(e.target.result);
+                    reader.readAsDataURL(file);
+                }));
+                const imagesBase64 = await Promise.all(readers);
+                formData.set('images', JSON.stringify(imagesBase64));
+            } else if (editId && form.dataset.images) {
+                // Якщо редагування і не вибрано нових зображень — залишаємо старі
+                formData.set('images', form.dataset.images);
+            }
+            const response = await fetch(url, {
+                method,
+                headers: {
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(Object.fromEntries(formData))
+            });
+            if (!response.ok) throw new Error('Kunne ikke lagre produktet');
+            alert(editId ? 'Produkt oppdatert!' : 'Produkt opprettet!');
             form.reset();
             delete form.dataset.editId;
             hideAllModals();
@@ -291,13 +334,12 @@ async function handleFormSubmit(event, formType) {
         } else if (formType === 'categoryForm') {
             const categoryData = {
                 name: formData.get('name'),
+                parentId: formData.get('parentId') || null,
                 updatedAt: new Date().toISOString(),
                 updatedBy: UserManager.getCurrentUser().email
             };
-
             let categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
             if (!Array.isArray(categories)) categories = [];
-
             if (form.dataset.editId) {
                 const index = categories.findIndex(cat => cat.id === form.dataset.editId);
                 if (index !== -1) {
@@ -311,15 +353,12 @@ async function handleFormSubmit(event, formType) {
                 categories.push(categoryData);
                 alert('Kategori opprettet');
             }
-
             localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(categories));
             form.reset();
             delete form.dataset.editId;
             hideAllModals();
             categoryFormContainer.style.display = 'none';
             await loadCategories(); // Refresh the categories list
-            
-            // Також оновлюємо продукти, щоб відобразити нові категорії
             await loadProducts();
         }
     } catch (error) {
@@ -335,12 +374,18 @@ async function loadProducts() {
         if (productsGrid) {
             productsGrid.innerHTML = '<div class="loading">Laster produkter...</div>';
         }
-        
-        let products = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS) || '[]');
+
+        // ОТРИМУЄМО ПРОДУКТИ З API, а не з localStorage!
+        let response = await fetch('http://localhost:3000/api/products');
+        let products = await response.json();
         if (!Array.isArray(products)) products = [];
+
+        // (опціонально) зберігаємо у localStorage
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+
         let categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
         if (!Array.isArray(categories)) categories = [];
-        
+
         // Update category select in product form
         const categorySelect = document.getElementById('productCategory');
         if (categorySelect) {
@@ -354,8 +399,10 @@ async function loadProducts() {
                 productsGrid.innerHTML = '<div class="no-items">Ingen produkter lagt til ennå</div>';
             } else {
                 productsGrid.innerHTML = products.map(product => `
-                    <div class="product-item" data-id="${product.id}">
-                        <img src="${product.image || '../img/placeholder.jpg'}" alt="${product.name}">
+                    <div class="product-item" data-id="${typeof product._id === 'object' ? product._id.$oid : product._id || product.id}" data-images='${JSON.stringify(product.images || [])}'>
+                        <div class="product-item-img-wrapper">
+                            <img src="${(product.images && product.images[0]) || product.image || '../img/placeholder.jpg'}" alt="${product.name}">
+                        </div>
                         <div class="product-info">
                             <h3 class="product-name">${product.name}</h3>
                             <p class="product-price">${product.price} kr</p>
@@ -385,32 +432,76 @@ async function loadCategories() {
         if (categoriesList) {
             categoriesList.innerHTML = '<div class="loading">Laster kategorier...</div>';
         }
-        
         const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
-        
-        // Render categories list
+        // Рендер категорій з підкатегоріями
         if (categoriesList) {
             if (categories.length === 0) {
                 categoriesList.innerHTML = '<div class="no-items">Ingen kategorier lagt til ennå</div>';
             } else {
-                categoriesList.innerHTML = categories.map(category => `
-                    <div class="category-item" data-id="${category.id}">
-                        <span class="category-name">${category.name}</span>
-                        <div class="category-actions">
-                            <button class="edit-category-btn">Rediger</button>
-                            <button class="delete-category-btn">Slett</button>
+                // Основні категорії
+                const mainCats = categories.filter(cat => !cat.parentId);
+                // Підкатегорії
+                const subCats = categories.filter(cat => cat.parentId);
+                categoriesList.innerHTML = mainCats.map(main => {
+                    const subs = subCats.filter(sub => sub.parentId === main.id);
+                    const hasSubs = subs.length > 0;
+                    const arrow = hasSubs ? '<span class="cat-arrow" style="margin-left:8px;cursor:pointer;user-select:none;vertical-align:middle;">&#9654;</span>' : '';
+                    return `
+                        <div class="category-item main-cat" data-id="${main.id}" style="font-weight:600;cursor:${hasSubs ? 'pointer' : 'default'};">
+                            <span class="cat-label" style="display:inline-block;margin-right:16px;">${main.name}${arrow}</span>
+                            <div class="category-actions">
+                                <button class="edit-category-btn">Rediger</button>
+                                <button class="delete-category-btn">Slett</button>
+                            </div>
                         </div>
-                    </div>
-                `).join('');
+                        <div class="subcats" data-parent="${main.id}" style="display:none;">
+                            ${subs.map(sub => `
+                                <div class="category-item" data-id="${sub.id}" style="margin-left:32px;opacity:0.8;">
+                                    <span class="category-name">${sub.name}</span>
+                                    <div class="category-actions">
+                                        <button class="edit-category-btn">Rediger</button>
+                                        <button class="delete-category-btn">Slett</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }).join('');
+                // Додаю логіку розгортання підкатегорій
+                categoriesList.querySelectorAll('.main-cat').forEach(mainCat => {
+                    const id = mainCat.dataset.id;
+                    const arrow = mainCat.querySelector('.cat-arrow');
+                    const subcats = categoriesList.querySelector(`.subcats[data-parent="${id}"]`);
+                    if (arrow && subcats) {
+                        arrow.onclick = (e) => {
+                            e.stopPropagation();
+                            const isOpen = subcats.style.display === 'block';
+                            subcats.style.display = isOpen ? 'none' : 'block';
+                            arrow.innerHTML = isOpen ? '&#9654;' : '&#9660;';
+                        };
+                        // Також клік по всій категорії (крім кнопок)
+                        mainCat.addEventListener('click', e => {
+                            if (e.target.classList.contains('edit-category-btn') || e.target.classList.contains('delete-category-btn')) return;
+                            arrow.onclick(e);
+                        });
+                    }
+                });
             }
         }
-
         // Update product category select
         const categorySelect = document.getElementById('productCategory');
         if (categorySelect) {
             categorySelect.innerHTML = `
                 <option value="">Velg kategori</option>
                 ${categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('')}
+            `;
+        }
+        // Update parent category select (тільки основні)
+        const parentSelect = document.getElementById('categoryParent');
+        if (parentSelect) {
+            parentSelect.innerHTML = `
+                <option value="">Ingen</option>
+                ${categories.filter(cat => !cat.parentId).map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('')}
             `;
         }
     } catch (error) {
@@ -505,4 +596,46 @@ function hideAllModals() {
     document.querySelectorAll('.product-form-container, .category-form-container').forEach(el => {
         el.style.display = 'none';
     });
+}
+
+// Додаю функцію showProductImagesModal
+function showProductImagesModal(images) {
+    let modal = document.getElementById('productImagesModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'productImagesModal';
+        modal.style.position = 'fixed';
+        modal.style.top = '0';
+        modal.style.left = '0';
+        modal.style.width = '100vw';
+        modal.style.height = '100vh';
+        modal.style.background = 'rgba(0,0,0,0.7)';
+        modal.style.display = 'flex';
+        modal.style.alignItems = 'center';
+        modal.style.justifyContent = 'center';
+        modal.style.zIndex = '9999';
+        modal.innerHTML = '<div id="productImagesSlider" style="background:#fff;padding:24px;border-radius:16px;max-width:90vw;max-height:90vh;display:flex;flex-direction:column;align-items:center;position:relative;"></div>';
+        document.body.appendChild(modal);
+        modal.addEventListener('click', e => {
+            if (e.target === modal) modal.remove();
+        });
+    }
+    const slider = modal.querySelector('#productImagesSlider');
+    let current = 0;
+    function renderSlider() {
+        slider.innerHTML = `
+            <img src="${images[current]}" alt="Bilde" style="max-width:70vw;max-height:60vh;border-radius:12px;box-shadow:0 2px 12px #0002;">
+            <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
+                <button id="prevImg" style="font-size:2rem;">&#8592;</button>
+                <span style="font-size:1.1rem;">${current+1} / ${images.length}</span>
+                <button id="nextImg" style="font-size:2rem;">&#8594;</button>
+            </div>
+            <button id="closeImgModal" style="position:absolute;top:8px;right:8px;font-size:2rem;background:none;border:none;">&times;</button>
+        `;
+        slider.querySelector('#prevImg').onclick = () => { current = (current-1+images.length)%images.length; renderSlider(); };
+        slider.querySelector('#nextImg').onclick = () => { current = (current+1)%images.length; renderSlider(); };
+        slider.querySelector('#closeImgModal').onclick = () => { modal.remove(); };
+    }
+    renderSlider();
+    modal.style.display = 'flex';
 } 

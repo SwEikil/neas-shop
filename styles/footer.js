@@ -1,6 +1,45 @@
 // Footer Scripts
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Отримуємо посилання на кнопку входу в футері
+    const loginBtn = document.querySelector('.login-btn');
+    const loginBtnText = loginBtn.querySelector('span');
+    const loginBtnImg = loginBtn.querySelector('img');
+
+    // Перевіряємо наявність користувача в localStorage
+    const user = JSON.parse(localStorage.getItem('neas_current_user'));
+
+    if (user) {
+        // Якщо користувач авторизований
+        loginBtn.href = '#';
+        loginBtnText.textContent = 'Logg ut';
+        // Визначаємо шлях до іконки залежно від сторінки
+        let logoutIcon = 'img/Logg-ut-white.svg';
+        if (window.location.pathname.includes('/mobiler/') || window.location.pathname.includes('/Handlekurv/')) {
+            logoutIcon = '../img/Logg-ut-white.svg';
+        }
+        loginBtnImg.src = logoutIcon;
+        loginBtnImg.style.filter = '';
+        
+        // Додаємо обробник для виходу
+        loginBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.removeItem('neas_current_user');
+            window.location.reload();
+        });
+    } else {
+        // Якщо користувач не авторизований
+        loginBtn.href = '/login-page/login.html';
+        loginBtnText.textContent = 'Logg inn';
+        // Визначаємо шлях до іконки входу
+        let loginIcon = 'img/log-in.svg';
+        if (window.location.pathname.includes('/mobiler/') || window.location.pathname.includes('/Handlekurv/')) {
+            loginIcon = '../img/log-in.svg';
+        }
+        loginBtnImg.src = loginIcon;
+        loginBtnImg.style.filter = 'invert(1)';
+    }
+
     // Footer social media links hover effects
     const socialIcons = document.querySelectorAll('.social-icon');
     
@@ -25,20 +64,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         
         link.addEventListener('mouseout', function() {
-            this.style.color = 'rgba(255, 255, 255, 0.8)';
+            this.style.color = '#C4D7D2';
         });
     });
-
-    // Login button hover effect
-    const loginBtn = document.querySelector('.login-btn');
-    if (loginBtn) {
-        loginBtn.addEventListener('mouseover', function() {
-            this.style.backgroundColor = '#f0f0f0';
-            this.style.transition = 'background-color 0.2s ease';
-        });
-        
-        loginBtn.addEventListener('mouseout', function() {
-            this.style.backgroundColor = '#ffffff';
-        });
-    }
 }); 

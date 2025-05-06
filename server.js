@@ -34,12 +34,26 @@ let db;
 connectDB().then(database => {
     db = database;
 
-    // Фільтрація по категорії
+    // Фільтрація по категорії (підтримка пошуку по назві)
     app.get('/api/products', async (req, res) => {
         const { category } = req.query;
         let filter = {};
-        if (category) filter.category = category;
         try {
+            if (category) {
+                // Якщо це id (тільки цифри або ObjectId), шукаємо напряму
+                if (/^\d+$/.test(category) || /^[a-f\d]{24}$/i.test(category)) {
+                    filter.category = category;
+                } else {
+                    // Шукаємо категорію по назві
+                    const cat = await db.collection('categories').findOne({ name: category });
+                    if (cat && cat._id) {
+                        filter.category = String(cat._id);
+                    } else {
+                        // Якщо не знайдено — повертаємо порожній масив
+                        return res.json([]);
+                    }
+                }
+            }
             const products = await db.collection('products').find(filter).toArray();
             res.json(products);
         } catch (err) {
@@ -48,17 +62,77 @@ connectDB().then(database => {
     });
 
     // Додавання продукту з підтримкою зображення
-    app.post('/api/products', upload.single('image'), async (req, res) => {
-        const { name, price, category } = req.body;
-        let imagePath = '';
-        if (req.file) {
-            imagePath = '/uploads/' + req.file.filename;
-        } else if (req.body.image) {
-            imagePath = req.body.image; // якщо передано посилання
+    app.post('/api/products', upload.array('images'), async (req, res) => {
+        // Витягуємо всі поля з тіла запиту
+        const {
+            name, price, category, brand, description, model,
+            stock, sku, features
+        } = req.body;
+        let images = [];
+        if (req.body.images) {
+            try {
+                images = JSON.parse(req.body.images);
+            } catch {}
+        }
+        // Якщо завантажено файли через multipart — додаємо їх у images
+        if (req.files && req.files.length > 0) {
+            images = req.files.map(f => '/uploads/' + f.filename);
+        }
+        const image = images[0] || '';
+        try {
+            const result = await db.collection('products').insertOne({
+                name, image, images, price, category, brand, description, model,
+                stock, sku, features
+            });
+            res.json({ id: result.insertedId });
+        } catch (err) {
+            res.status(500).json({ error: err.message });
+        }
+    });
+
+    // Отримати продукт за id
+    app.get('/api/products/:id', async (req, res) => {
+        try {
+            const { ObjectId } = require('mongodb');
+            const product = await db.collection('products').findOne({ _id: new ObjectId(req.params.id) });
+            if (!product) return res.status(404).json({ error: 'Not found' });
+            res.json(product);
+        } catch (err) {
+            res.status(500).json({ error: err.message });
+        }
+    });
+
+    // Оновити продукт за id
+    app.put('/api/products/:id', upload.array('images'), async (req, res) => {
+        const { ObjectId } = require('mongodb');
+        const {
+            name, price, category, brand, description, model,
+            stock, sku, features, images
+        } = req.body;
+        let imagesArr = [];
+        if (images) {
+            try {
+                imagesArr = JSON.parse(images);
+            } catch {}
+        }
+        if (req.files && req.files.length > 0) {
+            imagesArr = req.files.map(f => '/uploads/' + f.filename);
+        }
+        const updateFields = {
+            name, price, category, brand, description, model,
+            stock, sku, features
+        };
+        if (imagesArr.length > 0) {
+            updateFields.images = imagesArr;
+            updateFields.image = imagesArr[0];
         }
         try {
-            const result = await db.collection('products').insertOne({ name, image: imagePath, price, category });
-            res.json({ id: result.insertedId });
+            const result = await db.collection('products').updateOne(
+                { _id: new ObjectId(req.params.id) },
+                { $set: updateFields }
+            );
+            if (result.matchedCount === 0) return res.status(404).json({ error: 'Not found' });
+            res.json({ success: true });
         } catch (err) {
             res.status(500).json({ error: err.message });
         }

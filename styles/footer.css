@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
 /* Footer styles (уніфіковано з mobiler/style.css) */
 footer {
     margin: 0 5px 5px 5px;
@@ -143,8 +145,14 @@ footer {
 }
 
 .login-btn img {
-    width: 16px;
-    height: 16px;
+    width: 1.5rem;
+    height: 1.5rem;
+    filter: brightness(0) saturate(100%) invert(100%);
+}
+
+.login-btn:hover {
+    background-color: #004d3d;
+    color: #fff;
 }
 
 @media (max-width: 768px) {

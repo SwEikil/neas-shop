@@ -5,107 +5,148 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel - Neas Shop</title>
     <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/svg+xml" href="../img/neas-symbol-pine-green.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div id="adminContainer">
-        <nav class="admin-nav">
-            <button class="nav-btn active" data-tab="products">Produkter</button>
-            <button class="nav-btn" data-tab="categories">Kategorier</button>
-            <button class="nav-btn" data-tab="orders">Bestillinger</button>
-            <button id="logoutBtn">Logg ut</button>
-        </nav>
-
-        <div id="products" class="admin-section active">
-            <h2>Produktadministrasjon</h2>
-            <button class="add-product-btn">Legg til nytt produkt</button>
-            <div class="products-grid"></div>
-        </div>
-
-        <div id="categories" class="admin-section">
-            <h2>Kategoriadministrasjon</h2>
-            <button class="add-category-btn">Legg til ny kategori</button>
-            <div class="categories-list"></div>
-        </div>
-
-        <div id="orders" class="admin-section">
-            <h2>Bestillingsadministrasjon</h2>
-            <div class="orders-list"></div>
-        </div>
-
-        <div class="product-form-container" style="display: none;">
-            <form id="productForm">
-                <h3>Produkt Detaljer</h3>
-                <div class="form-group">
-                    <label for="productName">Produktnavn</label>
-                    <input type="text" id="productName" name="name" required>
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-logo">
+                <img src="../img/neas-logotype-sunlight-yellow.svg" alt="Neas Logo">
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-tab="dashboard"><i class="fa-solid fa-chart-pie"></i><span>Statistikk</span></button>
+                <button class="nav-btn" data-tab="products"><i class="fa-solid fa-box"></i><span>Produkter</span></button>
+                <button class="nav-btn" data-tab="categories"><i class="fa-solid fa-tags"></i><span>Kategorier</span></button>
+                <button class="nav-btn" data-tab="orders"><i class="fa-solid fa-receipt"></i><span>Bestillinger</span></button>
+                <button class="nav-btn" data-tab="users"><i class="fa-solid fa-users"></i><span>Brukere</span></button>
+                <button class="nav-btn logout" onclick="window.location.href='/maine.html'"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Til forsiden</span></button>
+            </nav>
+        </aside>
+        <!-- Main Content -->
+        <div class="admin-main">
+            <!-- Topbar -->
+            <header class="admin-topbar">
+                <div class="topbar-title">Neas Shop — Adminpanel</div>
+                <div class="topbar-profile">
+                    <i class="fa-solid fa-user-circle"></i>
+                    <span id="adminName">Admin</span>
                 </div>
-                <div class="form-group">
-                    <label for="productPrice">Pris (kr)</label>
-                    <input type="number" id="productPrice" name="price" required>
+            </header>
+            <!-- Dashboard/Statistics -->
+            <section id="dashboard" class="admin-section active">
+                <h2>Statistikk</h2>
+                <div class="dashboard-cards">
+                    <div class="dashboard-card"><i class="fa-solid fa-box"></i><div><span id="statProducts">0</span><br>Produkter</div></div>
+                    <div class="dashboard-card"><i class="fa-solid fa-tags"></i><div><span id="statCategories">0</span><br>Kategorier</div></div>
+                    <div class="dashboard-card"><i class="fa-solid fa-receipt"></i><div><span id="statOrders">0</span><br>Bestillinger</div></div>
+                    <div class="dashboard-card"><i class="fa-solid fa-users"></i><div><span id="statUsers">0</span><br>Brukere</div></div>
                 </div>
-                <div class="form-group">
-                    <label for="productCategory">Kategori</label>
-                    <select id="productCategory" name="category" required>
-                        <option value="">Velg kategori</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="productBrand">Merke</label>
-                    <input type="text" id="productBrand" name="brand" required>
-                </div>
-                <div class="form-group">
-                    <label for="productDescription">Beskrivelse</label>
-                    <textarea id="productDescription" name="description" required></textarea>
-                </div>
-                <div class="form-group">
-                    <label for="productImage">Produktbilde</label>
-                    <input type="file" id="productImage" name="image" accept="image/*">
-                    <div class="image-preview"></div>
-                </div>
-                <div class="form-group">
-                    <label for="productModel">Modell</label>
-                    <input type="text" id="productModel" name="model">
-                </div>
-                <div class="form-group">
-                    <label for="productStock">Antall på lager</label>
-                    <input type="number" id="productStock" name="stock" min="0">
-                </div>
-                <div class="form-group">
-                    <label for="productSku">Varenummer (SKU)</label>
-                    <input type="text" id="productSku" name="sku">
-                </div>
-                <div class="form-group">
-                    <label for="productRating">Vurdering</label>
-                    <input type="number" id="productRating" name="rating" min="0" max="5" step="0.1">
-                </div>
-                <div class="form-group">
-                    <label for="productFeatures">Nøkkelfunksjoner (kommaseparert)</label>
-                    <input type="text" id="productFeatures" name="features">
-                </div>
-                <div class="form-actions">
-                    <button type="submit">Lagre</button>
-                    <button type="button" class="cancel-btn">Avbryt</button>
-                </div>
-            </form>
-        </div>
-
-        <div class="category-form-container" style="display: none;">
-            <form id="categoryForm">
-                <h3>Kategori Detaljer</h3>
-                <div class="form-group">
-                    <label for="categoryName">Kategorinavn</label>
-                    <input type="text" id="categoryName" name="name" required>
-                </div>
-                <div class="form-actions">
-                    <button type="submit">Lagre</button>
-                    <button type="button" class="cancel-btn">Avbryt</button>
-                </div>
-            </form>
+                <canvas id="ordersChart" height="80"></canvas>
+            </section>
+            <!-- Products -->
+            <section id="products" class="admin-section">
+                <h2>Produktkatalog</h2>
+                <button class="add-product-btn"><i class="fa-solid fa-plus"></i> Legg til produkt</button>
+                <div class="products-grid"></div>
+            </section>
+            <!-- Categories -->
+            <section id="categories" class="admin-section">
+                <h2>Kategorier</h2>
+                <button class="add-category-btn"><i class="fa-solid fa-plus"></i> Legg til kategori</button>
+                <div class="categories-list"></div>
+            </section>
+            <!-- Orders -->
+            <section id="orders" class="admin-section">
+                <h2>Bestillinger</h2>
+                <div class="orders-list"></div>
+            </section>
+            <!-- Users -->
+            <section id="users" class="admin-section">
+                <h2>Brukere</h2>
+                <div class="users-list"></div>
+            </section>
+            <!-- Product Form Modal -->
+            <div class="product-form-container" style="display: none;">
+                <form id="productForm">
+                    <h3>Produktdetaljer</h3>
+                    <div class="form-group">
+                        <label for="productName">Navn</label>
+                        <input type="text" id="productName" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productPrice">Pris (kr)</label>
+                        <input type="number" id="productPrice" name="price" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productCategory">Kategori</label>
+                        <select id="productCategory" name="category" required>
+                            <option value="">Velg kategori</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="productBrand">Merke</label>
+                        <input type="text" id="productBrand" name="brand" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDescription">Beskrivelse</label>
+                        <textarea id="productDescription" name="description" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="productImages">Bilder (flere tillatt, første blir forhåndsvisning)</label>
+                        <input type="file" id="productImages" name="images" accept="image/*" multiple>
+                        <div class="image-preview"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="productModel">Modell</label>
+                        <input type="text" id="productModel" name="model">
+                    </div>
+                    <div class="form-group">
+                        <label for="productStock">Antall på lager</label>
+                        <input type="number" id="productStock" name="stock" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="productSku">SKU</label>
+                        <input type="text" id="productSku" name="sku">
+                    </div>
+                    <div class="form-group">
+                        <label for="productFeatures">Nøkkelfunksjoner (kommaseparert)</label>
+                        <input type="text" id="productFeatures" name="features">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit">Lagre</button>
+                        <button type="button" class="cancel-btn">Avbryt</button>
+                    </div>
+                </form>
+            </div>
+            <!-- Category Form Modal -->
+            <div class="category-form-container" style="display: none;">
+                <form id="categoryForm">
+                    <h3>Kategoridetaljer</h3>
+                    <div class="form-group">
+                        <label for="categoryName">Kategorinavn</label>
+                        <input type="text" id="categoryName" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="categoryParent">Hovedkategori (valgfritt)</label>
+                        <select id="categoryParent" name="parentId">
+                            <option value="">Ingen</option>
+                            <!-- Динамічно заповнюється у JS -->
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit">Lagre</button>
+                        <button type="button" class="cancel-btn">Avbryt</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
-
     <script src="auth-local.js"></script>
     <script src="init-admin.js"></script>
     <script src="admin.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </body>
 </html> 

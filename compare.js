@@ -420,6 +420,10 @@ class CompareManager {
 
         this.productsContainer.appendChild(table);
     }
+
+    render() {
+        // Порожній метод для уникнення помилки
+    }
 }
 
 // Ініціалізація менеджера порівняння при завантаженні сторінки

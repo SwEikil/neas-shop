@@ -257,188 +257,6 @@ header {
 /* BANNER           */
 /* ---------------- */
 
-/* Footer styles from main style.css */
-footer {
-    margin: 0 5px 5px 5px;
-    background-color: #0D3A2D;
-    border-radius: 20px;
-    overflow: hidden;
-    font-family: 'Inter', sans-serif;
-}
-
-.footer-content {
-    padding: 7px;
-}
-
-.contact-container {
-    background-color: #1A4538;
-    border-radius: 20px;
-    padding: 20px;
-    margin-bottom: 7px;
-}
-
-.contact-container h3,
-.footer-column h3 {
-    color: #95C672;
-    font-size: 24px;
-    margin-bottom: 20px;
-    font-weight: 300;
-}
-
-.contact-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.contact-details {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.contact-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.location {
-    color: #C4D7D2;
-    font-size: 16px;
-    font-weight: 400;
-}
-
-.phone {
-    color: #ffffff;
-    font-size: 24px;
-}
-
-.separator {
-    display: flex;
-    align-items: center;
-    margin: 0 10px;
-}
-
-.separator img {
-    width: 12px;
-    height: 12px;
-}
-
-.social-icons {
-    display: flex;
-    gap: 15px;
-}
-
-.social-icon img {
-    width: 24px;
-    height: 24px;
-}
-
-.footer-links {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
-}
-
-.footer-column {
-    background-color: #1A4538;
-    border-radius: 20px;
-    padding: 20px;
-}
-
-.links-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-}
-
-.links-column {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.footer-column a {
-    color: white;
-    text-decoration: none;
-    font-size: 16px;
-    position: relative;
-    width: fit-content;
-}
-
-.footer-column a:hover {
-    text-decoration: underline;
-}
-
-.footer-bottom {
-    background-color: #95C672;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 20px;
-    margin: 0 7px 7px 7px;
-    border-radius: 20px;
-}
-
-.footer-logo img {
-    height: 30px;
-}
-
-.login-btn {
-    background-color: #003D2D;
-    color: white;
-    text-decoration: none;
-    padding: 8px 16px;
-    border-radius: 72px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.login-btn span {
-    font-size: 20px;
-}
-
-.login-btn img {
-    width: 16px;
-    height: 16px;
-}
-
-@media (max-width: 768px) {
-    .contact-info {
-        flex-direction: column;
-        gap: 20px;
-    }
-    .contact-details {
-        justify-content: center;
-        text-align: center;
-    }
-    .social-icons {
-        justify-content: center;
-    }
-    .footer-links {
-        grid-template-columns: 1fr;
-    }
-    .location, 
-    .contact-container h3,
-    .footer-column h3 {
-        font-size: 24px;
-    }
-    .phone,
-    .footer-column a,
-    .login-btn span {
-        font-size: 16px;
-    }
-}
-
-@media (max-width: 576px) {
-    .links-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
 /* Mobiler page custom styles */
 .mobiler-main {
     max-width: 1600px;
@@ -1207,4 +1025,128 @@ footer {
 .all-categories .mobiler-category-title {
     text-align: center;
     width: 100%;
+}
+
+/* --- Modern product card styles for mobile --- */
+.modern-card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+    padding: 22px 12px 18px 12px;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    position: relative;
+    transition: box-shadow 0.2s, transform 0.2s;
+    border: 2px solid #f2f2f2;
+}
+.modern-card:hover {
+    box-shadow: 0 8px 32px rgba(0,61,45,0.13);
+    transform: translateY(-2px) scale(1.025);
+    border-color: #f2f2f2;
+}
+.compare-icon, .favorite-icon {
+    transition: filter 0.2s, opacity 0.2s;
+    opacity: 0.7;
+    z-index: 2;
+    display: block;
+    vertical-align: middle;
+}
+.compare-icon:hover, .favorite-icon:hover {
+    filter: none;
+    opacity: 1;
+}
+.compare-icon {
+    /* filter: invert(41%) sepia(97%) saturate(355%) hue-rotate(98deg) brightness(0.95) contrast(1.1); */
+}
+.favorite-icon {
+    /* filter: invert(61%) sepia(13%) saturate(1162%) hue-rotate(74deg) brightness(1.05) contrast(1.05); */
+}
+.modern-card .product-image {
+    max-width: 140px;
+    max-height: 140px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    background: #f5f5f5;
+}
+.modern-card .product-title {
+    font-size: 1.13em;
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 6px;
+    line-height: 1.2;
+}
+.modern-card .product-rating-row {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+}
+.modern-card .stars {
+    letter-spacing: 1px;
+}
+.modern-card .product-price {
+    font-size: 2em;
+    font-weight: 900;
+    color: #003D2D;
+    margin-top: 10px;
+    margin-bottom: 0;
+    text-align: left;
+    width: 100%;
+}
+@media (max-width: 600px) {
+    .modern-card {
+        padding: 14px 4px 12px 4px;
+        min-height: 210px;
+    }
+    .modern-card .product-image {
+        max-width: 100px;
+        max-height: 100px;
+    }
+    .modern-card .product-title {
+        font-size: 1em;
+    }
+    .modern-card .product-price {
+        font-size: 1.3em;
+    }
+}
+
+/* --- Вирівнювання іконок у картці продукту --- */
+.product-actions {
+    position: absolute;
+    top: 10px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 12px;
+    pointer-events: none;
+    z-index: 2;
+    /* outline: 1px solid red; */
+}
+.scales-btn {
+    margin-top: 3px;
+}
+.favorite-btn {
+    margin-top: 0;
+}
+.scales-btn, .favorite-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+.scales-btn img, .favorite-btn img {
+    width: 28px;
+    height: 28px;
+    display: block;
+    vertical-align: top;
 } 
