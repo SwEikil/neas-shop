@@ -201,11 +201,11 @@
             </button>
             
             <div class="product-modal-action-btns">
-              <button class="product-modal-favorite-btn">
-                <img src="img/favorite.svg" alt="Add to favorites">
-                Legg til favoritter
+              <button class="product-modal-favorite-btn" type="button" id="modalFavoriteBtn" onclick="console.log('Пряме натискання на кнопку в HTML');">
+                <img src="img/favorite.svg" alt="Add to favorites" id="modalFavoriteBtnImg">
+                <span id="modalFavoriteBtnText">Legg til favoritter</span>
               </button>
-              <button class="product-modal-compare-btn">
+              <button class="product-modal-compare-btn" type="button">
                 <img src="img/scales.svg" alt="Compare">
                 Legg til sammenligning
               </button>
