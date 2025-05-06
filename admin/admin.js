@@ -113,7 +113,7 @@ function initializeDOMElements() {
 
     if (addProductBtn) {
         addProductBtn.addEventListener('click', () => {
-            console.log('Opening product form...');
+            hideAllModals();
             if (productForm) {
                 productForm.reset();
                 delete productForm.dataset.editId;
@@ -121,19 +121,19 @@ function initializeDOMElements() {
             if (imagePreview) {
                 imagePreview.innerHTML = '';
             }
-            productFormContainer.style.display = 'block';
+            productFormContainer.style.display = 'flex';
         });
     }
 
     if (addCategoryBtn) {
         addCategoryBtn.addEventListener('click', () => {
-            console.log('Opening category form...');
+            hideAllModals();
             const categoryForm = document.getElementById('categoryForm');
             if (categoryForm) {
                 categoryForm.reset();
                 delete categoryForm.dataset.editId;
             }
-            categoryFormContainer.style.display = 'block';
+            categoryFormContainer.style.display = 'flex';
         });
     }
 
@@ -143,11 +143,8 @@ function initializeDOMElements() {
             const form = e.target.closest('form');
             if (form) {
                 form.reset();
-                const formContainer = form.closest('.product-form-container, .category-form-container');
-                if (formContainer) {
-                    formContainer.style.display = 'none';
-                }
             }
+            hideAllModals();
         });
     });
 
@@ -202,7 +199,7 @@ async function handleProductEdit(event) {
             imagePreview.innerHTML = `<img src="${product.image}" alt="${product.name}">`;
         }
         
-        productFormContainer.style.display = 'block';
+        productFormContainer.style.display = 'flex';
     }
 }
 
@@ -240,7 +237,7 @@ async function handleCategoryEdit(event) {
     categoryForm.dataset.editId = categoryId;
     
     // Show the form container
-    categoryFormContainer.style.display = 'block';
+    categoryFormContainer.style.display = 'flex';
 }
 
 // Handle category delete
@@ -271,47 +268,26 @@ async function handleCategoryDelete(event) {
 // Handle form submissions
 async function handleFormSubmit(event, formType) {
     event.preventDefault();
-    
     if (!checkAdminAccess()) return;
-    
     try {
         const form = event.target;
         const formData = new FormData(form);
-        
         if (formType === 'productForm') {
-            const productData = {
-                name: formData.get('name'),
-                price: Number(formData.get('price')),
-                category: formData.get('category'),
-                brand: formData.get('brand') || '',
-                description: formData.get('description') || '',
-                image: imagePreview.querySelector('img')?.src || '',
-                updatedAt: new Date().toISOString(),
-                updatedBy: UserManager.getCurrentUser().email
-            };
-
-            let products = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS) || '[]');
-            if (!Array.isArray(products)) products = [];
-
-            if (form.dataset.editId) {
-                const index = products.findIndex(p => p.id === form.dataset.editId);
-                if (index !== -1) {
-                    products[index] = { ...products[index], ...productData };
-                    alert('Produkt oppdatert');
-                }
-            } else {
-                productData.id = Date.now().toString(); // Generate unique ID
-                productData.createdAt = new Date().toISOString();
-                productData.createdBy = UserManager.getCurrentUser().email;
-                products.push(productData);
-                alert('Produkt opprettet');
-            }
-
-            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+            // Додаємо додаткові поля
+            formData.set('model', form.elements.model.value);
+            formData.set('stock', form.elements.stock.value);
+            formData.set('sku', form.elements.sku.value);
+            formData.set('rating', form.elements.rating.value);
+            formData.set('features', form.elements.features.value);
+            formData.set('createdAt', new Date().toISOString());
+            // Відправляємо на сервер
+            const response = await fetch('http://localhost:3000/api/products', { ... });
+            if (!response.ok) throw new Error('Kunne ikke legge til et produkt
+            alert('Produkt opprettet!');
             form.reset();
             delete form.dataset.editId;
-            productFormContainer.style.display = 'none';
-            await loadProducts(); // Refresh the products list
+            hideAllModals();
+            await loadProducts();
         } else if (formType === 'categoryForm') {
             const categoryData = {
                 name: formData.get('name'),
@@ -339,6 +315,7 @@ async function handleFormSubmit(event, formType) {
             localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(categories));
             form.reset();
             delete form.dataset.editId;
+            hideAllModals();
             categoryFormContainer.style.display = 'none';
             await loadCategories(); // Refresh the categories list
             
@@ -522,4 +499,10 @@ function switchSection(sectionId) {
 }
 
 // Initialize when DOM is loaded
-document.addEventListener('DOMContentLoaded', initializeAdminPanel); 
+document.addEventListener('DOMContentLoaded', initializeAdminPanel);
+
+function hideAllModals() {
+    document.querySelectorAll('.product-form-container, .category-form-container').forEach(el => {
+        el.style.display = 'none';
+    });
+} 

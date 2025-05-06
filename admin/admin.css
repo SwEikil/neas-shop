@@ -218,26 +218,27 @@ button[type="submit"]:hover {
 .product-form-container,
 .category-form-container {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0,0,0,0.5);
-    display: flex;
-    justify-content: center;
+    inset: 0;
     align-items: center;
-    z-index: 1000;
+    justify-content: center;
+    background: rgba(0,0,0,0.25);
+    z-index: 9999 !important;
+    pointer-events: all;
 }
 
 .product-form-container form,
 .category-form-container form {
-    background: white;
-    padding: 20px;
-    border-radius: 5px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 32px 24px;
     width: 100%;
     max-width: 500px;
+    min-width: 320px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
     max-height: 90vh;
     overflow-y: auto;
+    margin: 0 auto;
+    border: 2px solid red;
 }
 
 /* Image Preview */

@@ -1,11 +1,10 @@
 // products.js
 // Скрипт для підвантаження та відображення товарів з API
 
-// Змінна для категорії (можна змінювати для інших сторінок)
 const CATEGORY = 'Mobil og smartklokker';
-const API_URL = `http://localhost:3000/api/products?category=${encodeURIComponent(CATEGORY)}`;
+const API_URL = `/api/products?category=${encodeURIComponent(CATEGORY)}`;
 
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function() {
     const grid = document.querySelector('.mobiler-products-grid');
     const outOfStockMsg = `
         <div class="no-products-message" style="grid-column: 1 / -1; text-align: center; font-size: 1.2rem; color: #888; padding: 40px 0;">
@@ -16,26 +15,24 @@ document.addEventListener('DOMContentLoaded', function () {
     fetch(API_URL)
         .then(response => response.json())
         .then(products => {
-            grid.innerHTML = '';
-            if (!products.length) {
+            if (!products || products.length === 0) {
                 grid.innerHTML = outOfStockMsg;
                 return;
             }
-            products.forEach(product => {
-                const card = document.createElement('div');
-                card.className = 'mobiler-product-card';
-                card.innerHTML = `
-                    <img class="product-image" src="../${product.image}" alt="${product.name}">
+            grid.innerHTML = products.map(product => `
+                <div class="mobiler-product-card">
+                    <img class="product-image" src="${product.image.startsWith('/') ? product.image : product.image}" alt="${product.name}">
                     <div class="product-info">
-                        <h3>${product.name}</h3>
-                        <p class="price">${product.price}</p>
+                        <div class="product-title">${product.name}</div>
+                        <div class="product-price">${product.price} kr</div>
+                        <div class="product-brand">${product.brand || ''}</div>
+                        <div class="product-model">${product.model || ''}</div>
+                        <div class="product-features">${product.features || ''}</div>
                     </div>
-                `;
-                grid.appendChild(card);
-            });
+                </div>
+            `).join('');
         })
-        .catch(error => {
-            grid.innerHTML = outOfStockMsg;
-            console.error('Помилка завантаження товарів:', error);
+        .catch(() => {
+            grid.innerHTML = '<div class="error">Feil ved lasting av produkter</div>';
         });
 }); 
