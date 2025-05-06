@@ -1,3 +1,7 @@
+// Import header and footer scripts
+import './styles/header.js';
+import './styles/footer.js';
+
 // Åpne/lukke søkefelt
 function toggleSearch() {
     const searchBar = document.getElementById('searchBar');

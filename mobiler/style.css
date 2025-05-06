@@ -441,228 +441,265 @@ footer {
 
 /* Mobiler page custom styles */
 .mobiler-main {
-  margin: 0 auto;
-  max-width: 1200px;
-  padding: 30px 10px 0 10px;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 30px 10px 0 10px;
 }
 
 .mobiler-title-section {
-  text-align: left;
-  margin-bottom: 20px;
+    text-align: left;
+    margin-bottom: 20px;
 }
 .mobiler-title {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #222;
-  margin-bottom: 8px;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 8px;
 }
 .mobiler-desc {
-  color: #666;
-  font-size: 1.1rem;
+    color: #666;
+    font-size: 1.1rem;
 }
 
 .mobiler-categories-skeleton {
-  margin-bottom: 30px;
+    margin-bottom: 30px;
 }
 .mobiler-categories-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
 }
 .mobiler-category-skeleton {
-  height: 90px;
-  background: #bba9a6;
-  border-radius: 12px;
-  opacity: 0.5;
+    height: 90px;
+    background: #bba9a6;
+    border-radius: 12px;
+    opacity: 0.5;
 }
 
 .mobiler-banner-section {
-  margin-bottom: 30px;
+    margin-bottom: 30px;
 }
 .mobiler-banner {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  padding: 0;
-  min-height: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+    min-height: 0;
 }
 .mobiler-banner img {
-  width: 320px;
-  max-width: 50vw;
-  height: auto;
-  object-fit: contain;
-  margin-left: 20px;
+    width: 320px;
+    max-width: 50vw;
+    height: auto;
+    object-fit: contain;
+    margin-left: 20px;
 }
 .mobiler-banner-text {
-  padding: 30px 30px 30px 0;
+    padding: 30px 30px 30px 0;
 }
 .mobiler-banner-text h2 {
-  font-size: 2rem;
-  margin-bottom: 8px;
+    font-size: 2rem;
+    margin-bottom: 8px;
 }
 .mobiler-banner-btn {
-  background: #4CAF50;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 24px;
-  font-size: 1rem;
-  margin-top: 10px;
-  cursor: pointer;
-  transition: background 0.2s;
+    background: #4CAF50;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-size: 1rem;
+    margin-top: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
 }
 .mobiler-banner-btn:hover {
-  background: #388e3c;
+    background: #388e3c;
 }
 
 .mobiler-popular-section {
-  margin-bottom: 30px;
+    margin-bottom: 30px;
 }
 .mobiler-section-title {
-  font-size: 1.3rem;
-  font-weight: 600;
-  color: #222;
-  margin: 24px 0 10px 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #222;
+    margin: 24px 0 10px 0;
 }
 .mobiler-popular-slider {
-  display: flex;
-  gap: 18px;
-  margin-bottom: 18px;
+    display: flex;
+    gap: 18px;
+    margin-bottom: 18px;
 }
 .mobiler-popular-slide {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 120px;
-  background: #bba9a6;
-  border-radius: 16px;
-  opacity: 0.6;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 120px;
+    background: #bba9a6;
+    border-radius: 16px;
+    opacity: 0.6;
 }
 
 .mobiler-filter-section {
-  margin-bottom: 20px;
+    margin-bottom: 20px;
 }
 .mobiler-filter-row {
-  display: flex;
-  align-items: center;
-  gap: 18px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
 }
 .mobiler-filter-btn {
-  background: #ededed;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 18px;
-  font-size: 1rem;
-  color: #333;
-  cursor: pointer;
-  transition: background 0.2s;
+    background: #ededed;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 1rem;
+    color: #333;
+    cursor: pointer;
+    transition: background 0.2s;
 }
 .mobiler-filter-btn:hover {
-  background: #d2d2d2;
+    background: #d2d2d2;
 }
 .mobiler-sort-select {
-  background: #ededed;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 18px;
-  font-size: 1rem;
-  color: #333;
+    background: #ededed;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 1rem;
+    color: #333;
 }
 
 .mobiler-products-section {
-  margin-bottom: 30px;
+    margin-bottom: 30px;
 }
 .mobiler-products-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 18px;
-  margin-bottom: 18px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px;
+    margin-bottom: 18px;
 }
 .mobiler-product-card {
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-  min-height: 140px;
-  height: 140px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    padding: 18px 10px 12px 10px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    transition: box-shadow 0.2s, transform 0.2s;
+    position: relative;
+}
+.mobiler-product-card:hover {
+    box-shadow: 0 6px 24px rgba(0,0,0,0.16);
+    transform: translateY(-2px) scale(1.02);
+}
+.product-image {
+    width: 100%;
+    max-width: 120px;
+    max-height: 120px;
+    display: block;
+    margin: 0 auto 12px auto;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #f5f5f5;
+}
+.mobiler-product-card .product-info {
+    width: 100%;
+    text-align: center;
+}
+.mobiler-product-card .product-info h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #003D2D;
+    margin: 0 0 6px 0;
+    line-height: 1.2;
+}
+.mobiler-product-card .price {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #388e3c;
+    margin: 0;
 }
 .mobiler-show-more-btn {
-  display: block;
-  margin: 0 auto;
-  background: #ededed;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 24px;
-  font-size: 1rem;
-  color: #333;
-  cursor: pointer;
-  transition: background 0.2s;
+    display: block;
+    margin: 0 auto;
+    background: #ededed;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-size: 1rem;
+    color: #333;
+    cursor: pointer;
+    transition: background 0.2s;
 }
 .mobiler-show-more-btn:hover {
-  background: #d2d2d2;
+    background: #d2d2d2;
 }
 
 .mobiler-recommended-section {
-  margin-bottom: 30px;
+    margin-bottom: 30px;
 }
 .mobiler-recommended-slider {
-  display: flex;
-  gap: 18px;
+    display: flex;
+    gap: 18px;
 }
 .mobiler-recommended-slide {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 120px;
-  background: #8b866b;
-  border-radius: 16px;
-  opacity: 0.7;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 120px;
+    background: #8b866b;
+    border-radius: 16px;
+    opacity: 0.7;
 }
 
 @media (max-width: 1200px) {
-  .mobiler-categories-grid, .mobiler-products-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
+    .mobiler-categories-grid, .mobiler-products-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
 }
 @media (max-width: 900px) {
-  .mobiler-categories-grid, .mobiler-products-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .mobiler-banner img {
-    width: 180px;
-  }
+    .mobiler-categories-grid, .mobiler-products-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .mobiler-banner img {
+        width: 180px;
+    }
 }
 @media (max-width: 700px) {
-  .mobiler-categories-grid, .mobiler-products-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .mobiler-banner {
-    flex-direction: column;
-    align-items: flex-start;
-    min-height: 120px;
-  }
-  .mobiler-banner img {
-    margin: 0;
-    width: 100%;
-    max-width: 100%;
-  }
-  .mobiler-banner-text {
-    padding: 20px 10px;
-  }
-  .mobiler-popular-slider, .mobiler-recommended-slider {
-    flex-direction: column;
-    gap: 12px;
-  }
+    .mobiler-categories-grid, .mobiler-products-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .mobiler-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        min-height: 120px;
+    }
+    .mobiler-banner img {
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+    .mobiler-banner-text {
+        padding: 20px 10px;
+    }
+    .mobiler-popular-slider, .mobiler-recommended-slider {
+        flex-direction: column;
+        gap: 12px;
+    }
 }
 @media (max-width: 500px) {
-  .mobiler-main {
-    padding: 10px 2px 0 2px;
-  }
-  .mobiler-title {
-    font-size: 1.2rem;
-  }
-  .mobiler-section-title {
-    font-size: 1rem;
-  }
+    .mobiler-main {
+        padding: 10px 2px 0 2px;
+    }
+    .mobiler-title {
+        font-size: 1.2rem;
+    }
+    .mobiler-section-title {
+        font-size: 1rem;
+    }
 }
 
 /* --- Modal styles for Favorites & Compare (from style.css & compare.css) --- */
@@ -748,7 +785,8 @@ footer {
 }
 .favorites-list .product-image-container {
     width: 100%;
-    height: 240px;
+    max-height: 120px;
+    max-width: 120px;
     background: #FFE0E9;
     border-radius: 8px;
     margin-bottom: 16px;
@@ -1013,146 +1051,160 @@ footer {
 
 /* Banner styles (розтягнутий на всю ширину mobiler-main) */
 .banner {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  padding: 0;
-  min-height: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+    min-height: 0;
 }
 .banner-container {
-  position: relative;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  max-width: 100%;
+    position: relative;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
 }
 .banner-slides {
-  position: relative;
-  width: 100%;
-  min-height: 0;
+    position: relative;
+    width: 100%;
+    min-height: 0;
 }
 .banner-slide {
-  display: none;
-  width: 100%;
-  min-height: 0;
+    display: none;
+    width: 100%;
+    min-height: 0;
 }
 .banner-slide.active {
-  display: block;
+    display: block;
 }
 .banner-slide img {
-  width: 100%;
-  height: 200px;
-  object-fit: cover;
-  border-radius: 12px;
-  display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
 }
 .banner-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(255, 255, 255, 0.8);
-  border: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  opacity: 0.7;
-  transition: opacity 0.3s;
-  z-index: 2;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.8);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+    z-index: 2;
 }
 .banner-nav:hover {
-  opacity: 1;
+    opacity: 1;
 }
 .banner-nav.banner-prev {
-  left: 12px;
+    left: 12px;
 }
 .banner-nav.banner-next {
-  right: 12px;
+    right: 12px;
 }
 .banner-nav img {
-  width: 22px;
-  height: 22px;
+    width: 22px;
+    height: 22px;
 }
 .banner-indicators {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 8px;
-  z-index: 2;
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 2;
 }
 .indicator {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background-color: rgba(0, 0, 0, 0.5);
-  cursor: pointer;
-  transition: background-color 0.3s;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    transition: background-color 0.3s;
 }
 .indicator.active {
-  background-color: #000;
+    background-color: #000;
 }
 @media (max-width: 900px) {
-  .banner-slide img {
-    height: 140px;
-  }
+    .banner-slide img {
+        height: 140px;
+    }
 }
 @media (max-width: 600px) {
-  .banner-slide img {
-    height: 100px;
-  }
+    .banner-slide img {
+        height: 100px;
+    }
 }
 
 /* Категорії: однаковий розмір зображень */
 .mobiler-category-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  padding: 18px 8px 10px 8px;
-  min-height: 180px;
-  transition: box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    padding: 12px 4px 8px 4px;
+    min-height: 160px;
+    transition: box-shadow 0.2s;
 }
 .mobiler-category-card:hover {
-  box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.10);
 }
 .mobiler-category-card img {
-  width: 110px;
-  height: 110px;
-  object-fit: contain;
-  margin-bottom: 12px;
-  display: block;
-  background: #f5f5f5;
-  border-radius: 12px;
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    margin-bottom: 8px;
+    display: block;
+    background: #f5f5f5;
+    border-radius: 12px;
 }
 .mobiler-category-title {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #003D2D;
-  text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #003D2D;
+    text-align: center;
 }
 @media (max-width: 900px) {
-  .mobiler-category-card img {
-    width: 80px;
-    height: 80px;
-  }
+    .mobiler-category-card img {
+        width: 80px;
+        height: 80px;
+    }
 }
 @media (max-width: 600px) {
-  .mobiler-category-card img {
-    width: 60px;
-    height: 60px;
-  }
-  .mobiler-category-card {
-    min-height: 120px;
-    padding: 10px 2px 6px 2px;
-  }
+    .mobiler-category-card img {
+        width: 60px;
+        height: 60px;
+    }
+    .mobiler-category-card {
+        min-height: 120px;
+        padding: 10px 2px 6px 2px;
+    }
+}
+
+.mobiler-category-card.all-categories {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    text-align: center;
+}
+
+.all-categories .mobiler-category-title {
+    text-align: center;
+    width: 100%;
 } 
