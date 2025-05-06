@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             if (loginSuccess) {
                 // If successful, redirect to the main page
-                window.location.href = '../index.html';
+                window.location.href = '../maine.html';
             } else {
                 // If login failed, show error message
                 errorMessage.textContent = 'Feil e-post eller passord. Vennligst prøv igjen.';
