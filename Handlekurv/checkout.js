@@ -305,6 +305,9 @@ document.addEventListener('DOMContentLoaded', function() {
       const isValid = validateForm();
       
       if (isValid) {
+        // Зберігаємо замовлення в історії замовлень
+        saveOrderToHistory();
+        
         // Очищаємо корзину після успішного замовлення
         localStorage.setItem('neasCart', JSON.stringify([]));
         
@@ -498,5 +501,61 @@ document.addEventListener('DOMContentLoaded', function() {
     cardDetails.style.display = 'block';
   } else {
     cardDetails.style.display = 'none';
+  }
+
+  // Функція для збереження замовлення в історії
+  function saveOrderToHistory() {
+    const currentUser = getCurrentUser();
+    
+    if (!currentUser) {
+      console.log('Користувач не авторизований, замовлення збережено без прив\'язки до акаунту');
+      return;
+    }
+    
+    // Отримуємо дані форми
+    const formData = {
+      firstname: document.getElementById('firstname').value,
+      lastname: document.getElementById('lastname').value,
+      email: document.getElementById('email').value,
+      phone: document.getElementById('phone').value,
+      address: document.getElementById('address').value,
+      postal: document.getElementById('postal').value,
+      city: document.getElementById('city').value,
+      deliveryMethod: document.querySelector('input[name="delivery"]:checked').value,
+      paymentMethod: document.querySelector('input[name="payment"]:checked').value
+    };
+    
+    // Створюємо об'єкт замовлення
+    const order = {
+      id: generateOrderId(),
+      date: new Date().toISOString(),
+      status: 'Behandles', // "Обробляється"
+      items: cart,
+      customer: formData,
+      subtotal: subtotal,
+      deliveryCost: deliveryCost,
+      total: subtotal + deliveryCost
+    };
+    
+    // Отримуємо поточні замовлення з localStorage або створюємо новий масив
+    const userOrders = JSON.parse(localStorage.getItem(`orders_${currentUser.id}`)) || [];
+    
+    // Додаємо нове замовлення
+    userOrders.push(order);
+    
+    // Зберігаємо оновлений список замовлень
+    localStorage.setItem(`orders_${currentUser.id}`, JSON.stringify(userOrders));
+    
+    console.log('Замовлення збережено в історії', order);
+  }
+  
+  // Функція для отримання поточного користувача
+  function getCurrentUser() {
+    return JSON.parse(localStorage.getItem('neas_current_user')) || null;
+  }
+  
+  // Функція для генерації унікального ID замовлення
+  function generateOrderId() {
+    return 'ORD-' + Math.random().toString(36).substr(2, 9).toUpperCase();
   }
 }); 

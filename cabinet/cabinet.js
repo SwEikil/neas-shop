@@ -168,62 +168,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 <h2>Mine ordrehistorikk</h2>
                 <div class="sort-dropdown">
                     <label>Sorter etter</label>
-                    <select>
-                        <option>Dato</option>
-                        <option>Status</option>
-                        <option>Pris</option>
+                    <select id="orderSort">
+                        <option value="date-desc">Nyeste først</option>
+                        <option value="date-asc">Eldste først</option>
+                        <option value="total-desc">Høyeste pris</option>
+                        <option value="total-asc">Laveste pris</option>
                     </select>
                 </div>
             </div>
-            <div class="orders-list">
-                <div class="order-card">
-                    <div class="order-status-row">
-                        <div class="status-group">
-                            <span class="status-label">STATUS</span>
-                            <span class="status delivered">Levert</span>
-                        </div>
-                        <div class="date-group">
-                            <span class="date-label">ORDREDATO</span>
-                            <span class="date">12.05.2024</span>
-                        </div>
-                        <div class="actions-group">
-                            <button class="action-btn">Ordredetaljer</button>
-                            <button class="action-btn">Kvittering</button>
-                        </div>
-                    </div>
-                    <div class="order-product">
-                        <img src="../img/logitech G pro X 2.svg" alt="Logitech G Pro X 2">
-                        <div class="product-info">
-                            <h3>Logitech G Pro X 2 Lightspeed trådløst gaming headset (sort)</h3>
-                            <span class="order-number">Ordrenummer 2254923891</span>
-                        </div>
-                        <div class="product-price">1995kr</div>
-                    </div>
-                </div>
-
-                <div class="order-card">
-                    <div class="order-status-row">
-                        <div class="status-group">
-                            <span class="status-label">STATUS</span>
-                            <span class="status pending">På veien</span>
-                        </div>
-                        <div class="date-group">
-                            <span class="date-label">ORDREDATO</span>
-                            <span class="date">01.03.2025</span>
-                        </div>
-                        <div class="actions-group">
-                            <button class="action-btn">Ordredetaljer</button>
-                            <button class="action-btn">Kvittering</button>
-                        </div>
-                    </div>
-                    <div class="order-product">
-                        <img src="../img/iFFALCON 55.svg" alt="iFFALCON TV">
-                        <div class="product-info">
-                            <h3>iFFALCON 55" U64 4K TV (2024)</h3>
-                            <span class="order-number">Ordrenummer 2554323130</span>
-                        </div>
-                        <div class="product-price">7990kr</div>
-                    </div>
+            <div id="ordersContainer" class="orders-list">
+                <!-- Orders will be loaded here dynamically -->
+                <div class="no-orders-message" style="display: none;">
+                    <p>Du har ingen ordrer ennå.</p>
+                    <a href="../maine.html" class="shop-now-btn">Handle nå</a>
                 </div>
             </div>
         `,
@@ -482,6 +439,11 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateContent(section) {
         const contentContainer = document.querySelector('.profile-content');
         contentContainer.innerHTML = templates[section];
+        
+        // Load order history if that section is selected
+        if (section === 'Ordrehistorikk') {
+            loadOrderHistory();
+        }
     }
 
     // Add click event listeners to navigation items
@@ -543,4 +505,433 @@ document.addEventListener('DOMContentLoaded', function() {
             categoryMenu.style.display = 'none';
         }
     });
+
+    // Load order history data
+    function loadOrderHistory() {
+        const currentUser = getCurrentUser();
+        const ordersContainer = document.getElementById('ordersContainer');
+        const noOrdersMessage = document.querySelector('.no-orders-message');
+        
+        if (!currentUser) {
+            console.error('User not logged in');
+            return;
+        }
+        
+        // Get user's orders from localStorage
+        const orders = JSON.parse(localStorage.getItem(`orders_${currentUser.id}`)) || [];
+        
+        // Apply sorting
+        const sortSelect = document.getElementById('orderSort');
+        if (sortSelect) {
+            sortSelect.addEventListener('change', function() {
+                sortAndDisplayOrders(orders);
+            });
+        }
+        
+        // Initial sort and display
+        sortAndDisplayOrders(orders);
+        
+        // Show/hide no orders message
+        if (orders.length === 0) {
+            if (noOrdersMessage) noOrdersMessage.style.display = 'block';
+        } else {
+            if (noOrdersMessage) noOrdersMessage.style.display = 'none';
+        }
+    }
+    
+    // Sort and display orders
+    function sortAndDisplayOrders(orders) {
+        const sortSelect = document.getElementById('orderSort');
+        const sortValue = sortSelect ? sortSelect.value : 'date-desc';
+        const ordersContainer = document.getElementById('ordersContainer');
+        
+        // No data to sort
+        if (!orders || orders.length === 0 || !ordersContainer) return;
+        
+        // Clear container except for the no-orders message
+        Array.from(ordersContainer.children).forEach(child => {
+            if (!child.classList.contains('no-orders-message')) {
+                ordersContainer.removeChild(child);
+            }
+        });
+        
+        // Sort orders
+        const sortedOrders = [...orders].sort((a, b) => {
+            switch (sortValue) {
+                case 'date-asc':
+                    return new Date(a.date) - new Date(b.date);
+                case 'date-desc':
+                    return new Date(b.date) - new Date(a.date);
+                case 'total-asc':
+                    return a.total - b.total;
+                case 'total-desc':
+                    return b.total - a.total;
+                default:
+                    return new Date(b.date) - new Date(a.date);
+            }
+        });
+        
+        // Display orders
+        sortedOrders.forEach(order => {
+            const orderCard = createOrderCard(order);
+            ordersContainer.appendChild(orderCard);
+        });
+    }
+    
+    // Create order card element
+    function createOrderCard(order) {
+        const orderCard = document.createElement('div');
+        orderCard.className = 'order-card';
+        
+        // Format the date
+        const orderDate = new Date(order.date);
+        const formattedDate = `${orderDate.getDate().toString().padStart(2, '0')}.${(orderDate.getMonth() + 1).toString().padStart(2, '0')}.${orderDate.getFullYear()}`;
+        
+        // Create status class based on order status
+        let statusClass = 'pending';
+        switch (order.status.toLowerCase()) {
+            case 'levert':
+            case 'delivered':
+                statusClass = 'delivered';
+                break;
+            case 'sendt':
+            case 'shipped':
+                statusClass = 'shipped';
+                break;
+            case 'kansellert':
+            case 'cancelled':
+                statusClass = 'cancelled';
+                break;
+            case 'behandles':
+            case 'processing':
+                statusClass = 'pending';
+                break;
+            default:
+                statusClass = 'pending';
+        }
+        
+        // Create the order status row
+        const statusRow = document.createElement('div');
+        statusRow.className = 'order-status-row';
+        statusRow.innerHTML = `
+            <div class="status-group">
+                <span class="status-label">STATUS</span>
+                <span class="status ${statusClass}">${order.status}</span>
+            </div>
+            <div class="date-group">
+                <span class="date-label">ORDREDATO</span>
+                <span class="date">${formattedDate}</span>
+            </div>
+            <div class="actions-group">
+                <button class="action-btn view-details" data-order-id="${order.id}">Ordredetaljer</button>
+                <button class="action-btn view-receipt" data-order-id="${order.id}">Kvittering</button>
+            </div>
+        `;
+        orderCard.appendChild(statusRow);
+        
+        // Create product items
+        if (order.items && order.items.length > 0) {
+            order.items.forEach(item => {
+                const productElement = document.createElement('div');
+                productElement.className = 'order-product';
+                productElement.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}">
+                    <div class="product-info">
+                        <h3>${item.name}</h3>
+                        <span class="order-number">Ordrenummer ${order.id}</span>
+                    </div>
+                    <div class="product-price">${formatPrice(item.price * item.quantity)}</div>
+                `;
+                orderCard.appendChild(productElement);
+            });
+        }
+        
+        // Add event listeners to buttons
+        setTimeout(() => {
+            orderCard.querySelector('.view-details')?.addEventListener('click', () => viewOrderDetails(order));
+            orderCard.querySelector('.view-receipt')?.addEventListener('click', () => viewOrderReceipt(order));
+        }, 0);
+        
+        return orderCard;
+    }
+    
+    // View order details
+    function viewOrderDetails(order) {
+        // Create modal for order details
+        const modal = document.createElement('div');
+        modal.className = 'order-modal';
+        
+        // Format date
+        const orderDate = new Date(order.date);
+        const formattedDate = `${orderDate.getDate().toString().padStart(2, '0')}.${(orderDate.getMonth() + 1).toString().padStart(2, '0')}.${orderDate.getFullYear()}`;
+        
+        // Create modal content
+        modal.innerHTML = `
+            <div class="order-modal-content">
+                <span class="close-modal">&times;</span>
+                <h2>Ordredetaljer</h2>
+                <div class="order-info">
+                    <div class="order-info-group">
+                        <span class="label">Ordrenummer:</span>
+                        <span class="value">${order.id}</span>
+                    </div>
+                    <div class="order-info-group">
+                        <span class="label">Dato:</span>
+                        <span class="value">${formattedDate}</span>
+                    </div>
+                    <div class="order-info-group">
+                        <span class="label">Status:</span>
+                        <span class="value status ${getStatusClass(order.status)}">${order.status}</span>
+                    </div>
+                </div>
+                
+                <h3>Ordrelinjer</h3>
+                <div class="order-items">
+                    ${order.items.map(item => `
+                        <div class="modal-order-item">
+                            <img src="${item.image}" alt="${item.name}" class="item-image">
+                            <div class="item-details">
+                                <h4>${item.name}</h4>
+                                <div class="item-meta">
+                                    <span class="quantity">Antall: ${item.quantity}</span>
+                                    <span class="price">${formatPrice(item.price)}</span>
+                                </div>
+                            </div>
+                            <div class="item-total">${formatPrice(item.price * item.quantity)}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="order-summary">
+                    <div class="summary-line">
+                        <span>Delsum:</span>
+                        <span>${formatPrice(order.subtotal)}</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Frakt:</span>
+                        <span>${order.deliveryCost === 0 ? 'Gratis' : formatPrice(order.deliveryCost)}</span>
+                    </div>
+                    <div class="summary-line total">
+                        <span>Totalt:</span>
+                        <span>${formatPrice(order.total)}</span>
+                    </div>
+                </div>
+                
+                <h3>Leveringsinformasjon</h3>
+                <div class="delivery-info">
+                    <div class="info-group">
+                        <span class="label">Navn:</span>
+                        <span class="value">${order.customer.firstname} ${order.customer.lastname}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">Adresse:</span>
+                        <span class="value">${order.customer.address}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">Postnummer:</span>
+                        <span class="value">${order.customer.postal}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">Sted:</span>
+                        <span class="value">${order.customer.city}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">Leveringsmetode:</span>
+                        <span class="value">${getDeliveryMethodName(order.customer.deliveryMethod)}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">Betalingsmetode:</span>
+                        <span class="value">${getPaymentMethodName(order.customer.paymentMethod)}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Add modal to document
+        document.body.appendChild(modal);
+        
+        // Close modal functionality
+        const closeButton = modal.querySelector('.close-modal');
+        closeButton.onclick = function() {
+            document.body.removeChild(modal);
+        };
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                document.body.removeChild(modal);
+            }
+        };
+    }
+    
+    // View order receipt
+    function viewOrderReceipt(order) {
+        // Open receipt in new window
+        const receiptWindow = window.open('', '_blank', 'width=800,height=600');
+        if (!receiptWindow) {
+            alert('Vennligst tillat popup-vinduer for denne nettsiden.');
+            return;
+        }
+        
+        // Format date
+        const orderDate = new Date(order.date);
+        const formattedDate = `${orderDate.getDate().toString().padStart(2, '0')}.${(orderDate.getMonth() + 1).toString().padStart(2, '0')}.${orderDate.getFullYear()}`;
+        
+        // Create receipt HTML
+        receiptWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Kvittering - ${order.id}</title>
+                <style>
+                    body { font-family: Arial, sans-serif; line-height: 1.6; margin: 0; padding: 20px; }
+                    .receipt { max-width: 800px; margin: 0 auto; border: 1px solid #ddd; padding: 20px; }
+                    .receipt-header { text-align: center; margin-bottom: 20px; }
+                    .receipt-header img { max-width: 200px; }
+                    .receipt-header h1 { color: #003D2D; }
+                    .receipt-info { display: flex; justify-content: space-between; margin-bottom: 20px; }
+                    .receipt-info div { margin-bottom: 10px; }
+                    .receipt-info strong { font-weight: bold; }
+                    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+                    th { text-align: left; padding: 10px; border-bottom: 2px solid #ddd; }
+                    td { padding: 10px; border-bottom: 1px solid #ddd; }
+                    .quantity { text-align: center; }
+                    .price { text-align: right; }
+                    .total-row td { font-weight: bold; border-top: 2px solid #ddd; }
+                    .footer { margin-top: 40px; text-align: center; font-size: 14px; color: #666; }
+                    .print-button { display: block; margin: 20px auto; padding: 10px 20px; background: #FFCD29; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
+                    @media print {
+                        .print-button { display: none; }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="receipt">
+                    <div class="receipt-header">
+                        <img src="../img/neas-logotype-pine-green.svg" alt="Neas Logo">
+                        <h1>Kvittering</h1>
+                    </div>
+                    
+                    <div class="receipt-info">
+                        <div>
+                            <p><strong>Neas AS</strong><br>
+                            Industriveien 7<br>
+                            6517 Kristiansund<br>
+                            Norge</p>
+                            <p>Telefon: 71 56 55 25<br>
+                            E-post: kundeservice@neas.no</p>
+                        </div>
+                        
+                        <div>
+                            <p><strong>Faktura til:</strong><br>
+                            ${order.customer.firstname} ${order.customer.lastname}<br>
+                            ${order.customer.address}<br>
+                            ${order.customer.postal} ${order.customer.city}</p>
+                            <p>Ordrenummer: ${order.id}<br>
+                            Dato: ${formattedDate}</p>
+                        </div>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Produkt</th>
+                                <th class="quantity">Antall</th>
+                                <th class="price">Pris</th>
+                                <th class="price">Totalt</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${order.items.map(item => `
+                                <tr>
+                                    <td>${item.name}</td>
+                                    <td class="quantity">${item.quantity}</td>
+                                    <td class="price">${formatPrice(item.price)}</td>
+                                    <td class="price">${formatPrice(item.price * item.quantity)}</td>
+                                </tr>
+                            `).join('')}
+                            <tr>
+                                <td colspan="3" class="price">Delsum:</td>
+                                <td class="price">${formatPrice(order.subtotal)}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="price">Frakt (${getDeliveryMethodName(order.customer.deliveryMethod)}):</td>
+                                <td class="price">${order.deliveryCost === 0 ? 'Gratis' : formatPrice(order.deliveryCost)}</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td colspan="3" class="price">Totalt (inkl. MVA):</td>
+                                <td class="price">${formatPrice(order.total)}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div>
+                        <p><strong>Betalingsmetode:</strong> ${getPaymentMethodName(order.customer.paymentMethod)}</p>
+                    </div>
+                    
+                    <div class="footer">
+                        <p>Takk for handelen hos Neas!</p>
+                        <p>Org. nr: NO 985 991 952 MVA</p>
+                    </div>
+                    
+                    <button class="print-button" onclick="window.print()">Skriv ut kvittering</button>
+                </div>
+            </body>
+            </html>
+        `);
+        
+        receiptWindow.document.close();
+    }
+    
+    // Helper function to format price
+    function formatPrice(price) {
+        return price.toFixed(2).replace('.', ',') + ' kr';
+    }
+    
+    // Helper function to get status class
+    function getStatusClass(status) {
+        switch (status.toLowerCase()) {
+            case 'levert':
+            case 'delivered':
+                return 'delivered';
+            case 'sendt':
+            case 'shipped':
+                return 'shipped';
+            case 'kansellert':
+            case 'cancelled':
+                return 'cancelled';
+            case 'behandles':
+            case 'processing':
+                return 'pending';
+            default:
+                return 'pending';
+        }
+    }
+    
+    // Helper function to get delivery method name
+    function getDeliveryMethodName(method) {
+        switch (method) {
+            case 'home': return 'Hjemlevering';
+            case 'postnord': return 'PostNord pakkeboks';
+            case 'postoffice': return 'Postkontor';
+            case 'store': return 'Hent i butikk';
+            default: return method;
+        }
+    }
+    
+    // Helper function to get payment method name
+    function getPaymentMethodName(method) {
+        switch (method) {
+            case 'visa': return 'Visa';
+            case 'mastercard': return 'Mastercard';
+            case 'vipps': return 'Vipps';
+            case 'googlepay': return 'Google Pay';
+            default: return method;
+        }
+    }
+    
+    // Get current user
+    function getCurrentUser() {
+        return JSON.parse(localStorage.getItem('neas_current_user')) || null;
+    }
 }); 
