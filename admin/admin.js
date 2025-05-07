@@ -43,6 +43,96 @@ let filteredOrders = []; // Зберігатиме відфільтровані 
 let allUsers = []; // Зберігатиме всіх користувачів для пошуку
 let filteredUsers = []; // Зберігатиме відфільтрованих користувачів
 
+// Object to define category-specific fields
+const CATEGORY_SPECIFIC_FIELDS = {
+    // Mobile phones category
+    '1': [
+        { 
+            title: 'Mobilspesifikasjoner',
+            fields: [
+                { name: 'screenSize', label: 'Skjermstørrelse (tommer)', type: 'text', placeholder: 'f.eks. 6.1' },
+                { name: 'processor', label: 'Prosessor', type: 'text', placeholder: 'f.eks. Apple A15 Bionic' },
+                { name: 'ram', label: 'RAM', type: 'text', placeholder: 'f.eks. 4 GB' },
+                { name: 'storage', label: 'Lagring', type: 'text', placeholder: 'f.eks. 128 GB' },
+                { name: 'camera', label: 'Kamera', type: 'text', placeholder: 'f.eks. 12 MP + 12 MP' },
+                { name: 'battery', label: 'Batteri', type: 'text', placeholder: 'f.eks. 3000 mAh' },
+                { name: 'operatingSystem', label: 'Operativsystem', type: 'text', placeholder: 'f.eks. iOS 16' },
+                { name: 'color', label: 'Farge', type: 'text', placeholder: 'f.eks. Svart, Hvit, Blå' }
+            ]
+        }
+    ],
+    // PC & datautstyr category
+    '2': [
+        {
+            title: 'PC-spesifikasjoner',
+            fields: [
+                { name: 'processorType', label: 'Prosessortype', type: 'text', placeholder: 'f.eks. Intel Core i7' },
+                { name: 'processorSpeed', label: 'Prosessorhastighet', type: 'text', placeholder: 'f.eks. 3.2 GHz' },
+                { name: 'ramSize', label: 'RAM-størrelse', type: 'text', placeholder: 'f.eks. 16 GB' },
+                { name: 'storageType', label: 'Lagringstype', type: 'text', placeholder: 'f.eks. SSD, HDD' },
+                { name: 'storageCapacity', label: 'Lagringskapasitet', type: 'text', placeholder: 'f.eks. 512 GB' },
+                { name: 'graphicsCard', label: 'Grafikkort', type: 'text', placeholder: 'f.eks. NVIDIA GeForce RTX 3060' },
+                { name: 'screenSize', label: 'Skjermstørrelse', type: 'text', placeholder: 'f.eks. 15.6 tommer' },
+                { name: 'operatingSystem', label: 'Operativsystem', type: 'text', placeholder: 'f.eks. Windows 11' },
+                { name: 'weight', label: 'Vekt', type: 'text', placeholder: 'f.eks. 1.8 kg' }
+            ]
+        }
+    ],
+    // TV, lyd og smarte hjem category
+    '3': [
+        {
+            title: 'TV-spesifikasjoner',
+            fields: [
+                { name: 'screenSize', label: 'Skjermstørrelse', type: 'text', placeholder: 'f.eks. 55 tommer' },
+                { name: 'resolution', label: 'Oppløsning', type: 'text', placeholder: 'f.eks. 4K (3840 x 2160)' },
+                { name: 'tvType', label: 'TV-type', type: 'text', placeholder: 'f.eks. LED, OLED, QLED' },
+                { name: 'smartFeatures', label: 'Smart-funksjoner', type: 'text', placeholder: 'f.eks. Android TV, webOS' },
+                { name: 'refreshRate', label: 'Oppdateringsfrekvens', type: 'text', placeholder: 'f.eks. 120 Hz' },
+                { name: 'hdmiPorts', label: 'HDMI-porter', type: 'number', placeholder: 'f.eks. 4' },
+                { name: 'usbPorts', label: 'USB-porter', type: 'number', placeholder: 'f.eks. 2' },
+                { name: 'dimensions', label: 'Dimensjoner', type: 'text', placeholder: 'f.eks. 123 x 70 x 5.8 cm' }
+            ]
+        }
+    ],
+    // Gaming category
+    '4': [
+        {
+            title: 'Gaming-spesifikasjoner',
+            fields: [
+                { name: 'platform', label: 'Plattform', type: 'text', placeholder: 'f.eks. PlayStation 5, PC, Xbox Series X' },
+                { name: 'genre', label: 'Sjanger', type: 'text', placeholder: 'f.eks. Action, RPG, Strategi' },
+                { name: 'ageRating', label: 'Aldersgrense', type: 'text', placeholder: 'f.eks. PEGI 18' },
+                { name: 'multiplayer', label: 'Flerspiller', type: 'text', placeholder: 'f.eks. Ja (online, lokalt)' },
+                { name: 'languages', label: 'Språk', type: 'text', placeholder: 'f.eks. Engelsk, Norsk' },
+                { name: 'releaseDate', label: 'Utgivelsesdato', type: 'date' },
+                { name: 'developer', label: 'Utvikler', type: 'text', placeholder: 'f.eks. Ubisoft, EA' }
+            ]
+        },
+        {
+            title: 'Gaming-utstyr spesifikasjoner',
+            fields: [
+                { name: 'compatibility', label: 'Kompatibilitet', type: 'text', placeholder: 'f.eks. PS5, Xbox, PC' },
+                { name: 'connectivity', label: 'Tilkobling', type: 'text', placeholder: 'f.eks. Bluetooth, 2.4 GHz, Kabel' },
+                { name: 'batteryLife', label: 'Batterilevetid', type: 'text', placeholder: 'f.eks. 40 timer' }
+            ]
+        }
+    ],
+    // PC-komponenter category
+    '5': [
+        {
+            title: 'PC-komponent spesifikasjoner',
+            fields: [
+                { name: 'componentType', label: 'Komponenttype', type: 'text', placeholder: 'f.eks. CPU, GPU, RAM, SSD' },
+                { name: 'compatibility', label: 'Kompatibilitet', type: 'text', placeholder: 'f.eks. AMD AM4, Intel LGA 1200' },
+                { name: 'performance', label: 'Ytelse', type: 'text', placeholder: 'f.eks. 4.8 GHz, 3200 MHz, 7200 RPM' },
+                { name: 'powerConsumption', label: 'Strømforbruk', type: 'text', placeholder: 'f.eks. 65W, 150W' },
+                { name: 'dimensions', label: 'Dimensjoner', type: 'text', placeholder: 'f.eks. 30 x 10 x 5 cm' },
+                { name: 'warranty', label: 'Garanti', type: 'text', placeholder: 'f.eks. 5 år' }
+            ]
+        }
+    ]
+};
+
 // Initialize default categories if none exist
 function initializeDefaultCategories() {
     const existingCategories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
@@ -127,7 +217,7 @@ function initializeDOMElements() {
     const cancelBtns = document.querySelectorAll('.cancel-btn');
 
     if (addProductBtn) {
-        addProductBtn.addEventListener('click', () => {
+        addProductBtn.addEventListener('click', async () => {
             hideAllModals();
             if (productForm) {
                 productForm.reset();
@@ -136,6 +226,24 @@ function initializeDOMElements() {
             if (imagePreview) {
                 imagePreview.innerHTML = '';
             }
+            
+            // Make sure categories are loaded before showing the form
+            await loadCategories();
+            
+            // Update category select in the product form
+            const categorySelect = document.getElementById('productCategory');
+            const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
+            
+            if (categorySelect && categories.length > 0) {
+                categorySelect.innerHTML = `
+                    <option value="">Velg kategori</option>
+                    ${categories.map(cat => `<option value="${cat.name}" data-id="${cat.id}">${cat.name}</option>`).join('')}
+                `;
+                
+                // Reset the hidden category ID field
+                document.getElementById('productCategoryId').value = '';
+            }
+            
             productFormContainer.style.display = 'flex';
         });
     }
@@ -213,6 +321,90 @@ function initializeDOMElements() {
             showProductImagesModal(images);
         });
     });
+
+    // Add category change event handler
+    const categorySelect = document.getElementById('productCategory');
+    if (categorySelect) {
+        categorySelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const categoryId = selectedOption.dataset.id || '';
+            document.getElementById('productCategoryId').value = categoryId;
+            console.log('Category selected:', selectedOption.value, 'ID:', categoryId);
+            
+            // Update dynamic fields based on category
+            updateCategorySpecificFields(categoryId);
+        });
+    }
+}
+
+// Function to update dynamic fields based on selected category
+function updateCategorySpecificFields(categoryId) {
+    const fieldsContainer = document.getElementById('categorySpecificFields');
+    if (!fieldsContainer) return;
+    
+    // Clear existing fields
+    fieldsContainer.innerHTML = '';
+    
+    // If no category selected or category has no specific fields, return
+    if (!categoryId || !CATEGORY_SPECIFIC_FIELDS[categoryId]) {
+        return;
+    }
+    
+    // Get field groups for the selected category
+    const fieldGroups = CATEGORY_SPECIFIC_FIELDS[categoryId];
+    
+    // Create and append fields for each group
+    fieldGroups.forEach(group => {
+        // Create group container
+        const groupContainer = document.createElement('div');
+        groupContainer.className = 'field-group';
+        
+        // Add title
+        const title = document.createElement('h4');
+        title.textContent = group.title;
+        groupContainer.appendChild(title);
+        
+        // Create specs grid for the fields
+        const specsGrid = document.createElement('div');
+        specsGrid.className = 'specs-grid';
+        
+        // Add fields to grid
+        group.fields.forEach(field => {
+            const formGroup = document.createElement('div');
+            formGroup.className = 'form-group';
+            
+            const label = document.createElement('label');
+            label.setAttribute('for', `product${field.name.charAt(0).toUpperCase() + field.name.slice(1)}`);
+            label.textContent = field.label;
+            
+            let input;
+            if (field.type === 'textarea') {
+                input = document.createElement('textarea');
+            } else {
+                input = document.createElement('input');
+                input.type = field.type || 'text';
+            }
+            
+            input.id = `product${field.name.charAt(0).toUpperCase() + field.name.slice(1)}`;
+            input.name = field.name;
+            
+            if (field.placeholder) {
+                input.placeholder = field.placeholder;
+            }
+            
+            if (field.required) {
+                input.required = true;
+                label.innerHTML += ' <span class="required">*</span>';
+            }
+            
+            formGroup.appendChild(label);
+            formGroup.appendChild(input);
+            specsGrid.appendChild(formGroup);
+        });
+        
+        groupContainer.appendChild(specsGrid);
+        fieldsContainer.appendChild(groupContainer);
+    });
 }
 
 // Handle product edit
@@ -246,6 +438,19 @@ async function handleProductEdit(event) {
             if (matchingOption) {
                 categorySelect.value = matchingOption.value;
                 categoryIdInput.value = matchingOption.dataset.id;
+                
+                // Update category-specific fields
+                updateCategorySpecificFields(matchingOption.dataset.id);
+                
+                // Fill in category-specific data if it exists
+                if (product.categorySpecificData) {
+                    for (const [key, value] of Object.entries(product.categorySpecificData)) {
+                        const input = productForm.elements[key];
+                        if (input) {
+                            input.value = value;
+                        }
+                    }
+                }
             }
         }
         
@@ -355,41 +560,112 @@ async function handleFormSubmit(event, formType) {
             formData.set('features', form.elements.features.value);
             formData.set('createdAt', new Date().toISOString());
             
-            // Використовуємо ID категорії замість назви
+            // Get category ID from the hidden field
             const categoryId = form.elements.categoryId.value;
+            
+            // Check if category ID exists
+            if (!categoryId) {
+                alert('Vennligst velg en kategori');
+                return;
+            }
+            
             formData.set('category', categoryId);
+            console.log('Submitting product with category ID:', categoryId);
+            
+            // Collect category-specific fields
+            const categorySpecificData = {};
+            if (CATEGORY_SPECIFIC_FIELDS[categoryId]) {
+                CATEGORY_SPECIFIC_FIELDS[categoryId].forEach(group => {
+                    group.fields.forEach(field => {
+                        const element = form.elements[field.name];
+                        if (element && element.value) {
+                            categorySpecificData[field.name] = element.value;
+                        }
+                    });
+                });
+            }
+            
+            // Add category specific data to formData
+            if (Object.keys(categorySpecificData).length > 0) {
+                formData.set('categorySpecificData', JSON.stringify(categorySpecificData));
+            }
             
             const editId = form.dataset.editId;
             const method = editId ? 'PUT' : 'POST';
             const url = editId ? `http://localhost:3000/api/products/${editId}` : 'http://localhost:3000/api/products';
+            
             // Зчитуємо всі зображення
             const imagesInput = form.elements.images;
             if (imagesInput && imagesInput.files && imagesInput.files.length > 0) {
-                const files = Array.from(imagesInput.files);
-                const readers = files.map(file => new Promise(resolve => {
-                    const reader = new FileReader();
-                    reader.onload = e => resolve(e.target.result);
-                    reader.readAsDataURL(file);
-                }));
-                const imagesBase64 = await Promise.all(readers);
-                formData.set('images', JSON.stringify(imagesBase64));
+                const files = imagesInput.files;
+                const readers = [];
+                
+                for (let i = 0; i < files.length; i++) {
+                    readers.push(
+                        new Promise((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.onload = e => resolve(e.target.result);
+                            reader.onerror = e => reject(e);
+                            reader.readAsDataURL(files[i]);
+                        })
+                    );
+                }
+                
+                try {
+                    const imagesBase64 = await Promise.all(readers);
+                    formData.set('images', JSON.stringify(imagesBase64));
+                } catch (e) {
+                    console.error('Error reading image files:', e);
+                    alert('Error processing images. Please try again.');
+                    return;
+                }
             } else if (editId && form.dataset.images) {
                 // Якщо редагування і не вибрано нових зображень — залишаємо старі
                 formData.set('images', form.dataset.images);
             }
+            
+            // Підготовка даних для відправки на сервер
+            const jsonData = {};
+            formData.forEach((value, key) => {
+                jsonData[key] = value;
+            });
+            
+            // Якщо є зображення, перетворюємо їх з рядка в масив
+            if (jsonData.images && typeof jsonData.images === 'string' && jsonData.images.startsWith('[')) {
+                try {
+                    jsonData.images = JSON.parse(jsonData.images);
+                } catch (e) {
+                    console.error('Error parsing images JSON:', e);
+                }
+            }
+            
+            // Parse categorySpecificData if it exists
+            if (jsonData.categorySpecificData && typeof jsonData.categorySpecificData === 'string') {
+                try {
+                    jsonData.categorySpecificData = JSON.parse(jsonData.categorySpecificData);
+                } catch (e) {
+                    console.error('Error parsing categorySpecificData JSON:', e);
+                }
+            }
+            
             const response = await fetch(url, {
                 method,
                 headers: {
-                  'Content-Type': 'application/json'
+                    'Content-Type': 'application/json'
                 },
-                body: JSON.stringify(Object.fromEntries(formData))
+                body: JSON.stringify(jsonData)
             });
+            
             if (!response.ok) throw new Error('Kunne ikke lagre produktet');
             alert(editId ? 'Produkt oppdatert!' : 'Produkt opprettet!');
             form.reset();
             delete form.dataset.editId;
             hideAllModals();
             await loadProducts();
+            
+            // After successfully adding/updating a product, update the corresponding category page if it exists
+            createOrUpdateCategoryPage(categoryId);
+            
         } else if (formType === 'categoryForm') {
             const categoryData = {
                 name: formData.get('name'),
@@ -571,8 +847,9 @@ async function loadProducts() {
             // Додаємо обробник зміни категорії
             categorySelect.addEventListener('change', function() {
                 const selectedOption = this.options[this.selectedIndex];
-                const categoryId = selectedOption.dataset.id;
+                const categoryId = selectedOption.dataset.id || '';
                 document.getElementById('productCategoryId').value = categoryId;
+                console.log('Category selected:', selectedOption.value, 'ID:', categoryId);
             });
         }
 
@@ -1934,4 +2211,59 @@ function exportOrdersToCsv() {
     
     // Показуємо повідомлення про успіх
     alert(`${filteredOrders.length} bestillinger eksportert til CSV`);
-} 
+}
+
+// Function to create or update category page
+async function createOrUpdateCategoryPage(categoryId) {
+    // Get the category information
+    const categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || '[]');
+    const category = categories.find(cat => cat.id === categoryId);
+    
+    if (!category) {
+        console.error('Category not found for ID:', categoryId);
+        return;
+    }
+    
+    // Create a directory for the category if it doesn't exist
+    try {
+        // Use fetch to check if directory exists by checking for index.html
+        const folderName = category.name.toLowerCase().replace(/\s+/g, '-');
+        const response = await fetch(`${folderName}/index.html`);
+        
+        if (response.status === 404) {
+            // Directory or file doesn't exist - create it
+            await createCategoryPage(category, folderName);
+        } else {
+            // Directory exists - update product listings
+            await updateCategoryProductListing(category, folderName);
+        }
+    } catch (error) {
+        console.error('Error checking/creating category page:', error);
+        // If fetch fails, probably the directory doesn't exist
+        const folderName = category.name.toLowerCase().replace(/\s+/g, '-');
+        await createCategoryPage(category, folderName);
+    }
+}
+
+// Function to create a new category page
+async function createCategoryPage(category, folderName) {
+    console.log(`Creating category page for ${category.name} in folder ${folderName}`);
+    
+    // This function would normally create the directory and files
+    // Since we can't directly create directories through the browser,
+    // we would need server-side implementation for this
+    // For now, just log what would happen
+    
+    alert(`En ny kategoryside for "${category.name}" burde opprettes i mappen "${folderName}". Dette krever server-side implementering.`);
+}
+
+// Function to update product listings on a category page
+async function updateCategoryProductListing(category, folderName) {
+    console.log(`Updating product listings for ${category.name} in folder ${folderName}`);
+    
+    // This would update the product listings on an existing category page
+    // Since we would need to modify files on the server, this also requires server-side implementation
+    
+    // For demonstration purposes, just log what would happen
+    alert(`Produktoppføringer for kategorien "${category.name}" burde oppdateres. Dette krever server-side implementering.`);
+}

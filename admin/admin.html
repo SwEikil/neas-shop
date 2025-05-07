@@ -177,6 +177,8 @@
                         <input type="file" id="productImages" name="images" accept="image/*" multiple>
                         <div class="image-preview"></div>
                     </div>
+                    
+                    <!-- Common fields for all products -->
                     <div class="form-group">
                         <label for="productModel">Modell</label>
                         <input type="text" id="productModel" name="model">
@@ -193,6 +195,12 @@
                         <label for="productFeatures">Nøkkelfunksjoner (kommaseparert)</label>
                         <input type="text" id="productFeatures" name="features">
                     </div>
+                    
+                    <!-- Dynamic fields container - will be populated based on category -->
+                    <div id="categorySpecificFields" class="category-specific-fields">
+                        <!-- Dynamic fields will be inserted here -->
+                    </div>
+                    
                     <div class="form-actions">
                         <button type="submit">Lagre</button>
                         <button type="button" class="cancel-btn">Avbryt</button>

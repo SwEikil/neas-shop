@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PC, datautstyr og kontor | Neas Shop</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="img/neas" href="../img/neas-symbol-pine-green.svg">
+  <link rel="stylesheet" href="../styles/header.css">
+  <link rel="stylesheet" href="../styles/footer.css">
+  <link rel="stylesheet" href="../compare.css">
+</head>
+<body>
+  <!-- Modalt vindu for sammenligning -->
+  <div class="compare-modal" id="compareModal">
+    <div class="compare-modal-content">
+      <div class="compare-header">
+        <h2 class="compare-title">Sammenlign</h2>
+        <button class="compare-clear">Slett liste</button>
+        <button class="close-modal">
+          <img src="../img/X.svg" alt="Close">
+        </button>
+      </div>
+      <div class="compare-products">
+        <!-- Produktkort vil bli lagt til dynamisk via JavaScript -->
+      </div>
+      <div class="compare-details">
+        <div class="details-section">
+          <h3 class="section-title">Vekt og dimensjoner</h3>
+          <div class="details-row">
+            <div class="details-label">Nettomål uten emballasje (D x B x H)</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Bruttomål med emballasje (D x B x H)</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Nettovekt</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Bruttovekt</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+        </div>
+        <div class="details-section">
+          <h3 class="section-title">Design og utforming</h3>
+          <div class="details-row">
+            <div class="details-label">Materiale</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Primærfarge</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+          <div class="details-row">
+            <div class="details-label">Sekundærfarger</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+            <div class="details-value">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modalt vindu for favoritter -->
+  <div class="favorites-modal" id="favoritesModal">
+    <div class="favorites-content">
+      <div class="favorites-header">
+        <h2>Mine favoritter</h2>
+        <div class="favorites-actions">
+          <button class="select-all-btn">
+            <img src="../img/Square.svg" alt="Select All">
+            Marker alle
+          </button>
+          <button class="share-list">
+            <img src="../img/Share.svg" alt="Share">
+            Del liste
+          </button>
+          <button class="clear-list">
+            <img src="../img/Trash 2.svg" alt="Clear">
+            Slett liste
+          </button>
+          <button class="close-modal">
+            <img src="../img/X.svg" alt="Close">
+          </button>
+        </div>
+      </div>
+      <div class="favorites-list">
+        <!-- Produktkort vil bli lagt til her dynamisk -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Bakgrunnsoverlegg -->
+  <div class="modal-overlay" id="modalOverlay"></div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-container">
+      <div class="logo">
+        <a href="../maine.html">
+          <img src="../img/neas-logotype-sunlight-yellow.svg" alt="Neas Logo">
+        </a>
+      </div>
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <button class="category-menu-button" id="categoryMenuButton">
+            <img src="../img/menu.svg" alt="Kategorier">
+          </button>
+          <input type="text" placeholder="Søk etter produkter, kategori, merke eller artikkel" class="search-input">
+          <button class="search-button">
+            <img src="../img/search.svg" alt="Søk">
+          </button>
+        </div>
+        <div class="search-dropdown" id="searchDropdown"></div>
+        <div class="category-menu" id="categoryMenu">
+          <div class="category-title">Kategorier</div>
+          <a href="../admin/admin.html" class="category-item admin-item">
+            <div class="category-icon">
+              <img src="../img/system-administrator.png" alt="Admin">
+            </div>
+            <span>Administrasjonspanel</span>
+          </a>
+          <a href="../mobiler/index.html" class="category-item">
+            <div class="category-icon">
+              <img src="../img/phone-black.svg" alt="Mobil">
+            </div>
+            <span>Mobil og smartklokker</span>
+          </a>
+          <a href="#" class="category-item active">
+            <div class="category-icon">
+              <img src="../img/pc-black.svg" alt="PC">
+            </div>
+            <span>PC, datautstyr og kontor</span>
+          </a>
+          <a href="../tv-lyd/index.html" class="category-item">
+            <div class="category-icon">
+              <img src="../img/tv-black.svg" alt="TV">
+            </div>
+            <span>TV, lyd og smarte hjem</span>
+          </a>
+          <a href="../gaming/index.html" class="category-item">
+            <div class="category-icon">
+              <img src="../img/game_black.svg" alt="Gaming">
+            </div>
+            <span>Gaming</span>
+          </a>
+          <a href="../pc-komponenter/index.html" class="category-item">
+            <div class="category-icon">
+              <img src="../img/cpu-black.svg" alt="PC-komponenter">
+            </div>
+            <span>PC-komponenter</span>
+          </a>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <div class="nav-item">
+          <a href="#" id="favoritesLink">
+            <img src="../img/favorite.svg" alt="Favoritt">
+            <span>Favoritt</span>
+          </a>
+        </div>
+        <div class="nav-item">
+          <a href="../Handlekurv/cart.html">
+            <img src="../img/shopping-cart.svg" alt="Handlekurv">
+            <span>Handlekurv</span>
+            <span class="cart-counter">0</span>
+          </a>
+        </div>
+        <div class="nav-item">
+          <a href="#" id="compareLink">
+            <img src="../img/scales.svg" alt="Skalaer">
+            <span>Skalaer</span>
+            <span class="compare-counter">0</span>
+          </a>
+        </div>
+        <div class="nav-item">
+          <a href="../login-page/login.html" id="authLink">
+            <img src="../img/account_circle.svg" alt="Logg inn">
+            <span id="authLinkText">Logg inn</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HOVEDINNHOLD -->
+  <main>
+    <div class="category-banner">
+      <h1>PC, datautstyr og kontor</h1>
+      <p>Opplev den nyeste teknologien for hjemmekontor og produktivitet</p>
+    </div>
+
+    <div class="filters-container">
+      <div class="filter-group">
+        <h3>Filtrer etter</h3>
+        <div class="filter-options">
+          <div class="filter-option">
+            <label>
+              <input type="checkbox" class="filter-checkbox" data-filter="bærbar">
+              <span>Bærbar PC</span>
+            </label>
+          </div>
+          <div class="filter-option">
+            <label>
+              <input type="checkbox" class="filter-checkbox" data-filter="stasjonær">
+              <span>Stasjonær PC</span>
+            </label>
+          </div>
+          <div class="filter-option">
+            <label>
+              <input type="checkbox" class="filter-checkbox" data-filter="skjerm">
+              <span>Skjerm</span>
+            </label>
+          </div>
+          <div class="filter-option">
+            <label>
+              <input type="checkbox" class="filter-checkbox" data-filter="tastatur">
+              <span>Tastatur</span>
+            </label>
+          </div>
+          <div class="filter-option">
+            <label>
+              <input type="checkbox" class="filter-checkbox" data-filter="mus">
+              <span>Mus</span>
+            </label>
+          </div>
+          <div class="filter-option">
+            <label>
+              <input type="checkbox" class="filter-checkbox" data-filter="kontor">
+              <span>Kontorutstyr</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h3>Pris</h3>
+        <div class="price-slider">
+          <input type="range" class="price-range" min="0" max="50000" step="500" value="0">
+          <div class="price-values">
+            <span class="min-price">0 kr</span>
+            <span class="max-price">50 000 kr</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <h3>Merke</h3>
+        <div class="filter-options">
+          <div class="filter-option">
+            <label>
+              <input type="checkbox" class="filter-checkbox" data-filter="apple">
+              <span>Apple</span>
+            </label>
+          </div>
+          <div class="filter-option">
+            <label>
+              <input type="checkbox" class="filter-checkbox" data-filter="dell">
+              <span>Dell</span>
+            </label>
+          </div>
+          <div class="filter-option">
+            <label>
+              <input type="checkbox" class="filter-checkbox" data-filter="hp">
+              <span>HP</span>
+            </label>
+          </div>
+          <div class="filter-option">
+            <label>
+              <input type="checkbox" class="filter-checkbox" data-filter="asus">
+              <span>Asus</span>
+            </label>
+          </div>
+          <div class="filter-option">
+            <label>
+              <input type="checkbox" class="filter-checkbox" data-filter="lenovo">
+              <span>Lenovo</span>
+            </label>
+          </div>
+          <div class="filter-option">
+            <label>
+              <input type="checkbox" class="filter-checkbox" data-filter="samsung">
+              <span>Samsung</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-sort">
+      <label for="sortOptions">Sorter etter:</label>
+      <select id="sortOptions">
+        <option value="popular">Popularitet</option>
+        <option value="price-asc">Pris (lavest først)</option>
+        <option value="price-desc">Pris (høyest først)</option>
+        <option value="name-asc">Navn (A-Å)</option>
+        <option value="name-desc">Navn (Å-A)</option>
+        <option value="newest">Nyeste først</option>
+      </select>
+    </div>
+
+    <div class="products-container" id="productsContainer">
+      <!-- Produktkort vil bli lagt til dynamisk -->
+    </div>
+    
+    <div class="pagination">
+      <button class="pagination-btn prev-btn">Forrige</button>
+      <div class="pagination-numbers">
+        <span class="pagination-number active">1</span>
+        <span class="pagination-number">2</span>
+        <span class="pagination-number">3</span>
+      </div>
+      <button class="pagination-btn next-btn">Neste</button>
+    </div>
+  </main>
+
+  <div class="modal-product" id="productModal">
+    <div class="modal-product-content">
+      <!-- Product modal content will be populated by JavaScript -->
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-logo">
+        <img src="../img/neas-logotype-sunlight-yellow.svg" alt="Neas Logo">
+      </div>
+      <div class="footer-links">
+        <div class="footer-column">
+          <h4>Kundeservice</h4>
+          <ul>
+            <li><a href="#">Kontakt oss</a></li>
+            <li><a href="#">Ofte stilte spørsmål</a></li>
+            <li><a href="#">Kjøpsbetingelser</a></li>
+            <li><a href="#">Personvern</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h4>Kategorier</h4>
+          <ul>
+            <li><a href="../mobiler/index.html">Mobil og smartklokker</a></li>
+            <li><a href="#">PC, datautstyr og kontor</a></li>
+            <li><a href="../tv-lyd/index.html">TV, lyd og smarte hjem</a></li>
+            <li><a href="../gaming/index.html">Gaming</a></li>
+            <li><a href="../pc-komponenter/index.html">PC-komponenter</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h4>Om Neas</h4>
+          <ul>
+            <li><a href="#">Om oss</a></li>
+            <li><a href="#">Karriere</a></li>
+            <li><a href="#">Presse</a></li>
+            <li><a href="#">Bærekraft</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-newsletter">
+        <h4>Nyhetsbrev</h4>
+        <p>Meld deg på vårt nyhetsbrev for å få eksklusive tilbud</p>
+        <form class="newsletter-form">
+          <input type="email" placeholder="Din e-postadresse" required>
+          <button type="submit">Meld på</button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="social-links">
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+      </div>
+      <p>&copy; 2024 Neas Shop. Alle rettigheter reservert.</p>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPTS -->
+  <script src="../auth-local.js"></script>
+  <script src="js/main.js"></script>
+  <script src="../compare.js"></script>
+</body>
+</html> 

@@ -192,25 +192,29 @@
           </div>
           
           <div class="product-modal-actions">
-            <div class="quantity-selector">
-              <button class="quantity-btn minus">-</button>
-              <input type="number" value="1" min="1" max="99" class="quantity-input">
-              <button class="quantity-btn plus">+</button>
+            <div class="quantity-and-cart">
+              <div class="quantity-selector">
+                <button class="quantity-btn minus">-</button>
+                <input type="number" class="quantity-input" value="1" min="1" max="99">
+                <button class="quantity-btn plus">+</button>
+              </div>
+              <button class="add-to-cart-btn">
+                <img src="img/shopping-cart.svg" alt="Add to cart">
+                Legg i handlekurv
+              </button>
             </div>
-            
-            <button class="add-to-cart-btn">
-              <img src="img/shopping-cart.svg" alt="Cart">
-              Legg i handlekurv
-            </button>
-            
             <div class="product-modal-action-btns">
-              <button class="product-modal-favorite-btn" type="button" id="modalFavoriteBtn" onclick="console.log('Пряме натискання на кнопку в HTML');">
-                <img src="img/favorite.svg" alt="Add to favorites" id="modalFavoriteBtnImg">
+              <button class="product-modal-favorite-btn">
+                <img id="modalFavoriteBtnImg" src="img/favorite.svg" alt="Add to favorites">
                 <span id="modalFavoriteBtnText">Legg til favoritter</span>
               </button>
-              <button class="product-modal-compare-btn" type="button">
+              <button class="product-modal-compare-btn">
                 <img src="img/scales.svg" alt="Compare">
                 Legg til sammenligning
+              </button>
+              <button class="product-detail-btn" id="productDetailBtn">
+                <img src="img/eye.svg" alt="View details">
+                Vis mer
               </button>
             </div>
           </div>
@@ -252,24 +256,30 @@
             </div>
             <span>Administrasjonspanel</span>
           </a>
-          <a href="mobiler/index.html" class="category-item">
-            <div class="category-icon">
+          <div class="main-section">
+            <a href="mobiler/index.html" class="main-section-link">
               <img src="img/phone-black.svg" alt="Mobil">
-            </div>
-            <span>Mobil og smartklokker</span>
-          </a>
-          <a href="#" class="category-item">
-            <div class="category-icon">
-              <img src="img/pc-black.svg" alt="PC">
-            </div>
-            <span>PC, datautstyr og kontor</span>
-          </a>
-          <a href="#" class="category-item">
-            <div class="category-icon">
-              <img src="img/tv-black.svg" alt="TV">
-            </div>
-            <span>TV, lyd og smarte hjem</span>
-          </a>
+              <span>Mobil og smartklokker</span>
+            </a>
+          </div>
+          <div class="main-section">
+            <a href="pc-datautstyr/index.html" class="main-section-link">
+              <img src="img/pc.svg" alt="PC & MONITOR">
+              <span>PC & MONITOR</span>
+            </a>
+          </div>
+          <div class="main-section">
+            <a href="hvitevarer/index.html" class="main-section-link">
+              <img src="img/hvitevarer.svg" alt="HVITEVARER">
+              <span>HVITEVARER</span>
+            </a>
+          </div>
+          <div class="main-section">
+            <a href="tv-lyd/index.html" class="main-section-link">
+              <img src="img/tv.svg" alt="TV & SMARTE HJEM">
+              <span>TV & SMARTE HJEM</span>
+            </a>
+          </div>
           <a href="#" class="category-item">
             <div class="category-icon">
               <img src="img/game_black.svg" alt="Gaming">

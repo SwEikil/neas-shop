@@ -1251,7 +1251,8 @@ body {
 }
 
 .product-modal-favorite-btn,
-.product-modal-compare-btn {
+.product-modal-compare-btn,
+.product-detail-btn {
     flex: 1;
     height: 45px;
     background-color: #f5f7fa;
@@ -1265,15 +1266,19 @@ body {
     justify-content: center;
     gap: 8px;
     transition: background-color 0.2s ease;
+    min-width: 0;
+    width: 100%;
 }
 
 .product-modal-favorite-btn:hover,
-.product-modal-compare-btn:hover {
+.product-modal-compare-btn:hover,
+.product-detail-btn:hover {
     background-color: #e1e5eb;
 }
 
 .product-modal-favorite-btn img,
-.product-modal-compare-btn img {
+.product-modal-compare-btn img,
+.product-detail-btn img {
     width: 16px;
     height: 16px;
 }
@@ -1330,7 +1335,25 @@ body {
     }
     
     .product-modal-action-btns {
-        flex-direction: column;
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+    }
+    
+    .product-modal-favorite-btn,
+    .product-modal-compare-btn,
+    .product-detail-btn {
+        flex: 1;
+        font-size: 12px;
+        padding: 8px 4px;
+    }
+    
+    .product-modal-favorite-btn span,
+    .product-modal-compare-btn span,
+    .product-detail-btn span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 }
 

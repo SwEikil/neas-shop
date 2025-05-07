@@ -152,3 +152,86 @@ connectDB().then(database => {
         console.log(`Server running on http://localhost:${PORT}`);
     });
 });
+
+// CATEGORY PAGE GENERATION
+// This is where server-side logic would be implemented to generate category pages
+// when products are added or updated.
+
+// Example implementation (commented out since we're not implementing full functionality):
+/*
+app.post('/api/products', async (req, res) => {
+  try {
+    // Add the product to the database
+    const result = await db.collection('products').insertOne(req.body);
+    
+    // Get the category information
+    const category = await db.collection('categories').findOne({ id: req.body.category });
+    
+    if (category) {
+      // Generate or update the category page
+      await generateCategoryPage(category);
+    }
+    
+    res.status(201).json({ id: result.insertedId, ...req.body });
+  } catch (error) {
+    console.error('Error creating product:', error);
+    res.status(500).json({ error: 'Failed to create product' });
+  }
+});
+
+app.put('/api/products/:id', async (req, res) => {
+  try {
+    // Update the product in the database
+    await db.collection('products').updateOne(
+      { _id: new ObjectId(req.params.id) },
+      { $set: req.body }
+    );
+    
+    // Get the category information
+    const category = await db.collection('categories').findOne({ id: req.body.category });
+    
+    if (category) {
+      // Generate or update the category page
+      await generateCategoryPage(category);
+    }
+    
+    res.status(200).json({ id: req.params.id, ...req.body });
+  } catch (error) {
+    console.error('Error updating product:', error);
+    res.status(500).json({ error: 'Failed to update product' });
+  }
+});
+
+// Function to generate or update a category page
+async function generateCategoryPage(category) {
+  const categorySlug = category.name.toLowerCase().replace(/\s+/g, '-');
+  const categoryDir = path.join(__dirname, categorySlug);
+  
+  // Create directory if it doesn't exist
+  if (!fs.existsSync(categoryDir)) {
+    fs.mkdirSync(categoryDir);
+    fs.mkdirSync(path.join(categoryDir, 'js'));
+  }
+  
+  // Copy template files and customize for this category
+  const templateIndex = fs.readFileSync(path.join(__dirname, 'templates', 'category-index.html'), 'utf8');
+  const templateJS = fs.readFileSync(path.join(__dirname, 'templates', 'category-main.js'), 'utf8');
+  const templateCSS = fs.readFileSync(path.join(__dirname, 'templates', 'category-style.css'), 'utf8');
+  
+  // Replace placeholders in templates
+  const customizedIndex = templateIndex
+    .replace(/{{CATEGORY_NAME}}/g, category.name)
+    .replace(/{{CATEGORY_ID}}/g, category.id)
+    .replace(/{{CATEGORY_DESCRIPTION}}/g, category.description || '');
+  
+  const customizedJS = templateJS
+    .replace(/{{CATEGORY_ID}}/g, category.id);
+  
+  // Write files
+  fs.writeFileSync(path.join(categoryDir, 'index.html'), customizedIndex);
+  fs.writeFileSync(path.join(categoryDir, 'js', 'main.js'), customizedJS);
+  fs.writeFileSync(path.join(categoryDir, 'style.css'), templateCSS);
+  
+  console.log(`Generated/updated category page for ${category.name}`);
+}
+*/

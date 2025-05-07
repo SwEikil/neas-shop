@@ -451,6 +451,17 @@ function toggleSearch() {
         }
       });
     }
+
+    // Add event listener for the product detail button in modal
+    const productDetailBtn = document.getElementById('productDetailBtn');
+    if (productDetailBtn) {
+      productDetailBtn.addEventListener('click', function() {
+        // Get current product ID and navigate to product detail page
+        if (currentProductId) {
+          window.location.href = `product/product.html?id=${currentProductId}`;
+        }
+      });
+    }
   });
   
   // Банер слайдер

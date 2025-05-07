@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produktdetaljer - Neas Shop</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../styles/footer.css">
+  <link rel="stylesheet" href="product.css">
+  <link rel="icon" type="img/neas" href="../img/neas-symbol-pine-green.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="../styles/header.css">
+  <link rel="stylesheet" href="../compare.css">
+</head>
+<body>
+  <!-- Application Scripts -->
+  <script src="../auth-local.js"></script>
+  <script type="module" src="../script.js"></script>
+  <script type="module" src="product.js"></script>
+  <script src="../compare.js"></script>
+  <script src="../styles/footer.js"></script>
+
+  <!-- Затемнення фону -->
+  <div class="modal-overlay" id="modalOverlay"></div>
+
+  <!-- HEADER / TOPPEN AV SIDEN -->
+  <header>
+    <div class="header-container">
+      <div class="logo">
+        <a href="../maine.html">
+          <img src="../img/neas-logotype-sunlight-yellow.svg" alt="Neas Logo">
+        </a>
+      </div>
+      
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <button class="category-menu-button" id="categoryMenuButton">
+            <img src="../img/menu.svg" alt="Kategorier">
+          </button>
+          <input type="text" placeholder="Søk etter produkter, kategori, merke eller artikkel" class="search-input">
+          <button class="search-button">
+            <img src="../img/search.svg" alt="Søk">
+          </button>
+        </div>
+        <div class="search-dropdown" id="searchDropdown">
+          <!-- Dropdown menu content will be added later -->
+        </div>
+        <div class="category-menu" id="categoryMenu">
+          <div class="category-title">Kategorier</div>
+          <a href="../admin/admin.html" class="category-item admin-item">
+            <div class="category-icon">
+              <img src="../img/system-administrator.png" alt="Admin">
+            </div>
+            <span>Administrasjonspanel</span>
+          </a>
+          <a href="../mobiler/index.html" class="category-item">
+            <div class="category-icon">
+              <img src="../img/phone-black.svg" alt="Mobil">
+            </div>
+            <span>Mobil og smartklokker</span>
+          </a>
+          <a href="#" class="category-item">
+            <div class="category-icon">
+              <img src="../img/pc-black.svg" alt="PC">
+            </div>
+            <span>PC, datautstyr og kontor</span>
+          </a>
+          <a href="#" class="category-item">
+            <div class="category-icon">
+              <img src="../img/tv-black.svg" alt="TV">
+            </div>
+            <span>TV, lyd og smarte hjem</span>
+          </a>
+          <a href="#" class="category-item">
+            <div class="category-icon">
+              <img src="../img/game_black.svg" alt="Gaming">
+            </div>
+            <span>Gaming</span>
+          </a>
+          <a href="#" class="category-item">
+            <div class="category-icon">
+              <img src="../img/cpu-black.svg" alt="PC-komponenter">
+            </div>
+            <span>PC-komponenter</span>
+          </a>
+        </div>
+      </div>
+      
+      <nav class="header-nav">
+        <div class="nav-item">
+          <a href="#">
+            <img src="../img/favorite.svg" alt="Favoritt">
+            <span>Favoritt</span>
+          </a>
+        </div>
+        
+        <div class="nav-item">
+          <a href="../Handlekurv/cart.html">
+            <img src="../img/shopping-cart.svg" alt="Handlekurv">
+            <span>Handlekurv</span>
+            <span class="cart-counter">0</span>
+          </a>
+        </div>
+        
+        <div class="nav-item">
+          <a href="#" id="compareLink">
+            <img src="../img/scales.svg" alt="Skalaer">
+            <span>Skalaer</span>
+            <span class="compare-counter">0</span>
+          </a>
+        </div>
+        
+        <div class="nav-item">
+          <a href="../login-page/login.html" id="authLink">
+            <img src="../img/account_circle.svg" alt="Logg inn">
+            <span id="authLinkText">Logg inn</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="product-page">
+    <div class="breadcrumbs">
+      <a href="../maine.html">Hjem</a> &gt; 
+      <span id="productCategory">Kategori</span> &gt; 
+      <span id="productName">Produktnavn</span>
+    </div>
+
+    <div class="product-container">
+      <div class="product-gallery">
+        <div class="product-main-image">
+          <img id="mainProductImage" src="../img/placeholder.jpg" alt="Product">
+        </div>
+        <div class="product-thumbnails" id="productThumbnails">
+          <!-- Thumbnails will be added dynamically -->
+        </div>
+      </div>
+
+      <div class="product-details">
+        <h1 id="productTitle">Produktnavn</h1>
+        
+        <div id="productRating" class="rating" data-rating="0">
+          <div class="stars">
+            <span class="star" data-value="1">☆</span>
+            <span class="star" data-value="2">☆</span>
+            <span class="star" data-value="3">☆</span>
+            <span class="star" data-value="4">☆</span>
+            <span class="star" data-value="5">☆</span>
+          </div>
+          <span id="ratingCount" class="count">(0)</span>
+        </div>
+
+        <div class="product-price-container">
+          <h2 id="productPrice" class="product-price">0 kr</h2>
+          <span id="stockStatus" class="stock-status in-stock">På lager</span>
+        </div>
+
+        <div class="short-description">
+          <p id="shortDescription">Kort produktbeskrivelse vil vises her.</p>
+        </div>
+
+        <div class="purchase-options">
+          <div class="quantity-selector">
+            <button class="quantity-btn minus">-</button>
+            <input type="number" class="quantity-input" value="1" min="1" max="99">
+            <button class="quantity-btn plus">+</button>
+          </div>
+          
+          <button class="add-to-cart-btn">
+            <img src="../img/shopping-cart.svg" alt="Add to cart">
+            Legg i handlekurv
+          </button>
+        </div>
+
+        <div class="action-buttons">
+          <button class="favorite-btn" id="favoriteBtn">
+            <img src="../img/favorite.svg" alt="Add to favorites">
+            <span>Legg til favoritter</span>
+          </button>
+          
+          <button class="compare-btn" id="compareBtn">
+            <img src="../img/scales.svg" alt="Compare">
+            <span>Legg til sammenligning</span>
+          </button>
+        </div>
+
+        <div class="product-meta">
+          <div class="meta-item">
+            <span class="label">SKU:</span>
+            <span id="productSku" class="value">N/A</span>
+          </div>
+          <div class="meta-item">
+            <span class="label">Merke:</span>
+            <span id="productBrand" class="value">N/A</span>
+          </div>
+          <div class="meta-item">
+            <span class="label">Kategori:</span>
+            <span id="productCategoryName" class="value">N/A</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-tabs">
+      <div class="tabs-header">
+        <button class="tab-btn active" data-tab="description">Produktbeskrivelse</button>
+        <button class="tab-btn" data-tab="specifications">Spesifikasjoner</button>
+        <button class="tab-btn" data-tab="reviews">Anmeldelser</button>
+      </div>
+      
+      <div class="tab-content">
+        <div class="tab-pane active" id="description">
+          <div id="fullDescription">
+            <!-- Full product description will be inserted here -->
+            <p>Detaljert produktbeskrivelse vil vises her.</p>
+          </div>
+        </div>
+        
+        <div class="tab-pane" id="specifications">
+          <div class="specifications-grid" id="specificationsGrid">
+            <!-- Specifications will be inserted here -->
+            <div class="spec-item">
+              <span class="spec-label">Modell</span>
+              <span class="spec-value">N/A</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Dimensjoner</span>
+              <span class="spec-value">N/A</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Vekt</span>
+              <span class="spec-value">N/A</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Materiale</span>
+              <span class="spec-value">N/A</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Farge</span>
+              <span class="spec-value">N/A</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="tab-pane" id="reviews">
+          <div class="reviews-container" id="reviewsContainer">
+            <!-- Reviews will be inserted here -->
+            <p class="no-reviews">Ingen anmeldelser ennå.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="related-products">
+      <h2>Relaterte produkter</h2>
+      <div class="related-products-grid" id="relatedProductsGrid">
+        <!-- Related products will be inserted here -->
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-content">
+      <div class="contact-container">
+        <h3>Kontakt oss</h3>
+        <div class="contact-info">
+          <div class="contact-details">
+            <div class="contact-group">
+              <span class="location">Kristiansund</span>
+              <span class="phone">71 56 55 25</span>
+            </div>
+            <span class="separator">
+              <img src="../img/asterisk.svg" alt="*">
+            </span>
+            <div class="contact-group">
+              <span class="location">Oppdal & Rennebu</span>
+              <span class="phone">72 42 44 44</span>
+            </div>
+            <span class="separator">
+              <img src="../img/asterisk.svg" alt="*">
+            </span>
+            <div class="contact-group">
+              <span class="location">Røros</span>
+              <span class="phone">72 41 48 60</span>
+            </div>
+            <span class="separator">
+              <img src="../img/asterisk.svg" alt="*">
+            </span>
+            <div class="contact-group">
+              <span class="location">Elektro</span>
+              <span class="phone">71 56 65 00</span>
+            </div>
+            <span class="separator">
+              <img src="../img/asterisk.svg" alt="*">
+            </span>
+            <div class="contact-group">
+              <span class="location">IT</span>
+              <span class="phone">71 67 84 90</span>
+            </div>
+          </div>
+          <div class="social-icons">
+            <a href="#" class="social-icon">
+              <img src="../img/facebook.svg" alt="Facebook">
+            </a>
+            <a href="#" class="social-icon">
+              <img src="../img/instagram.svg" alt="Instagram">
+            </a>
+            <a href="#" class="social-icon">
+              <img src="../img/linkedin.svg" alt="LinkedIn">
+            </a>
+            <a href="#" class="social-icon">
+              <img src="../img/youtube.svg" alt="YouTube">
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-links">
+        <div class="footer-column">
+          <h3>Om oss</h3>
+          <div class="links-grid">
+            <div class="links-column">
+              <a href="#">Kontakt</a>
+              <a href="#">Om oss</a>
+              <a href="#">Sponsorat</a>
+              <a href="#">Jobb hos oss</a>
+            </div>
+            <div class="links-column">
+              <a href="#">Hva skjer i nabolaget?</a>
+              <a href="#">Neas forklarer</a>
+              <a href="#">Bærekraft</a>
+              <a href="#">Logo og profil</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-column">
+          <h3>Snarveier</h3>
+          <div class="links-grid">
+            <div class="links-column">
+              <a href="#">Webmail Nordmøre</a>
+              <a href="#">Webmail Oppdal</a>
+              <a href="#">Live kamera og vær</a>
+              <a href="#">Driftsmeldinger</a>
+            </div>
+            <div class="links-column">
+              <a href="#">Flytte?</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-column">
+          <h3>Annet</h3>
+          <div class="links-grid">
+            <div class="links-column">
+              <a href="#">Strømguiden</a>
+              <a href="#">Historiske strømpriser</a>
+              <a href="#">Personvern og Cookies</a>
+              <a href="#">Vilkår og betingelser</a>
+            </div>
+            <div class="links-column">
+              <a href="#">Grossist</a>
+              <a href="#">Hjelp</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-logo">
+        <img src="../img/neas-logotype-pine-green.svg" alt="Neas Logo">
+      </div>
+      <a href="../login-page/login.html" class="login-btn">
+        <span>Logg inn</span>
+        <img src="../img/log-in.svg" alt="Log in">
+      </a>
+    </div>
+  </footer>
+</body>
+</html> 
