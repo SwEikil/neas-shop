@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', function() {
     fetch(API_URL)
         .then(response => response.json())
         .then(products => {
+            console.log('Отримані товари:', products);
             if (!products || products.length === 0) {
                 grid.innerHTML = outOfStockMsg;
                 return;
@@ -54,7 +55,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 `;
             }).join('');
         })
-        .catch(() => {
+        .catch(error => {
+            console.error('Помилка при завантаженні товарів:', error);
             grid.innerHTML = '<div class="error">Feil ved lasting av produkter</div>';
         });
 }); 

@@ -170,19 +170,23 @@ class CompareManager {
                 }
             }
         }
-        if (this.items.length >= MAX_COMPARE_ITEMS) {
-            this.showNotification(MESSAGES.maxItems);
-            return false;
-        }
 
-        if (!this.items.find(item => item.id === product.id)) {
-            this.items.push(product);
-            this.saveItems();
-            this.updateCompareCounter();
-            this.updateCompareButtons();
-            this.showNotification(MESSAGES.added);
-            this.renderCompareCards();
-            return true;
+        // Перевірка категорії товару
+        if (product.category === expectedCategoryId) {
+            if (this.items.length >= MAX_COMPARE_ITEMS) {
+                this.showNotification(MESSAGES.maxItems);
+                return false;
+            }
+
+            if (!this.items.find(item => item.id === product.id)) {
+                this.items.push(product);
+                this.saveItems();
+                this.updateCompareCounter();
+                this.updateCompareButtons();
+                this.showNotification(MESSAGES.added);
+                this.renderCompareCards();
+                return true;
+            }
         }
 
         return false;

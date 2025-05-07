@@ -205,7 +205,22 @@ async function handleProductEdit(event) {
         const productForm = document.getElementById('productForm');
         if (productForm.elements.name) productForm.elements.name.value = product.name || '';
         if (productForm.elements.price) productForm.elements.price.value = product.price || '';
-        if (productForm.elements.category) productForm.elements.category.value = product.category || '';
+        
+        // Оновлюємо вибір категорії
+        if (productForm.elements.category) {
+            const categorySelect = productForm.elements.category;
+            const categoryIdInput = productForm.elements.categoryId;
+            
+            // Знаходимо опцію з відповідною назвою категорії
+            const options = Array.from(categorySelect.options);
+            const matchingOption = options.find(option => option.dataset.id === product.category);
+            
+            if (matchingOption) {
+                categorySelect.value = matchingOption.value;
+                categoryIdInput.value = matchingOption.dataset.id;
+            }
+        }
+        
         if (productForm.elements.brand) productForm.elements.brand.value = product.brand || '';
         if (productForm.elements.description) productForm.elements.description.value = product.description || '';
         if (productForm.elements.model) productForm.elements.model.value = product.model || '';
@@ -251,13 +266,23 @@ async function handleProductDelete(event) {
 async function handleCategoryEdit(event) {
     const categoryItem = event.target.closest('.category-item');
     const categoryId = categoryItem.dataset.id;
-    const categoryName = categoryItem.querySelector('.category-name').textContent;
-    
+    // Визначаємо назву категорії для головної та підкатегорії
+    let categoryName = '';
+    const nameEl = categoryItem.querySelector('.category-name');
+    if (nameEl) {
+        categoryName = nameEl.textContent;
+    } else {
+        // Для головної категорії
+        const labelEl = categoryItem.querySelector('.cat-label');
+        if (labelEl) {
+            // Вирізаємо стрілку, якщо є
+            categoryName = labelEl.textContent.replace(/\s*[▶▼]$/, '').trim();
+        }
+    }
     // Populate the form for editing
     const categoryForm = document.getElementById('categoryForm');
     categoryForm.elements.name.value = categoryName;
     categoryForm.dataset.editId = categoryId;
-    
     // Show the form container
     categoryFormContainer.style.display = 'flex';
 }
@@ -300,6 +325,11 @@ async function handleFormSubmit(event, formType) {
             formData.set('sku', form.elements.sku.value);
             formData.set('features', form.elements.features.value);
             formData.set('createdAt', new Date().toISOString());
+            
+            // Використовуємо ID категорії замість назви
+            const categoryId = form.elements.categoryId.value;
+            formData.set('category', categoryId);
+            
             const editId = form.dataset.editId;
             const method = editId ? 'PUT' : 'POST';
             const url = editId ? `http://localhost:3000/api/products/${editId}` : 'http://localhost:3000/api/products';
@@ -347,7 +377,7 @@ async function handleFormSubmit(event, formType) {
                     alert('Kategori oppdatert');
                 }
             } else {
-                categoryData.id = Date.now().toString(); // Generate unique ID
+                categoryData.id = Date.now().toString();
                 categoryData.createdAt = new Date().toISOString();
                 categoryData.createdBy = UserManager.getCurrentUser().email;
                 categories.push(categoryData);
@@ -358,7 +388,7 @@ async function handleFormSubmit(event, formType) {
             delete form.dataset.editId;
             hideAllModals();
             categoryFormContainer.style.display = 'none';
-            await loadCategories(); // Refresh the categories list
+            await loadCategories();
             await loadProducts();
         }
     } catch (error) {
@@ -389,8 +419,17 @@ async function loadProducts() {
         // Update category select in product form
         const categorySelect = document.getElementById('productCategory');
         if (categorySelect) {
-            categorySelect.innerHTML = '<option value="">Velg kategori</option>' +
-                categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
+            categorySelect.innerHTML = `
+                <option value="">Velg kategori</option>
+                ${categories.map(cat => `<option value="${cat.name}" data-id="${cat.id}">${cat.name}</option>`).join('')}
+            `;
+            
+            // Додаємо обробник зміни категорії
+            categorySelect.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                const categoryId = selectedOption.dataset.id;
+                document.getElementById('productCategoryId').value = categoryId;
+            });
         }
 
         // Render products grid
@@ -448,6 +487,7 @@ async function loadCategories() {
                     const arrow = hasSubs ? '<span class="cat-arrow" style="margin-left:8px;cursor:pointer;user-select:none;vertical-align:middle;">&#9654;</span>' : '';
                     return `
                         <div class="category-item main-cat" data-id="${main.id}" style="font-weight:600;cursor:${hasSubs ? 'pointer' : 'default'};">
+                            <div class="category-id" style="font-size:0.85em;color:#888;margin-right:10px;">ID: ${main.id}</div>
                             <span class="cat-label" style="display:inline-block;margin-right:16px;">${main.name}${arrow}</span>
                             <div class="category-actions">
                                 <button class="edit-category-btn">Rediger</button>
@@ -457,6 +497,7 @@ async function loadCategories() {
                         <div class="subcats" data-parent="${main.id}" style="display:none;">
                             ${subs.map(sub => `
                                 <div class="category-item" data-id="${sub.id}" style="margin-left:32px;opacity:0.8;">
+                                    <div class="category-id" style="font-size:0.8em;color:#aaa;margin-right:10px;">ID: ${sub.id}</div>
                                     <span class="category-name">${sub.name}</span>
                                     <div class="category-actions">
                                         <button class="edit-category-btn">Rediger</button>
@@ -487,14 +528,6 @@ async function loadCategories() {
                     }
                 });
             }
-        }
-        // Update product category select
-        const categorySelect = document.getElementById('productCategory');
-        if (categorySelect) {
-            categorySelect.innerHTML = `
-                <option value="">Velg kategori</option>
-                ${categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('')}
-            `;
         }
         // Update parent category select (тільки основні)
         const parentSelect = document.getElementById('categoryParent');

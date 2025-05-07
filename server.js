@@ -40,14 +40,20 @@ connectDB().then(database => {
         let filter = {};
         try {
             if (category) {
-                // Якщо це id (тільки цифри або ObjectId), шукаємо напряму
+                // Якщо це id (тільки цифри або ObjectId), шукаємо напряму + підкатегорії
                 if (/^\d+$/.test(category) || /^[a-f\d]{24}$/i.test(category)) {
-                    filter.category = category;
+                    // Знаходимо всі підкатегорії
+                    const cats = await db.collection('categories').find({ $or: [ { id: category }, { parentId: category } ] }).toArray();
+                    const ids = [category, ...cats.filter(c => c.id !== category).map(c => c.id)];
+                    filter.category = { $in: ids };
                 } else {
                     // Шукаємо категорію по назві
                     const cat = await db.collection('categories').findOne({ name: category });
-                    if (cat && cat._id) {
-                        filter.category = String(cat._id);
+                    if (cat && cat.id) {
+                        // Знаходимо всі підкатегорії
+                        const cats = await db.collection('categories').find({ $or: [ { id: cat.id }, { parentId: cat.id } ] }).toArray();
+                        const ids = [cat.id, ...cats.filter(c => c.id !== cat.id).map(c => c.id)];
+                        filter.category = { $in: ids };
                     } else {
                         // Якщо не знайдено — повертаємо порожній масив
                         return res.json([]);
@@ -68,6 +74,7 @@ connectDB().then(database => {
             name, price, category, brand, description, model,
             stock, sku, features
         } = req.body;
+        console.log('POST /api/products req.body:', req.body); // Логування
         let images = [];
         if (req.body.images) {
             try {
@@ -109,6 +116,7 @@ connectDB().then(database => {
             name, price, category, brand, description, model,
             stock, sku, features, images
         } = req.body;
+        console.log('PUT /api/products/:id req.body:', req.body); // Логування
         let imagesArr = [];
         if (images) {
             try {

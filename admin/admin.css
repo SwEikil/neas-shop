@@ -375,4 +375,24 @@ body {
         max-width: 80px;
         max-height: 80px;
     }
+}
+
+.category-item.main-cat, .category-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+}
+.category-id {
+    text-align: left;
+    margin-right: 10px;
+}
+.cat-label {
+    text-align: left;
+    margin-right: 16px;
+}
+.category-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 12px;
 } 
