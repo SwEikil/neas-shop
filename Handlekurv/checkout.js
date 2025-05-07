@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const orderItemsContainer = document.querySelector('.order-items');
   const formInputs = document.querySelectorAll('.form-group input');
   const helpIcons = document.querySelectorAll('.help-icon');
+  const modalOverlay = document.getElementById('modalOverlay');
 
   // Запобігання одночасному відображенню підказок
   // Створюємо та видаляємо підказки на льоту
@@ -353,7 +354,7 @@ document.addEventListener('DOMContentLoaded', function() {
         border-radius: 8px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         text-align: center;
-        z-index: 1000;
+        z-index: 1001;
         max-width: 400px;
         width: 90%;
         animation: fadeIn 0.5s forwards;
@@ -388,22 +389,12 @@ document.addEventListener('DOMContentLoaded', function() {
     `;
     document.head.appendChild(style);
     
-    // Додаємо темне тло
-    const overlay = document.createElement('div');
-    overlay.className = 'success-overlay';
-    overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.7);
-      z-index: 999;
-      animation: fadeIn 0.3s forwards;
-    `;
+    // Використовуємо готовий modalOverlay замість створення нового
+    if (modalOverlay) {
+      modalOverlay.style.display = 'block';
+    }
     
-    // Додаємо до документу
-    document.body.appendChild(overlay);
+    // Додаємо повідомлення до документу
     document.body.appendChild(successMessage);
   }
 
