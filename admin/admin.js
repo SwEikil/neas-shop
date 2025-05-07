@@ -27,11 +27,21 @@ const DEFAULT_CATEGORIES = [
 let productsGrid;
 let categoriesList;
 let ordersList;
+let usersList;
 let imagePreview;
 let productForm;
 let productFormContainer;
 let categoryFormContainer;
+let userFormContainer;
 let isAdminPanelInitialized = false;
+
+// Глобальні змінні для пошуку та фільтрації замовлень
+let allOrders = []; // Зберігатиме всі замовлення для пошуку
+let filteredOrders = []; // Зберігатиме відфільтровані замовлення
+
+// Глобальні змінні для пошуку та фільтрації користувачів
+let allUsers = []; // Зберігатиме всіх користувачів для пошуку
+let filteredUsers = []; // Зберігатиме відфільтрованих користувачів
 
 // Initialize default categories if none exist
 function initializeDefaultCategories() {
@@ -60,19 +70,23 @@ function initializeDOMElements() {
     productsGrid = document.querySelector('.products-grid');
     categoriesList = document.querySelector('.categories-list');
     ordersList = document.querySelector('.orders-list');
+    usersList = document.querySelector('.users-list');
     imagePreview = document.querySelector('.image-preview');
     productForm = document.getElementById('productForm');
     productFormContainer = document.querySelector('.product-form-container');
     categoryFormContainer = document.querySelector('.category-form-container');
+    userFormContainer = document.querySelector('.user-form-container');
     
     console.log('DOM elements initialized:', {
         productsGrid: !!productsGrid,
         categoriesList: !!categoriesList,
         ordersList: !!ordersList,
+        usersList: !!usersList,
         imagePreview: !!imagePreview,
         productForm: !!productForm,
         productFormContainer: !!productFormContainer,
-        categoryFormContainer: !!categoryFormContainer
+        categoryFormContainer: !!categoryFormContainer,
+        userFormContainer: !!userFormContainer
     });
 
     // Add navigation handlers
@@ -109,6 +123,7 @@ function initializeDOMElements() {
     // Add handlers for add buttons
     const addProductBtn = document.querySelector('.add-product-btn');
     const addCategoryBtn = document.querySelector('.add-category-btn');
+    const addUserBtn = document.querySelector('.add-user-btn');
     const cancelBtns = document.querySelectorAll('.cancel-btn');
 
     if (addProductBtn) {
@@ -134,6 +149,18 @@ function initializeDOMElements() {
                 delete categoryForm.dataset.editId;
             }
             categoryFormContainer.style.display = 'flex';
+        });
+    }
+    
+    if (addUserBtn) {
+        addUserBtn.addEventListener('click', () => {
+            hideAllModals();
+            const userForm = document.getElementById('userForm');
+            if (userForm) {
+                userForm.reset();
+                delete userForm.dataset.editId;
+            }
+            userFormContainer.style.display = 'flex';
         });
     }
 
@@ -175,6 +202,7 @@ function initializeDOMElements() {
     loadCategories();
     loadProducts();
     loadOrders();
+    loadUsers();
 
     // Додаю обробник кліку для відкриття модального вікна з усіма зображеннями
     productsGrid.querySelectorAll('.product-item-img-wrapper img').forEach(img => {
@@ -319,6 +347,7 @@ async function handleFormSubmit(event, formType) {
     try {
         const form = event.target;
         const formData = new FormData(form);
+        
         if (formType === 'productForm') {
             formData.set('model', form.elements.model.value);
             formData.set('stock', form.elements.stock.value);
@@ -390,6 +419,121 @@ async function handleFormSubmit(event, formType) {
             categoryFormContainer.style.display = 'none';
             await loadCategories();
             await loadProducts();
+        } else if (formType === 'userForm') {
+            const userData = {
+                firstname: formData.get('firstname'),
+                lastname: formData.get('lastname'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                isAdmin: formData.get('isAdmin') === 'on',
+                updatedAt: new Date().toISOString(),
+                updatedBy: UserManager.getCurrentUser().email
+            };
+            
+            // Перевіряємо, чи це редагування існуючого користувача
+            const isEditing = !!form.dataset.editEmail;
+            
+            if (isEditing) {
+                const originalEmail = form.dataset.editEmail;
+                
+                // Якщо email змінився, перевіряємо, чи новий email не зайнятий
+                if (originalEmail !== userData.email) {
+                    const emailExists = allUsers.some(user => user.email === userData.email);
+                    if (emailExists) {
+                        alert('En bruker med denne e-postadressen eksisterer allerede');
+                        return;
+                    }
+                }
+                
+                // Оновлюємо користувача в localStorage
+                let userUpdated = false;
+                
+                // Шукаємо користувача в різних ключах localStorage
+                const userKeys = Object.keys(localStorage).filter(key => 
+                    key.startsWith('user_') || 
+                    key === 'neas_users' || 
+                    key === 'users'
+                );
+                
+                userKeys.forEach(key => {
+                    try {
+                        const data = JSON.parse(localStorage.getItem(key) || '[]');
+                        
+                        // Якщо дані - масив користувачів
+                        if (Array.isArray(data)) {
+                            const userIndex = data.findIndex(user => user && user.email === originalEmail);
+                            if (userIndex !== -1) {
+                                // Зберігаємо пароль, якщо новий не введено
+                                if (!formData.get('password')) {
+                                    userData.password = data[userIndex].password;
+                                } else {
+                                    userData.password = formData.get('password');
+                                }
+                                
+                                // Зберігаємо інші поля, які могли бути в оригінальному об'єкті
+                                userData.createdAt = data[userIndex].createdAt;
+                                userData.createdBy = data[userIndex].createdBy;
+                                
+                                // Оновлюємо користувача
+                                data[userIndex] = { ...data[userIndex], ...userData };
+                                localStorage.setItem(key, JSON.stringify(data));
+                                userUpdated = true;
+                            }
+                        } 
+                        // Якщо дані - окремий користувач
+                        else if (data && data.email === originalEmail) {
+                            // Зберігаємо пароль, якщо новий не введено
+                            if (!formData.get('password')) {
+                                userData.password = data.password;
+                            } else {
+                                userData.password = formData.get('password');
+                            }
+                            
+                            // Зберігаємо інші поля, які могли бути в оригінальному об'єкті
+                            userData.createdAt = data.createdAt;
+                            userData.createdBy = data.createdBy;
+                            
+                            // Оновлюємо користувача
+                            localStorage.setItem(key, JSON.stringify({ ...data, ...userData }));
+                            userUpdated = true;
+                        }
+                    } catch (e) {
+                        console.error(`Error updating user data in ${key}:`, e);
+                    }
+                });
+                
+                if (userUpdated) {
+                    alert('Bruker oppdatert!');
+                } else {
+                    alert('Kunne ikke finne brukeren');
+                }
+            } else {
+                // Новий користувач
+                // Перевіряємо, чи користувач з таким email вже існує
+                const userExists = allUsers.some(user => user.email === userData.email);
+                if (userExists) {
+                    alert('En bruker med denne e-postadressen eksisterer allerede');
+                    return;
+                }
+                
+                // Додаємо пароль для нового користувача
+                userData.password = formData.get('password');
+                userData.createdAt = new Date().toISOString();
+                userData.createdBy = UserManager.getCurrentUser().email;
+                
+                // Зберігаємо користувача в localStorage
+                const usersKey = 'neas_users';
+                const existingUsers = JSON.parse(localStorage.getItem(usersKey) || '[]');
+                existingUsers.push(userData);
+                localStorage.setItem(usersKey, JSON.stringify(existingUsers));
+                
+                alert('Bruker opprettet!');
+            }
+            
+            form.reset();
+            delete form.dataset.editEmail;
+            hideAllModals();
+            await loadUsers();
         }
     } catch (error) {
         console.error('Error in form submission:', error);
@@ -547,8 +691,1023 @@ async function loadCategories() {
 
 // Load orders
 async function loadOrders() {
-    if (ordersList) {
-        ordersList.innerHTML = '<div class="no-items">Ingen bestillinger ennå</div>';
+    if (!ordersList) return;
+    
+    try {
+        // Отримуємо всі ключі з localStorage
+        const allKeys = Object.keys(localStorage);
+        
+        // Фільтруємо ключі, які починаються з "orders_" (це ключі замовлень користувачів)
+        const orderKeys = allKeys.filter(key => key.startsWith('orders_'));
+        
+        allOrders = []; // Очищуємо масив всіх замовлень
+        
+        // Збираємо всі замовлення з різних користувачів
+        orderKeys.forEach(key => {
+            const userId = key.replace('orders_', '');
+            const userOrders = JSON.parse(localStorage.getItem(key) || '[]');
+            
+            // Додаємо інформацію про користувача до кожного замовлення
+            userOrders.forEach(order => {
+                order.userId = userId;
+                allOrders.push(order);
+            });
+        });
+        
+        // Сортуємо замовлення за датою (найновіші спочатку)
+        allOrders.sort((a, b) => new Date(b.date) - new Date(a.date));
+        
+        // Ініціалізуємо відфільтровані замовлення всіма замовленнями
+        filteredOrders = [...allOrders];
+        
+        // Рендеримо замовлення
+        renderOrders();
+        
+        // Ініціалізуємо обробники подій для пошуку
+        initOrderSearchHandlers();
+        
+        // Оновлюємо статистику на дашборді
+        const statOrders = document.getElementById('statOrders');
+        if (statOrders) {
+            statOrders.textContent = allOrders.length;
+        }
+    } catch (error) {
+        console.error('Error loading orders:', error);
+        ordersList.innerHTML = `<div class="error">Error loading orders: ${error.message}</div>`;
+    }
+}
+
+// Функція для рендерингу замовлень
+function renderOrders() {
+    if (!ordersList) return;
+    
+    if (filteredOrders.length === 0) {
+        ordersList.innerHTML = '<div class="no-items">Ingen bestillinger funnet</div>';
+    } else {
+        // Відображаємо замовлення
+        ordersList.innerHTML = filteredOrders.map(order => {
+            // Форматуємо дату
+            const orderDate = new Date(order.date);
+            const formattedDate = orderDate.toLocaleDateString('no-NO', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            // Отримуємо інформацію про користувача
+            const customer = order.customer || {};
+            
+            // Формуємо список товарів
+            const itemsList = order.items.map(item => 
+                `<div class="order-item">
+                    <img src="${item.image}" alt="${item.name}" class="order-item-image">
+                    <div class="order-item-details">
+                        <span class="order-item-name">${item.name}</span>
+                        <span class="order-item-quantity">Antall: ${item.quantity}</span>
+                        <span class="order-item-price">${(item.price * item.quantity).toFixed(2).replace('.', ',')} kr</span>
+                    </div>
+                </div>`
+            ).join('');
+            
+            // Визначаємо, чи можна скасувати замовлення (тільки якщо статус не "Kansellert")
+            const canCancel = order.status !== 'Kansellert';
+            // Визначаємо, чи можна відновити замовлення (тільки якщо статус "Kansellert")
+            const canRestore = order.status === 'Kansellert';
+            
+            // Формуємо HTML для замовлення
+            return `
+                <div class="order-card" data-id="${order.id}">
+                    <div class="order-header">
+                        <div class="order-info">
+                            <input type="checkbox" class="order-select-checkbox" data-order-id="${order.id}" ${canCancel ? '' : 'disabled'}>
+                            <span class="order-id">Bestillingsnr: ${order.id}</span>
+                            <span class="order-date">${formattedDate}</span>
+                            <span class="order-status ${order.status.toLowerCase()}">${order.status}</span>
+                        </div>
+                        <div class="order-customer">
+                            <span class="customer-name">${customer.firstname || ''} ${customer.lastname || ''}</span>
+                            <span class="customer-email">${customer.email || ''}</span>
+                            <span class="customer-phone">${customer.phone || ''}</span>
+                        </div>
+                        <div class="order-total">
+                            <span class="total-label">Totalt:</span>
+                            <span class="total-amount">${order.total.toFixed(2).replace('.', ',')} kr</span>
+                        </div>
+                    </div>
+                    <div class="order-details">
+                        <h4>Bestillingsdetaljer</h4>
+                        <div class="order-items-list">
+                            ${itemsList}
+                        </div>
+                        <div class="order-address">
+                            <h4>Leveringsadresse</h4>
+                            <p>${customer.address || ''}</p>
+                            <p>${customer.postal || ''} ${customer.city || ''}</p>
+                        </div>
+                        <div class="order-actions">
+                            <select class="order-status-select" data-order-id="${order.id}">
+                                <option value="Behandles" ${order.status === 'Behandles' ? 'selected' : ''}>Behandles</option>
+                                <option value="Sendt" ${order.status === 'Sendt' ? 'selected' : ''}>Sendt</option>
+                                <option value="Levert" ${order.status === 'Levert' ? 'selected' : ''}>Levert</option>
+                                <option value="Kansellert" ${order.status === 'Kansellert' ? 'selected' : ''}>Kansellert</option>
+                            </select>
+                            <button class="update-order-btn" data-order-id="${order.id}">Oppdater status</button>
+                            ${canCancel ? `<button class="cancel-order-btn" data-order-id="${order.id}">Avbryt bestilling</button>` : ''}
+                            ${canRestore ? `<button class="restore-order-btn" data-order-id="${order.id}">Gjenopprett bestilling</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        // Додаємо обробники подій для кнопок оновлення статусу
+        ordersList.querySelectorAll('.update-order-btn').forEach(btn => {
+            btn.addEventListener('click', updateOrderStatus);
+        });
+        
+        // Додаємо обробники подій для кнопок скасування замовлення
+        ordersList.querySelectorAll('.cancel-order-btn').forEach(btn => {
+            btn.addEventListener('click', cancelOrder);
+        });
+        
+        // Додаємо обробники подій для кнопок відновлення замовлення
+        ordersList.querySelectorAll('.restore-order-btn').forEach(btn => {
+            btn.addEventListener('click', restoreOrder);
+        });
+        
+        // Додаємо обробники для розгортання/згортання деталей замовлення
+        ordersList.querySelectorAll('.order-header').forEach(header => {
+            header.addEventListener('click', function(e) {
+                // Ігноруємо клік на чекбоксі
+                if (e.target.classList.contains('order-select-checkbox')) {
+                    e.stopPropagation();
+                    return;
+                }
+                toggleOrderDetails(e);
+            });
+        });
+        
+        // Ініціалізуємо функціонал масових дій
+        initBulkActions();
+    }
+}
+
+// Ініціалізація обробників подій для пошуку
+function initOrderSearchHandlers() {
+    const searchInput = document.getElementById('orderSearchInput');
+    const searchType = document.getElementById('orderSearchType');
+    const searchBtn = document.getElementById('orderSearchBtn');
+    const resetBtn = document.getElementById('orderResetBtn');
+    const statusFilters = document.querySelectorAll('.status-filter');
+    const sortSelect = document.getElementById('orderSortBy');
+    const exportBtn = document.getElementById('exportOrdersBtn');
+    
+    if (!searchInput || !searchType || !searchBtn || !resetBtn) return;
+    
+    // Функція пошуку
+    const searchOrders = () => {
+        const query = searchInput.value.trim().toLowerCase();
+        const type = searchType.value;
+        
+        // Отримуємо вибрані статуси
+        const selectedStatuses = Array.from(statusFilters)
+            .filter(checkbox => checkbox.checked)
+            .map(checkbox => checkbox.value);
+        
+        // Спочатку фільтруємо за статусом
+        filteredOrders = allOrders.filter(order => 
+            selectedStatuses.includes(order.status)
+        );
+        
+        // Якщо є пошуковий запит, фільтруємо далі
+        if (query) {
+            filteredOrders = filteredOrders.filter(order => {
+                const customer = order.customer || {};
+                
+                switch (type) {
+                    case 'id':
+                        return order.id.toLowerCase().includes(query);
+                    case 'name':
+                        const customerName = `${customer.firstname || ''} ${customer.lastname || ''}`.toLowerCase();
+                        return customerName.includes(query);
+                    case 'email':
+                        return (customer.email || '').toLowerCase().includes(query);
+                    case 'phone':
+                        return (customer.phone || '').toLowerCase().includes(query);
+                    case 'status':
+                        return order.status.toLowerCase().includes(query);
+                    case 'all':
+                    default:
+                        // Шукаємо у всіх полях
+                        const fullName = `${customer.firstname || ''} ${customer.lastname || ''}`.toLowerCase();
+                        const email = (customer.email || '').toLowerCase();
+                        const phone = (customer.phone || '').toLowerCase();
+                        const orderId = order.id.toLowerCase();
+                        const status = order.status.toLowerCase();
+                        const address = (customer.address || '').toLowerCase();
+                        const city = (customer.city || '').toLowerCase();
+                        
+                        return fullName.includes(query) || 
+                               email.includes(query) || 
+                               phone.includes(query) || 
+                               orderId.includes(query) || 
+                               status.includes(query) || 
+                               address.includes(query) || 
+                               city.includes(query);
+                }
+            });
+        }
+        
+        // Сортуємо замовлення
+        sortOrders();
+        
+        // Рендеримо відфільтровані замовлення
+        renderOrders();
+    };
+    
+    // Функція для сортування замовлень
+    const sortOrders = () => {
+        if (!sortSelect) return;
+        
+        const sortValue = sortSelect.value;
+        
+        switch (sortValue) {
+            case 'date-desc':
+                filteredOrders.sort((a, b) => new Date(b.date) - new Date(a.date));
+                break;
+            case 'date-asc':
+                filteredOrders.sort((a, b) => new Date(a.date) - new Date(b.date));
+                break;
+            case 'total-desc':
+                filteredOrders.sort((a, b) => b.total - a.total);
+                break;
+            case 'total-asc':
+                filteredOrders.sort((a, b) => a.total - b.total);
+                break;
+            case 'name-asc':
+                filteredOrders.sort((a, b) => {
+                    const nameA = `${(a.customer?.firstname || '')} ${(a.customer?.lastname || '')}`.trim().toLowerCase();
+                    const nameB = `${(b.customer?.firstname || '')} ${(b.customer?.lastname || '')}`.trim().toLowerCase();
+                    return nameA.localeCompare(nameB);
+                });
+                break;
+            case 'name-desc':
+                filteredOrders.sort((a, b) => {
+                    const nameA = `${(a.customer?.firstname || '')} ${(a.customer?.lastname || '')}`.trim().toLowerCase();
+                    const nameB = `${(b.customer?.firstname || '')} ${(b.customer?.lastname || '')}`.trim().toLowerCase();
+                    return nameB.localeCompare(nameA);
+                });
+                break;
+        }
+    };
+    
+    // Обробник події для кнопки пошуку
+    searchBtn.addEventListener('click', searchOrders);
+    
+    // Обробник події для поля вводу (пошук при натисканні Enter)
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            searchOrders();
+        }
+    });
+    
+    // Обробник події для кнопки скидання
+    resetBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchType.value = 'all';
+        sortSelect.value = 'date-desc';
+        
+        // Відмічаємо всі чекбокси статусів
+        statusFilters.forEach(checkbox => {
+            checkbox.checked = true;
+        });
+        
+        // Скидаємо фільтр і показуємо всі замовлення
+        filteredOrders = [...allOrders];
+        sortOrders();
+        renderOrders();
+    });
+    
+    // Обробники подій для фільтрів статусу
+    statusFilters.forEach(checkbox => {
+        checkbox.addEventListener('change', searchOrders);
+    });
+    
+    // Обробник події для зміни сортування
+    if (sortSelect) {
+        sortSelect.addEventListener('change', () => {
+            sortOrders();
+            renderOrders();
+        });
+    }
+    
+    // Обробник події для експорту замовлень у CSV
+    if (exportBtn) {
+        exportBtn.addEventListener('click', exportOrdersToCsv);
+    }
+}
+
+// Функція для оновлення статусу замовлення
+function updateOrderStatus(event) {
+    const btn = event.target;
+    const orderId = btn.dataset.orderId;
+    const statusSelect = ordersList.querySelector(`.order-status-select[data-order-id="${orderId}"]`);
+    const newStatus = statusSelect.value;
+    
+    try {
+        // Знаходимо всі ключі замовлень
+        const orderKeys = Object.keys(localStorage).filter(key => key.startsWith('orders_'));
+        
+        // Шукаємо замовлення у всіх користувачів
+        let orderUpdated = false;
+        
+        orderKeys.forEach(key => {
+            const orders = JSON.parse(localStorage.getItem(key) || '[]');
+            const orderIndex = orders.findIndex(order => order.id === orderId);
+            
+            if (orderIndex !== -1) {
+                // Знайшли замовлення, оновлюємо статус
+                orders[orderIndex].status = newStatus;
+                localStorage.setItem(key, JSON.stringify(orders));
+                orderUpdated = true;
+            }
+        });
+        
+        if (orderUpdated) {
+            // Оновлюємо відображення на сторінці
+            const orderCard = btn.closest('.order-card');
+            const statusElement = orderCard.querySelector('.order-status');
+            
+            // Видаляємо всі класи статусу
+            statusElement.classList.remove('behandles', 'sendt', 'levert', 'kansellert');
+            // Додаємо новий клас
+            statusElement.classList.add(newStatus.toLowerCase());
+            // Оновлюємо текст
+            statusElement.textContent = newStatus;
+            
+            // Показуємо повідомлення про успіх
+            alert('Bestillingsstatus oppdatert!');
+        } else {
+            alert('Kunne ikke finne bestillingen');
+        }
+    } catch (error) {
+        console.error('Error updating order status:', error);
+        alert('Feil ved oppdatering av bestillingsstatus: ' + error.message);
+    }
+}
+
+// Функція для розгортання/згортання деталей замовлення
+function toggleOrderDetails(event) {
+    // Ігноруємо клік на кнопках та селекті
+    if (event.target.closest('.order-actions')) return;
+    
+    const orderCard = event.target.closest('.order-card');
+    const orderDetails = orderCard.querySelector('.order-details');
+    
+    // Перемикаємо видимість деталей
+    if (orderDetails.style.display === 'block') {
+        orderDetails.style.display = 'none';
+    } else {
+        orderDetails.style.display = 'block';
+    }
+}
+
+// Функція для скасування замовлення
+function cancelOrder(event) {
+    const btn = event.target;
+    const orderId = btn.dataset.orderId;
+    
+    if (confirm('Er du sikker på at du vil avbryte denne bestillingen? Dette kan ikke angres.')) {
+        try {
+            // Знаходимо всі ключі замовлень
+            const orderKeys = Object.keys(localStorage).filter(key => key.startsWith('orders_'));
+            
+            // Шукаємо замовлення у всіх користувачів
+            let orderCancelled = false;
+            
+            orderKeys.forEach(key => {
+                const orders = JSON.parse(localStorage.getItem(key) || '[]');
+                const orderIndex = orders.findIndex(order => order.id === orderId);
+                
+                if (orderIndex !== -1) {
+                    // Знайшли замовлення, змінюємо статус на "Скасовано"
+                    orders[orderIndex].status = 'Kansellert';
+                    localStorage.setItem(key, JSON.stringify(orders));
+                    orderCancelled = true;
+                }
+            });
+            
+            if (orderCancelled) {
+                // Оновлюємо відображення на сторінці
+                const orderCard = btn.closest('.order-card');
+                const statusElement = orderCard.querySelector('.order-status');
+                const statusSelect = orderCard.querySelector('.order-status-select');
+                
+                // Видаляємо всі класи статусу
+                statusElement.classList.remove('behandles', 'sendt', 'levert', 'kansellert');
+                // Додаємо новий клас
+                statusElement.classList.add('kansellert');
+                // Оновлюємо текст
+                statusElement.textContent = 'Kansellert';
+                // Оновлюємо значення в селекті
+                statusSelect.value = 'Kansellert';
+                // Приховуємо кнопку скасування
+                btn.style.display = 'none';
+                
+                // Оновлюємо дані в масиві замовлень
+                const orderInArray = allOrders.find(order => order.id === orderId);
+                if (orderInArray) {
+                    orderInArray.status = 'Kansellert';
+                }
+                
+                const orderInFiltered = filteredOrders.find(order => order.id === orderId);
+                if (orderInFiltered) {
+                    orderInFiltered.status = 'Kansellert';
+                }
+                
+                // Показуємо повідомлення про успіх
+                alert('Bestillingen er avbrutt!');
+            } else {
+                alert('Kunne ikke finne bestillingen');
+            }
+        } catch (error) {
+            console.error('Error cancelling order:', error);
+            alert('Feil ved avbrytelse av bestilling: ' + error.message);
+        }
+    }
+}
+
+// Функція для відновлення скасованого замовлення
+function restoreOrder(event) {
+    const btn = event.target;
+    const orderId = btn.dataset.orderId;
+    
+    if (confirm('Vil du gjenopprette denne bestillingen?')) {
+        try {
+            // Знаходимо всі ключі замовлень
+            const orderKeys = Object.keys(localStorage).filter(key => key.startsWith('orders_'));
+            
+            // Шукаємо замовлення у всіх користувачів
+            let orderRestored = false;
+            
+            orderKeys.forEach(key => {
+                const orders = JSON.parse(localStorage.getItem(key) || '[]');
+                const orderIndex = orders.findIndex(order => order.id === orderId);
+                
+                if (orderIndex !== -1) {
+                    // Знайшли замовлення, змінюємо статус на "Обробляється"
+                    orders[orderIndex].status = 'Behandles';
+                    localStorage.setItem(key, JSON.stringify(orders));
+                    orderRestored = true;
+                }
+            });
+            
+            if (orderRestored) {
+                // Оновлюємо відображення на сторінці
+                const orderCard = btn.closest('.order-card');
+                const statusElement = orderCard.querySelector('.order-status');
+                const statusSelect = orderCard.querySelector('.order-status-select');
+                
+                // Видаляємо всі класи статусу
+                statusElement.classList.remove('behandles', 'sendt', 'levert', 'kansellert');
+                // Додаємо новий клас
+                statusElement.classList.add('behandles');
+                // Оновлюємо текст
+                statusElement.textContent = 'Behandles';
+                // Оновлюємо значення в селекті
+                statusSelect.value = 'Behandles';
+                // Приховуємо кнопку відновлення
+                btn.style.display = 'none';
+                
+                // Оновлюємо дані в масиві замовлень
+                const orderInArray = allOrders.find(order => order.id === orderId);
+                if (orderInArray) {
+                    orderInArray.status = 'Behandles';
+                }
+                
+                const orderInFiltered = filteredOrders.find(order => order.id === orderId);
+                if (orderInFiltered) {
+                    orderInFiltered.status = 'Behandles';
+                }
+                
+                // Додаємо кнопку скасування
+                const orderActions = orderCard.querySelector('.order-actions');
+                const cancelBtn = document.createElement('button');
+                cancelBtn.className = 'cancel-order-btn';
+                cancelBtn.dataset.orderId = orderId;
+                cancelBtn.textContent = 'Avbryt bestilling';
+                cancelBtn.addEventListener('click', cancelOrder);
+                orderActions.appendChild(cancelBtn);
+                
+                // Показуємо повідомлення про успіх
+                alert('Bestillingen er gjenopprettet!');
+            } else {
+                alert('Kunne ikke finne bestillingen');
+            }
+        } catch (error) {
+            console.error('Error restoring order:', error);
+            alert('Feil ved gjenoppretting av bestilling: ' + error.message);
+        }
+    }
+}
+
+// Ініціалізація функціоналу масових дій
+function initBulkActions() {
+    const selectAllCheckbox = document.getElementById('selectAllOrders');
+    const orderCheckboxes = document.querySelectorAll('.order-select-checkbox:not([disabled])');
+    const bulkCancelBtn = document.getElementById('bulkCancelBtn');
+    
+    if (!selectAllCheckbox || !bulkCancelBtn) return;
+    
+    // Обробник для чекбокса "Вибрати всі"
+    selectAllCheckbox.addEventListener('change', function() {
+        const isChecked = this.checked;
+        orderCheckboxes.forEach(checkbox => {
+            checkbox.checked = isChecked;
+        });
+    });
+    
+    // Оновлення стану чекбокса "Вибрати всі" при зміні вибору окремих замовлень
+    orderCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const allChecked = Array.from(orderCheckboxes).every(cb => cb.checked);
+            const someChecked = Array.from(orderCheckboxes).some(cb => cb.checked);
+            
+            selectAllCheckbox.checked = allChecked;
+            selectAllCheckbox.indeterminate = someChecked && !allChecked;
+        });
+    });
+    
+    // Обробник для кнопки масового скасування
+    bulkCancelBtn.addEventListener('click', function() {
+        const selectedOrderIds = Array.from(orderCheckboxes)
+            .filter(checkbox => checkbox.checked)
+            .map(checkbox => checkbox.dataset.orderId);
+        
+        if (selectedOrderIds.length === 0) {
+            alert('Ingen bestillinger er valgt');
+            return;
+        }
+        
+        if (confirm(`Er du sikker på at du vil avbryte ${selectedOrderIds.length} valgte bestillinger?`)) {
+            bulkCancelOrders(selectedOrderIds);
+        }
+    });
+}
+
+// Функція для масового скасування замовлень
+function bulkCancelOrders(orderIds) {
+    if (!orderIds || orderIds.length === 0) return;
+    
+    try {
+        // Знаходимо всі ключі замовлень
+        const orderKeys = Object.keys(localStorage).filter(key => key.startsWith('orders_'));
+        
+        // Лічильник скасованих замовлень
+        let cancelledCount = 0;
+        
+        // Проходимо по всіх ключах і шукаємо замовлення для скасування
+        orderKeys.forEach(key => {
+            const orders = JSON.parse(localStorage.getItem(key) || '[]');
+            let hasChanges = false;
+            
+            orders.forEach(order => {
+                if (orderIds.includes(order.id) && order.status !== 'Kansellert') {
+                    order.status = 'Kansellert';
+                    hasChanges = true;
+                    cancelledCount++;
+                }
+            });
+            
+            if (hasChanges) {
+                localStorage.setItem(key, JSON.stringify(orders));
+            }
+        });
+        
+        if (cancelledCount > 0) {
+            // Оновлюємо дані в масивах замовлень
+            orderIds.forEach(orderId => {
+                const orderInArray = allOrders.find(order => order.id === orderId);
+                if (orderInArray && orderInArray.status !== 'Kansellert') {
+                    orderInArray.status = 'Kansellert';
+                }
+                
+                const orderInFiltered = filteredOrders.find(order => order.id === orderId);
+                if (orderInFiltered && orderInFiltered.status !== 'Kansellert') {
+                    orderInFiltered.status = 'Kansellert';
+                }
+            });
+            
+            // Перерендеримо список замовлень
+            renderOrders();
+            
+            // Показуємо повідомлення про успіх
+            alert(`${cancelledCount} bestillinger er avbrutt!`);
+        } else {
+            alert('Ingen bestillinger ble avbrutt');
+        }
+    } catch (error) {
+        console.error('Error cancelling orders in bulk:', error);
+        alert('Feil ved avbrytelse av bestillinger: ' + error.message);
+    }
+}
+
+// Load users
+function loadUsers() {
+    if (!usersList) return;
+    
+    try {
+        // Показуємо індикатор завантаження
+        usersList.innerHTML = '<div class="loading">Laster brukere...</div>';
+        
+        // Очищуємо масив користувачів
+        allUsers = [];
+        
+        // Шукаємо всі ключі, які можуть містити інформацію про користувачів
+        const userKeys = Object.keys(localStorage).filter(key => 
+            key.startsWith('user_') || 
+            key === 'neas_users' || 
+            key === 'users'
+        );
+        
+        // Додаємо поточного користувача
+        const currentUser = UserManager.getCurrentUser();
+        if (currentUser && !allUsers.some(user => user.email === currentUser.email)) {
+            allUsers.push(currentUser);
+        }
+        
+        // Обробляємо кожен ключ
+        userKeys.forEach(key => {
+            try {
+                const data = JSON.parse(localStorage.getItem(key) || '[]');
+                
+                // Якщо дані - масив користувачів
+                if (Array.isArray(data)) {
+                    data.forEach(user => {
+                        // Перевіряємо, чи користувач ще не доданий
+                        if (user && user.email && !allUsers.some(u => u.email === user.email)) {
+                            allUsers.push(user);
+                        }
+                    });
+                } 
+                // Якщо дані - окремий користувач
+                else if (data && data.email) {
+                    if (!allUsers.some(user => user.email === data.email)) {
+                        allUsers.push(data);
+                    }
+                }
+            } catch (e) {
+                console.error(`Error parsing user data from ${key}:`, e);
+            }
+        });
+        
+        // Ініціалізуємо відфільтрованих користувачів
+        filteredUsers = [...allUsers];
+        
+        // Оновлюємо статистику на дашборді
+        const statUsers = document.getElementById('statUsers');
+        if (statUsers) {
+            statUsers.textContent = allUsers.length;
+        }
+        
+        // Рендеримо користувачів
+        renderUsers();
+        
+        // Ініціалізуємо обробники подій для пошуку
+        initUserSearchHandlers();
+    } catch (error) {
+        console.error('Error loading users:', error);
+        usersList.innerHTML = `<div class="error">Error loading users: ${error.message}</div>`;
+    }
+}
+
+// Функція для рендерингу користувачів
+function renderUsers() {
+    if (!usersList) return;
+    
+    // Отримуємо поточного користувача
+    const currentUser = UserManager.getCurrentUser();
+    
+    if (filteredUsers.length === 0) {
+        usersList.innerHTML = '<div class="no-items">Ingen brukere funnet</div>';
+    } else {
+        usersList.innerHTML = filteredUsers.map(user => {
+            const isAdmin = user.isAdmin ? 'Admin' : 'Bruker';
+            const adminClass = user.isAdmin ? 'user-admin' : 'user-regular';
+            const isCurrentUser = currentUser && currentUser.email === user.email;
+            
+            return `
+                <div class="user-item" data-email="${user.email}">
+                    <div class="user-info">
+                        <div class="user-name">${user.firstname || ''} ${user.lastname || ''}</div>
+                        <div class="user-email">${user.email || ''}</div>
+                        <div class="user-phone">${user.phone || ''}</div>
+                        <div class="user-role ${adminClass}">${isAdmin}</div>
+                    </div>
+                    <div class="user-actions">
+                        <button class="view-user-orders-btn" data-email="${user.email}">Se bestillinger</button>
+                        <button class="edit-user-btn" data-email="${user.email}">Rediger</button>
+                        <button class="toggle-admin-btn" data-email="${user.email}" ${isCurrentUser ? 'disabled' : ''}>
+                            ${user.isAdmin ? 'Fjern admin' : 'Gjør til admin'}
+                        </button>
+                        <button class="delete-user-btn" data-email="${user.email}" ${isCurrentUser ? 'disabled' : ''}>
+                            Slett
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        // Додаємо обробники подій для кнопок
+        usersList.querySelectorAll('.view-user-orders-btn').forEach(btn => {
+            btn.addEventListener('click', viewUserOrders);
+        });
+        
+        usersList.querySelectorAll('.edit-user-btn').forEach(btn => {
+            btn.addEventListener('click', handleUserEdit);
+        });
+        
+        usersList.querySelectorAll('.toggle-admin-btn').forEach(btn => {
+            btn.addEventListener('click', toggleUserAdmin);
+        });
+        
+        usersList.querySelectorAll('.delete-user-btn').forEach(btn => {
+            btn.addEventListener('click', handleUserDelete);
+        });
+    }
+}
+
+// Ініціалізація обробників подій для пошуку користувачів
+function initUserSearchHandlers() {
+    const searchInput = document.getElementById('userSearchInput');
+    const searchType = document.getElementById('userSearchType');
+    const searchBtn = document.getElementById('userSearchBtn');
+    const resetBtn = document.getElementById('userResetBtn');
+    const roleFilters = document.querySelectorAll('.role-filter');
+    
+    if (!searchInput || !searchType || !searchBtn || !resetBtn) return;
+    
+    // Функція пошуку
+    const searchUsers = () => {
+        const query = searchInput.value.trim().toLowerCase();
+        const type = searchType.value;
+        
+        // Отримуємо вибрані ролі
+        const selectedRoles = Array.from(roleFilters)
+            .filter(checkbox => checkbox.checked)
+            .map(checkbox => checkbox.value);
+        
+        // Спочатку фільтруємо за роллю
+        filteredUsers = allUsers.filter(user => {
+            if (selectedRoles.includes('admin') && user.isAdmin) return true;
+            if (selectedRoles.includes('user') && !user.isAdmin) return true;
+            return false;
+        });
+        
+        // Якщо є пошуковий запит, фільтруємо далі
+        if (query) {
+            filteredUsers = filteredUsers.filter(user => {
+                const fullName = `${user.firstname || ''} ${user.lastname || ''}`.toLowerCase();
+                const email = (user.email || '').toLowerCase();
+                const phone = (user.phone || '').toLowerCase();
+                const role = user.isAdmin ? 'admin' : 'bruker';
+                
+                switch (type) {
+                    case 'name':
+                        return fullName.includes(query);
+                    case 'email':
+                        return email.includes(query);
+                    case 'phone':
+                        return phone.includes(query);
+                    case 'role':
+                        return role.includes(query);
+                    case 'all':
+                    default:
+                        return fullName.includes(query) || 
+                               email.includes(query) || 
+                               phone.includes(query) || 
+                               role.includes(query);
+                }
+            });
+        }
+        
+        // Рендеримо відфільтрованих користувачів
+        renderUsers();
+    };
+    
+    // Обробник події для кнопки пошуку
+    searchBtn.addEventListener('click', searchUsers);
+    
+    // Обробник події для поля вводу (пошук при натисканні Enter)
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            searchUsers();
+        }
+    });
+    
+    // Обробник події для кнопки скидання
+    resetBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchType.value = 'all';
+        
+        // Відмічаємо всі чекбокси ролей
+        roleFilters.forEach(checkbox => {
+            checkbox.checked = true;
+        });
+        
+        // Скидаємо фільтр і показуємо всіх користувачів
+        filteredUsers = [...allUsers];
+        renderUsers();
+    });
+    
+    // Обробники подій для фільтрів ролей
+    roleFilters.forEach(checkbox => {
+        checkbox.addEventListener('change', searchUsers);
+    });
+}
+
+// Функція для перегляду замовлень користувача
+function viewUserOrders(event) {
+    const btn = event.target;
+    const userEmail = btn.dataset.email;
+    
+    // Переходимо на вкладку замовлень
+    switchSection('orders');
+    
+    // Встановлюємо фільтр для пошуку замовлень цього користувача
+    const searchInput = document.getElementById('orderSearchInput');
+    const searchType = document.getElementById('orderSearchType');
+    
+    if (searchInput && searchType) {
+        searchInput.value = userEmail;
+        searchType.value = 'email';
+        
+        // Запускаємо пошук
+        const searchBtn = document.getElementById('orderSearchBtn');
+        if (searchBtn) {
+            searchBtn.click();
+        }
+    }
+}
+
+// Функція для зміни статусу адміністратора користувача
+function toggleUserAdmin(event) {
+    const btn = event.target;
+    const userEmail = btn.dataset.email;
+    
+    // Отримуємо поточного користувача
+    const currentUser = UserManager.getCurrentUser();
+    
+    // Перевіряємо, чи це не поточний користувач
+    if (currentUser && currentUser.email === userEmail) {
+        alert('Du kan ikke endre din egen admin-status');
+        return;
+    }
+    
+    // Шукаємо користувача в localStorage
+    const userKeys = Object.keys(localStorage).filter(key => 
+        key.startsWith('user_') || 
+        key === 'neas_users' || 
+        key === 'users'
+    );
+    
+    let userUpdated = false;
+    
+    userKeys.forEach(key => {
+        try {
+            const data = JSON.parse(localStorage.getItem(key) || '[]');
+            
+            // Якщо дані - масив користувачів
+            if (Array.isArray(data)) {
+                const userIndex = data.findIndex(user => user && user.email === userEmail);
+                if (userIndex !== -1) {
+                    // Змінюємо статус адміністратора
+                    data[userIndex].isAdmin = !data[userIndex].isAdmin;
+                    localStorage.setItem(key, JSON.stringify(data));
+                    userUpdated = true;
+                }
+            } 
+            // Якщо дані - окремий користувач
+            else if (data && data.email === userEmail) {
+                data.isAdmin = !data.isAdmin;
+                localStorage.setItem(key, JSON.stringify(data));
+                userUpdated = true;
+            }
+        } catch (e) {
+            console.error(`Error updating user data in ${key}:`, e);
+        }
+    });
+    
+    if (userUpdated) {
+        // Перезавантажуємо список користувачів
+        loadUsers();
+        alert('Brukerens admin-status er oppdatert');
+    } else {
+        alert('Kunne ikke finne brukeren');
+    }
+}
+
+// Функція для редагування користувача
+function handleUserEdit(event) {
+    const btn = event.target;
+    const userEmail = btn.dataset.email;
+    
+    // Знаходимо користувача за email
+    const user = allUsers.find(u => u.email === userEmail);
+    if (!user) {
+        alert('Kunne ikke finne brukeren');
+        return;
+    }
+    
+    // Заповнюємо форму даними користувача
+    const userForm = document.getElementById('userForm');
+    if (userForm) {
+        userForm.elements.firstname.value = user.firstname || '';
+        userForm.elements.lastname.value = user.lastname || '';
+        userForm.elements.email.value = user.email || '';
+        userForm.elements.phone.value = user.phone || '';
+        userForm.elements.password.value = ''; // Не показуємо пароль з міркувань безпеки
+        userForm.elements.isAdmin.checked = user.isAdmin || false;
+        
+        // Зберігаємо оригінальний email для ідентифікації при оновленні
+        userForm.dataset.editEmail = user.email;
+        
+        // Показуємо форму
+        hideAllModals();
+        userFormContainer.style.display = 'flex';
+    }
+}
+
+// Функція для видалення користувача
+function handleUserDelete(event) {
+    const btn = event.target;
+    const userEmail = btn.dataset.email;
+    
+    // Отримуємо поточного користувача
+    const currentUser = UserManager.getCurrentUser();
+    
+    // Перевіряємо, чи це не поточний користувач
+    if (currentUser && currentUser.email === userEmail) {
+        alert('Du kan ikke slette din egen konto');
+        return;
+    }
+    
+    // Знаходимо користувача за email
+    const user = allUsers.find(u => u.email === userEmail);
+    if (!user) {
+        alert('Kunne ikke finne brukeren');
+        return;
+    }
+    
+    // Запитуємо підтвердження
+    const userName = `${user.firstname || ''} ${user.lastname || ''}`.trim();
+    if (!confirm(`Er du sikker på at du vil slette brukeren ${userName || userEmail}?`)) {
+        return;
+    }
+    
+    // Видаляємо користувача з localStorage
+    let userDeleted = false;
+    
+    // Шукаємо користувача в різних ключах localStorage
+    const userKeys = Object.keys(localStorage).filter(key => 
+        key.startsWith('user_') || 
+        key === 'neas_users' || 
+        key === 'users'
+    );
+    
+    userKeys.forEach(key => {
+        try {
+            const data = JSON.parse(localStorage.getItem(key) || '[]');
+            
+            // Якщо дані - масив користувачів
+            if (Array.isArray(data)) {
+                const userIndex = data.findIndex(user => user && user.email === userEmail);
+                if (userIndex !== -1) {
+                    // Видаляємо користувача з масиву
+                    data.splice(userIndex, 1);
+                    localStorage.setItem(key, JSON.stringify(data));
+                    userDeleted = true;
+                }
+            } 
+            // Якщо дані - окремий користувач
+            else if (data && data.email === userEmail) {
+                // Видаляємо ключ
+                localStorage.removeItem(key);
+                userDeleted = true;
+            }
+        } catch (e) {
+            console.error(`Error deleting user data in ${key}:`, e);
+        }
+    });
+    
+    if (userDeleted) {
+        // Перезавантажуємо список користувачів
+        loadUsers();
+        alert('Bruker slettet');
+    } else {
+        alert('Kunne ikke finne brukeren');
     }
 }
 
@@ -626,7 +1785,7 @@ function switchSection(sectionId) {
 document.addEventListener('DOMContentLoaded', initializeAdminPanel);
 
 function hideAllModals() {
-    document.querySelectorAll('.product-form-container, .category-form-container').forEach(el => {
+    document.querySelectorAll('.product-form-container, .category-form-container, .user-form-container').forEach(el => {
         el.style.display = 'none';
     });
 }
@@ -671,4 +1830,108 @@ function showProductImagesModal(images) {
     }
     renderSlider();
     modal.style.display = 'flex';
+}
+
+// Функція для експорту замовлень у CSV
+function exportOrdersToCsv() {
+    if (filteredOrders.length === 0) {
+        alert('Ingen bestillinger å eksportere');
+        return;
+    }
+    
+    // Заголовки CSV
+    const headers = [
+        'Bestillingsnr',
+        'Dato',
+        'Status',
+        'Fornavn',
+        'Etternavn',
+        'E-post',
+        'Telefon',
+        'Adresse',
+        'Postnummer',
+        'By',
+        'Total',
+        'Produkter'
+    ];
+    
+    // Формуємо рядки для кожного замовлення
+    const csvRows = [];
+    
+    // Додаємо заголовки
+    csvRows.push(headers.join(';'));
+    
+    // Додаємо дані замовлень
+    filteredOrders.forEach(order => {
+        const customer = order.customer || {};
+        const orderDate = new Date(order.date);
+        const formattedDate = orderDate.toLocaleDateString('no-NO', { 
+            year: 'numeric', 
+            month: '2-digit', 
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        
+        // Формуємо список продуктів
+        const products = order.items.map(item => 
+            `${item.name} (${item.quantity}x ${item.price.toFixed(2)} kr)`
+        ).join(', ');
+        
+        const row = [
+            order.id,
+            formattedDate,
+            order.status,
+            customer.firstname || '',
+            customer.lastname || '',
+            customer.email || '',
+            customer.phone || '',
+            customer.address || '',
+            customer.postal || '',
+            customer.city || '',
+            order.total.toFixed(2).replace('.', ','),
+            products
+        ];
+        
+        // Екрануємо лапки та додаємо рядок
+        const escapedRow = row.map(field => {
+            // Якщо поле містить лапки, кому або перенос рядка, обгортаємо його в лапки
+            if (field.includes('"') || field.includes(';') || field.includes('\n')) {
+                return `"${field.replace(/"/g, '""')}"`;
+            }
+            return field;
+        });
+        
+        csvRows.push(escapedRow.join(';'));
+    });
+    
+    // Об'єднуємо всі рядки
+    const csvContent = csvRows.join('\n');
+    
+    // Створюємо Blob і посилання для завантаження
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    
+    // Створюємо посилання для завантаження
+    const link = document.createElement('a');
+    link.href = url;
+    
+    // Формуємо ім'я файлу з поточною датою
+    const now = new Date();
+    const fileName = `bestillinger_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}.csv`;
+    
+    link.setAttribute('download', fileName);
+    link.style.display = 'none';
+    
+    // Додаємо посилання до документу
+    document.body.appendChild(link);
+    
+    // Клікаємо на посилання для запуску завантаження
+    link.click();
+    
+    // Видаляємо посилання
+    document.body.removeChild(link);
+    
+    // Показуємо повідомлення про успіх
+    alert(`${filteredOrders.length} bestillinger eksportert til CSV`);
 } 

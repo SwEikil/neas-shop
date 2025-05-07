@@ -444,6 +444,12 @@ document.addEventListener('DOMContentLoaded', function() {
         if (section === 'Ordrehistorikk') {
             loadOrderHistory();
         }
+        // Load favorites if that section is selected
+        else if (section === 'Favoritter') {
+            setTimeout(() => {
+                loadFavorites();
+            }, 100);
+        }
     }
 
     // Add click event listeners to navigation items
@@ -457,9 +463,35 @@ document.addEventListener('DOMContentLoaded', function() {
             // Add active class to clicked link
             e.target.classList.add('active');
             
+            // Get the section name from the link text
+            const section = e.target.textContent;
+            
             // Update content based on clicked link
-            updateContent(e.target.textContent);
+            updateContent(section);
         });
+    });
+
+    // On page load, initialize the active section
+    document.addEventListener('DOMContentLoaded', function() {
+        // Check if a section is already active
+        const activeLink = document.querySelector('.sidebar-nav a.active');
+        if (activeLink) {
+            // Call updateContent with the active section
+            updateContent(activeLink.textContent);
+        } else {
+            // If no section is active, default to Profildetaljer
+            const defaultLink = document.querySelector('.sidebar-nav a');
+            if (defaultLink) {
+                defaultLink.classList.add('active');
+                updateContent('Profildetaljer');
+            }
+        }
+        
+        // Initialize synchronization
+        syncFavorites();
+        
+        // Set up periodic synchronization
+        setInterval(syncFavorites, 5000); // Every 5 seconds
     });
 
     // Handle edit profile button
@@ -933,5 +965,701 @@ document.addEventListener('DOMContentLoaded', function() {
     // Get current user
     function getCurrentUser() {
         return JSON.parse(localStorage.getItem('neas_current_user')) || null;
+    }
+
+    // Функция для получения корректного URL изображения-заглушки
+    function getPlaceholderImage() {
+        // Попробуем различные пути к файлу-заглушке
+        const placeholders = [
+            '../img/placeholder.jpg',
+            '../placeholder.jpg',
+            '../img/placeholder.png',
+            '../placeholder.png',
+            '../img/image.avif',
+            '../img/mobiltelefon.avif', // Используем изображение мобильного телефона как запасной вариант
+            '../img/system-administrator.png' // Используем любое небольшое изображение как запасной вариант
+        ];
+        
+        // Используем первое доступное изображение-заглушку
+        for (const placeholder of placeholders) {
+            // Т.к. невозможно проверить существование файла на клиенте без запроса,
+            // мы выбираем первое значение из списка
+            return placeholder;
+        }
+        
+        // Если ничего не нашли, используем первую заглушку
+        return '../img/placeholder.jpg';
+    }
+    
+    // Переменная с URL изображения-заглушки
+    const PLACEHOLDER_IMAGE = getPlaceholderImage();
+
+    // Function to load favorites
+    function loadFavorites() {
+        const favoritesGrid = document.querySelector('.favorites-grid');
+        const selectAllBtn = document.querySelector('.select-all');
+        const deleteAllBtn = document.querySelector('.delete-all');
+        
+        if (!favoritesGrid) {
+            console.error('Не найдена сетка для отображения избранного (.favorites-grid)');
+            return;
+        }
+        
+        // Clear any existing content
+        favoritesGrid.innerHTML = '';
+        
+        // Load product image data from localStorage
+        let productImages = {};
+        try {
+            const savedProductImages = localStorage.getItem('neas_product_images');
+            if (savedProductImages) {
+                productImages = JSON.parse(savedProductImages);
+                console.log('Loaded saved product images:', Object.keys(productImages).length);
+            }
+        } catch (e) {
+            console.error('Error loading saved product images:', e);
+        }
+        
+        // Load product data from localStorage
+        let products = [];
+        try {
+            // First try to load from neas_favorites_data which has detailed info
+            const favoritesData = localStorage.getItem('neas_favorites_data');
+            if (favoritesData) {
+                const parsedData = JSON.parse(favoritesData);
+                if (Array.isArray(parsedData) && parsedData.length > 0) {
+                    products = parsedData;
+                    console.log('Loaded products from neas_favorites_data:', products.length);
+                }
+            }
+            
+            // If that fails, try to load from neas_products
+            if (products.length === 0) {
+                const productsData = localStorage.getItem('neas_products');
+                if (productsData) {
+                    const parsedProducts = JSON.parse(productsData);
+                    if (Array.isArray(parsedProducts) && parsedProducts.length > 0) {
+                        products = parsedProducts;
+                        console.log('Loaded products from neas_products:', products.length);
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error loading products:', error);
+            products = [];
+        }
+        
+        // Get favorites from localStorage
+        let favorites = [];
+        try {
+            // Get user ID
+            const currentUser = getCurrentUser();
+            const userId = currentUser ? currentUser.id || currentUser.email : 'guest';
+            
+            // Try both storage formats for compatibility
+            let cabinetFavorites = JSON.parse(localStorage.getItem(`favorites_${userId}`) || '[]');
+            let mainSiteFavorites = JSON.parse(localStorage.getItem('neas_favorites') || '[]');
+            
+            // Combine and remove duplicates
+            favorites = [...new Set([...cabinetFavorites, ...mainSiteFavorites])];
+            console.log('Loaded favorites:', favorites);
+        } catch (error) {
+            console.error('Error loading favorites:', error);
+            favorites = [];
+        }
+        
+        // If no favorites, show empty state
+        if (favorites.length === 0) {
+            favoritesGrid.innerHTML = `
+                <div class="no-favorites">
+                    <p>Du har ingen favoritter ennå.</p>
+                    <a href="../maine.html" class="shop-now-btn">Utforsk produkter</a>
+                </div>
+            `;
+            
+            // Disable action buttons
+            if (selectAllBtn) selectAllBtn.disabled = true;
+            if (deleteAllBtn) deleteAllBtn.disabled = true;
+            return;
+        }
+        
+        // Enable action buttons
+        if (selectAllBtn) selectAllBtn.disabled = false;
+        if (deleteAllBtn) deleteAllBtn.disabled = false;
+        
+        // Track new product data to save back
+        let productDataArray = [];
+        
+        // Create favorite cards
+        favorites.forEach(favoriteId => {
+            // Find product in loaded list
+            const product = products.find(p => p.id === favoriteId || p._id === favoriteId);
+            
+            // Create product card
+            const productCard = document.createElement('div');
+            productCard.className = 'product-card';
+            productCard.dataset.productId = favoriteId;
+            
+            // If we found the product
+            if (product) {
+                console.log(`Creating card for product ${product.name || favoriteId}`);
+                
+                // Add to product data array
+                productDataArray.push(product);
+                
+                // Find the best image to use
+                let productImage = PLACEHOLDER_IMAGE;
+                
+                // First check if we have a saved image for this product
+                if (productImages[favoriteId]) {
+                    productImage = productImages[favoriteId];
+                    console.log(`Using saved image for product ${favoriteId}`);
+                }
+                // Then check if product has images array
+                else if (product.images && product.images.length > 0) {
+                    // Make sure it's not a heart/favorite icon
+                    const imgPath = product.images[0];
+                    if (!imgPath.includes('heart') && 
+                        !imgPath.includes('favorite') && 
+                        !imgPath.includes('scales')) {
+                        productImage = imgPath;
+                        
+                        // Save this image for future use
+                        productImages[favoriteId] = productImage;
+                    }
+                }
+                // Then check if product has a single image property
+                else if (product.image) {
+                    // Make sure it's not a heart/favorite icon
+                    const imgPath = product.image;
+                    if (!imgPath.includes('heart') && 
+                        !imgPath.includes('favorite') && 
+                        !imgPath.includes('scales')) {
+                        productImage = imgPath;
+                        
+                        // Save this image for future use
+                        productImages[favoriteId] = productImage;
+                    }
+                }
+                
+                // Create card HTML
+                productCard.innerHTML = `
+                    <div class="card-actions">
+                        <button class="remove-btn" title="Fjern fra favoritter">
+                            <img src="../img/Trash 2.svg" alt="Slett">
+                        </button>
+                        <button class="select-btn" data-selected="false">
+                            <img src="../img/Square.svg" alt="Velg">
+                        </button>
+                    </div>
+                    <div class="product-image-container" style="background-color: #f8f8f8; border-radius: 6px;">
+                        <img src="${productImage}" alt="${product.name || 'Produkt'}" class="product-image">
+                    </div>
+                    <h3>${product.name || `Produkt ID: ${favoriteId}`}</h3>
+                    <div class="rating" data-rating="${product.rating || 4}">
+                        <span class="star" data-value="1">☆</span>
+                        <span class="star" data-value="2">☆</span>
+                        <span class="star" data-value="3">☆</span>
+                        <span class="star" data-value="4">☆</span>
+                        <span class="star" data-value="5">☆</span>
+                        <span class="count">(${product.reviews || 89})</span>
+                    </div>
+                    <div class="product-description">Short description</div>
+                    <div class="price-row">
+                        <span class="price">${product.price ? `${product.price} kr` : '4 990 kr'}</span>
+                        <button class="add-to-cart" title="Legg i handlekurv">
+                            <img src="../img/shopping-trolley-grean.svg" alt="Handlekurv">
+                        </button>
+                    </div>
+                `;
+            } else {
+                // Create placeholder product card if product not found
+                console.warn(`Product with ID ${favoriteId} not found, creating placeholder`);
+                
+                // Try to find information from product cards in DOM
+                const mainPageProduct = document.querySelector(`.product-card[data-product-id="${favoriteId}"]`);
+                let productName = `Produkt ID: ${favoriteId}`;
+                let productImage = PLACEHOLDER_IMAGE;
+                let productPrice = 'Pris ikke tilgjengelig';
+                
+                // Check if we have a saved image
+                if (productImages[favoriteId]) {
+                    productImage = productImages[favoriteId];
+                    console.log(`Using saved image for placeholder product ${favoriteId}`);
+                }
+                // Try to get info from DOM
+                else if (mainPageProduct) {
+                    // Get product name
+                    const nameElement = mainPageProduct.querySelector('h3');
+                    if (nameElement) productName = nameElement.textContent;
+                    
+                    // Find appropriate product image
+                    const allImages = mainPageProduct.querySelectorAll('img');
+                    for (const img of allImages) {
+                        // Make sure it's not a button image or icon
+                        if (!img.closest('button') && 
+                            !img.closest('.product-actions') && 
+                            !img.src.includes('heart') && 
+                            !img.src.includes('favorite') && 
+                            !img.src.includes('scales')) {
+                            productImage = img.src;
+                            console.log(`Found image for placeholder product: ${productImage}`);
+                            
+                            // Save for future use
+                            productImages[favoriteId] = productImage;
+                            break;
+                        }
+                    }
+                    
+                    // Get price
+                    const priceElement = mainPageProduct.querySelector('.price');
+                    if (priceElement) productPrice = priceElement.textContent;
+                }
+                
+                // Save product data for future use
+                const productData = {
+                    id: favoriteId,
+                    name: productName,
+                    image: productImage,
+                    price: productPrice.replace(/[^0-9,.]/g, '') || '0'
+                };
+                productDataArray.push(productData);
+                
+                // Create card HTML
+                productCard.innerHTML = `
+                    <div class="card-actions">
+                        <button class="remove-btn" title="Fjern fra favoritter">
+                            <img src="../img/Trash 2.svg" alt="Slett">
+                        </button>
+                        <button class="select-btn" data-selected="false">
+                            <img src="../img/Square.svg" alt="Velg">
+                        </button>
+                    </div>
+                    <div class="product-image-container" style="background-color: #f8f8f8; border-radius: 6px;">
+                        <img src="${productImage}" alt="${productName}" class="product-image">
+                    </div>
+                    <h3>${productName}</h3>
+                    <div class="rating" data-rating="${product.rating || 4}">
+                        <span class="star" data-value="1">☆</span>
+                        <span class="star" data-value="2">☆</span>
+                        <span class="star" data-value="3">☆</span>
+                        <span class="star" data-value="4">☆</span>
+                        <span class="star" data-value="5">☆</span>
+                        <span class="count">(${product.reviews || 89})</span>
+                    </div>
+                    <div class="product-description">Short description</div>
+                    <div class="price-row">
+                        <span class="price">${productPrice}</span>
+                        <button class="add-to-cart" title="Legg i handlekurv">
+                            <img src="../img/shopping-trolley-grean.svg" alt="Handlekurv">
+                        </button>
+                    </div>
+                `;
+            }
+            
+            favoritesGrid.appendChild(productCard);
+        });
+        
+        // Save updated product images
+        try {
+            localStorage.setItem('neas_product_images', JSON.stringify(productImages));
+            console.log('Saved product images to localStorage');
+        } catch (e) {
+            console.error('Error saving product images:', e);
+        }
+        
+        // Save updated product data
+        if (productDataArray.length > 0) {
+            try {
+                localStorage.setItem('neas_favorites_data', JSON.stringify(productDataArray));
+                console.log('Saved product data to localStorage:', productDataArray.length);
+            } catch (error) {
+                console.error('Error saving product data:', error);
+            }
+        }
+        
+        // Initialize ratings display
+        initializeRatings();
+        
+        // Initialize event listeners for favorite cards
+        initializeFavoritesActions();
+        
+        // Update select all button state
+        updateSelectAllButton();
+    }
+
+    // Function to initialize ratings display
+    function initializeRatings() {
+        document.querySelectorAll('.rating').forEach(rating => {
+            const ratingValue = parseInt(rating.getAttribute('data-rating'));
+            const stars = rating.querySelectorAll('.star');
+            
+            // Update stars based on rating value
+            stars.forEach((star, index) => {
+                if (index < ratingValue) {
+                    star.textContent = '★';
+                } else {
+                    star.textContent = '☆';
+                }
+            });
+        });
+    }
+
+    // Function to update the select all button
+    function updateSelectAllButton() {
+        const selectAllBtn = document.querySelector('.select-all');
+        if (!selectAllBtn) return;
+        
+        const selectBtns = document.querySelectorAll('.select-btn');
+        if (selectBtns.length === 0) {
+            // If no products, disable the button
+            selectAllBtn.disabled = true;
+            return;
+        }
+        
+        // Enable the button
+        selectAllBtn.disabled = false;
+        
+        // Check if all cards are selected
+        const allSelected = Array.from(selectBtns).every(btn => btn.dataset.selected === 'true');
+        
+        // Update button image
+        selectAllBtn.querySelector('img').src = allSelected ? '../img/Check square.svg' : '../img/Square.svg';
+    }
+
+    // Function to check if favorites is empty and show appropriate message
+    function checkEmptyState() {
+        const favoritesGrid = document.querySelector('.favorites-grid');
+        if (!favoritesGrid) return;
+        
+        if (favoritesGrid.querySelectorAll('.product-card').length === 0) {
+            // Empty state
+            favoritesGrid.innerHTML = `
+                <div class="no-favorites">
+                    <p>Du har ingen favoritter ennå.</p>
+                    <a href="../maine.html" class="shop-now-btn">Utforsk produkter</a>
+                </div>
+            `;
+            
+            // Disable action buttons
+            const selectAllBtn = document.querySelector('.select-all');
+            const deleteAllBtn = document.querySelector('.delete-all');
+            if (selectAllBtn) selectAllBtn.disabled = true;
+            if (deleteAllBtn) deleteAllBtn.disabled = true;
+        }
+    }
+
+    // Function to remove a product from favorites
+    function removeFromFavorites(productId) {
+        try {
+            console.log('Удаление из избранного, ID:', productId);
+            
+            // Save to both storage formats for consistency
+            const currentUser = getCurrentUser();
+            const userId = currentUser ? currentUser.id || currentUser.email : 'guest';
+            
+            // Update cabinet format
+            let favorites = JSON.parse(localStorage.getItem(`favorites_${userId}`) || '[]');
+            favorites = favorites.filter(id => id !== productId);
+            localStorage.setItem(`favorites_${userId}`, JSON.stringify(favorites));
+            console.log('Обновлен список избранного в cabinet:', favorites);
+            
+            // Update main site format
+            let mainSiteFavorites = JSON.parse(localStorage.getItem('neas_favorites') || '[]');
+            mainSiteFavorites = mainSiteFavorites.filter(id => id !== productId);
+            localStorage.setItem('neas_favorites', JSON.stringify(mainSiteFavorites));
+            console.log('Обновлен список избранного neas_favorites:', mainSiteFavorites);
+            
+            // Update any product cards on page with the matching ID
+            document.querySelectorAll(`.product-card[data-product-id="${productId}"]`).forEach(card => {
+                card.classList.remove('in-favorites');
+                const heartIcon = card.querySelector('.favorite-btn img');
+                if (heartIcon) {
+                    heartIcon.src = '../img/favorite.svg';
+                }
+            });
+        } catch (error) {
+            console.error('Error removing from favorites:', error);
+        }
+    }
+
+    // Function to add a product to favorites (if needed)
+    function addToFavorites(productId) {
+        try {
+            console.log('Добавление в избранное, ID:', productId);
+            
+            const currentUser = getCurrentUser();
+            const userId = currentUser ? currentUser.id || currentUser.email : 'guest';
+            
+            // Update cabinet format
+            let favorites = JSON.parse(localStorage.getItem(`favorites_${userId}`) || '[]');
+            if (!favorites.includes(productId)) {
+                favorites.push(productId);
+                localStorage.setItem(`favorites_${userId}`, JSON.stringify(favorites));
+                console.log('Добавлено в избранное (cabinet):', favorites);
+            }
+            
+            // Update main site format
+            let mainSiteFavorites = JSON.parse(localStorage.getItem('neas_favorites') || '[]');
+            if (!mainSiteFavorites.includes(productId)) {
+                mainSiteFavorites.push(productId);
+                localStorage.setItem('neas_favorites', JSON.stringify(mainSiteFavorites));
+                console.log('Добавлено в избранное (neas_favorites):', mainSiteFavorites);
+            }
+            
+            // Update any product cards on page with the matching ID
+            document.querySelectorAll(`.product-card[data-product-id="${productId}"]`).forEach(card => {
+                card.classList.add('in-favorites');
+                const heartIcon = card.querySelector('.favorite-btn img');
+                if (heartIcon) {
+                    heartIcon.src = '../img/fill-heart.svg';
+                }
+            });
+            
+            return true;
+        } catch (error) {
+            console.error('Error adding to favorites:', error);
+            return false;
+        }
+    }
+
+    // Function to add a product to cart
+    function addToCart(product) {
+        try {
+            const currentUser = getCurrentUser();
+            const userId = currentUser ? currentUser.id || currentUser.email : 'guest';
+            let cart = JSON.parse(localStorage.getItem(`cart_${userId}`) || '[]');
+            
+            // Check if product is already in cart
+            const existingItem = cart.find(item => (item.id === product.id || item._id === product._id));
+            
+            if (existingItem) {
+                existingItem.quantity = (existingItem.quantity || 1) + 1;
+            } else {
+                cart.push({
+                    id: product.id || product._id,
+                    name: product.name,
+                    price: product.price,
+                    image: (product.images && product.images.length > 0) ? product.images[0] : (product.image || PLACEHOLDER_IMAGE),
+                    quantity: 1
+                });
+            }
+            
+            localStorage.setItem(`cart_${userId}`, JSON.stringify(cart));
+            
+            // Show success message
+            alert('Produkt lagt i handlekurven');
+        } catch (error) {
+            console.error('Error adding to cart:', error);
+            alert('Det oppstod en feil ved tillegging av produktet i handlekurven');
+        }
+    }
+
+    // Add an initialization function to ensure event listeners are properly set up
+    function initializeFavoritesActions() {
+        // Select all button functionality
+        const selectAllBtn = document.querySelector('.select-all');
+        if (selectAllBtn) {
+            selectAllBtn.addEventListener('click', function() {
+                const selectBtns = document.querySelectorAll('.select-btn');
+                if (selectBtns.length === 0) return;
+                
+                // Check if all products are currently selected
+                const allSelected = Array.from(selectBtns).every(btn => btn.dataset.selected === 'true');
+                
+                // Toggle all
+                selectBtns.forEach(btn => {
+                    btn.dataset.selected = allSelected ? 'false' : 'true';
+                    btn.querySelector('img').src = allSelected ? '../img/Square.svg' : '../img/Check square.svg';
+                });
+                
+                // Update select all button
+                updateSelectAllButton();
+            });
+        }
+        
+        // Delete all button functionality
+        const deleteAllBtn = document.querySelector('.delete-all');
+        if (deleteAllBtn) {
+            deleteAllBtn.addEventListener('click', function() {
+                // First check if there are any selected products
+                const selectedCards = document.querySelectorAll('.select-btn[data-selected="true"]');
+                
+                if (selectedCards.length === 0) {
+                    // If none selected, ask for confirmation to delete all
+                    if (confirm('Ingen produkter er valgt. Vil du slette alle produkter fra favoritter?')) {
+                        // Delete all products from favorites
+                        const allCards = document.querySelectorAll('.product-card');
+                        allCards.forEach(card => {
+                            const productId = card.dataset.productId;
+                            removeFromFavorites(productId);
+                            card.remove();
+                        });
+                        
+                        // Show empty state
+                        checkEmptyState();
+                    }
+                } else {
+                    // If some are selected, delete only those
+                    if (confirm(`Er du sikker på at du vil fjerne ${selectedCards.length} produkter fra favoritter?`)) {
+                        selectedCards.forEach(btn => {
+                            const card = btn.closest('.product-card');
+                            const productId = card.dataset.productId;
+                            
+                            // Remove from favorites in localStorage
+                            removeFromFavorites(productId);
+                            
+                            // Remove the card
+                            card.remove();
+                        });
+                        
+                        // Check if there are any favorites left
+                        checkEmptyState();
+                    }
+                }
+            });
+        }
+        
+        // Set up delegated event listener for the favorites grid
+        const favoritesGrid = document.querySelector('.favorites-grid');
+        if (favoritesGrid) {
+            favoritesGrid.addEventListener('click', function(e) {
+                // Handle select button clicks
+                if (e.target.closest('.select-btn')) {
+                    const btn = e.target.closest('.select-btn');
+                    const isSelected = btn.dataset.selected === 'true';
+                    btn.dataset.selected = isSelected ? 'false' : 'true';
+                    btn.querySelector('img').src = isSelected ? '../img/Square.svg' : '../img/Check square.svg';
+                    updateSelectAllButton();
+                    return;
+                }
+                
+                // Handle remove button clicks
+                if (e.target.closest('.remove-btn')) {
+                    const btn = e.target.closest('.remove-btn');
+                    const card = btn.closest('.product-card');
+                    const productId = card.dataset.productId;
+                    
+                    // Confirm removal
+                    if (confirm('Er du sikker på at du vil fjerne dette produktet fra favoritter?')) {
+                        // Remove from favorites in localStorage
+                        removeFromFavorites(productId);
+                        
+                        // Remove the card
+                        card.remove();
+                        
+                        // Check if any favorites are left
+                        checkEmptyState();
+                        updateSelectAllButton();
+                    }
+                    return;
+                }
+                
+                // Handle add to cart button clicks
+                if (e.target.closest('.add-to-cart')) {
+                    const btn = e.target.closest('.add-to-cart');
+                    const card = btn.closest('.product-card');
+                    const productId = card.dataset.productId;
+                    
+                    // Load all products
+                    let products = [];
+                    try {
+                        // Try different storage locations
+                        const favoritesData = JSON.parse(localStorage.getItem('neas_favorites_data') || '[]');
+                        const allProducts = JSON.parse(localStorage.getItem('neas_products') || '[]');
+                        
+                        // Merge products, prioritizing favorites data
+                        products = [...allProducts];
+                        
+                        // Add any products from favorites not in main product list
+                        favoritesData.forEach(favProduct => {
+                            if (!products.find(p => p.id === favProduct.id || p._id === favProduct.id)) {
+                                products.push(favProduct);
+                            }
+                        });
+                    } catch (e) {
+                        console.error('Error loading products for cart:', e);
+                    }
+                    
+                    // Find the product
+                    const product = products.find(p => p.id === productId || p._id === productId);
+                    
+                    if (product) {
+                        // Add to cart
+                        addToCart(product);
+                        
+                        // Show feedback
+                        const originalSrc = btn.querySelector('img').src;
+                        btn.querySelector('img').src = '../img/check.svg';
+                        btn.disabled = true;
+                        
+                        setTimeout(() => {
+                            btn.querySelector('img').src = originalSrc;
+                            btn.disabled = false;
+                        }, 2000);
+                    } else {
+                        // Create a simple product from the card data
+                        const productName = card.querySelector('h3')?.textContent || `Produkt ID: ${productId}`;
+                        const productPrice = card.querySelector('.price')?.textContent.replace(/[^0-9,.]/g, '') || '0';
+                        const productImage = card.querySelector('.product-image')?.src || PLACEHOLDER_IMAGE;
+                        
+                        const simpleProduct = {
+                            id: productId,
+                            name: productName,
+                            price: productPrice,
+                            image: productImage
+                        };
+                        
+                        // Add to cart
+                        addToCart(simpleProduct);
+                        
+                        // Show feedback
+                        const originalSrc = btn.querySelector('img').src;
+                        btn.querySelector('img').src = '../img/check.svg';
+                        btn.disabled = true;
+                        
+                        setTimeout(() => {
+                            btn.querySelector('img').src = originalSrc;
+                            btn.disabled = false;
+                        }, 2000);
+                    }
+                    
+                    return;
+                }
+            });
+        }
+    }
+
+    // Function to synchronize favorites between main site and cabinet
+    function syncFavorites() {
+        try {
+            // Get current user
+            const currentUser = getCurrentUser();
+            const userId = currentUser ? currentUser.id || currentUser.email : 'guest';
+            
+            // Get favorites from cabinet
+            let cabinetFavorites = JSON.parse(localStorage.getItem(`favorites_${userId}`) || '[]');
+            
+            // Get favorites from main site
+            let mainSiteFavorites = JSON.parse(localStorage.getItem('neas_favorites') || '[]');
+            
+            // Combine both sources, removing duplicates
+            let combinedFavorites = [...new Set([...cabinetFavorites, ...mainSiteFavorites])];
+            
+            // Save back the combined list to both storage formats for consistency
+            localStorage.setItem(`favorites_${userId}`, JSON.stringify(combinedFavorites));
+            localStorage.setItem('neas_favorites', JSON.stringify(combinedFavorites));
+            
+            console.log('Synchronized favorites:', combinedFavorites);
+            
+            // Check if Favorites tab is currently active
+            const activeSection = document.querySelector('.sidebar-nav a.active');
+            if (activeSection && activeSection.textContent === 'Favoritter') {
+                // Update the displayed favorites
+                loadFavorites();
+            }
+        } catch (error) {
+            console.error('Error synchronizing favorites:', error);
+        }
     }
 }); 

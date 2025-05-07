@@ -61,11 +61,88 @@
             <!-- Orders -->
             <section id="orders" class="admin-section">
                 <h2>Bestillinger</h2>
+                
+                <!-- Додаємо блок пошуку -->
+                <div class="orders-search-container">
+                    <div class="search-form">
+                        <input type="text" id="orderSearchInput" placeholder="Søk etter bestillingsnummer, navn, e-post, telefon...">
+                        <select id="orderSearchType">
+                            <option value="all">Alle felt</option>
+                            <option value="id">Bestillingsnummer</option>
+                            <option value="name">Kundenavn</option>
+                            <option value="email">E-post</option>
+                            <option value="phone">Telefon</option>
+                            <option value="status">Status</option>
+                        </select>
+                        <button id="orderSearchBtn">Søk</button>
+                        <button id="orderResetBtn">Tilbakestill</button>
+                    </div>
+                    <div class="search-filters">
+                        <div class="filter-group">
+                            <label>Status:</label>
+                            <div class="filter-options">
+                                <label><input type="checkbox" class="status-filter" value="Behandles" checked> Behandles</label>
+                                <label><input type="checkbox" class="status-filter" value="Sendt" checked> Sendt</label>
+                                <label><input type="checkbox" class="status-filter" value="Levert" checked> Levert</label>
+                                <label><input type="checkbox" class="status-filter" value="Kansellert" checked> Kansellert</label>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <label>Sorter etter:</label>
+                            <select id="orderSortBy">
+                                <option value="date-desc">Dato (nyeste først)</option>
+                                <option value="date-asc">Dato (eldste først)</option>
+                                <option value="total-desc">Total (høyeste først)</option>
+                                <option value="total-asc">Total (laveste først)</option>
+                                <option value="name-asc">Kundenavn (A-Å)</option>
+                                <option value="name-desc">Kundenavn (Å-A)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="bulk-actions">
+                        <div class="bulk-select">
+                            <label><input type="checkbox" id="selectAllOrders"> Velg alle</label>
+                        </div>
+                        <div class="bulk-buttons">
+                            <button id="bulkCancelBtn" class="bulk-btn">Avbryt valgte bestillinger</button>
+                        </div>
+                    </div>
+                    <div class="export-container">
+                        <button id="exportOrdersBtn" class="export-btn">
+                            <i class="fas fa-file-export"></i> Eksporter til CSV
+                        </button>
+                    </div>
+                </div>
+                
                 <div class="orders-list"></div>
             </section>
             <!-- Users -->
             <section id="users" class="admin-section">
                 <h2>Brukere</h2>
+                <button class="add-user-btn"><i class="fa-solid fa-plus"></i> Legg til bruker</button>
+                <div class="users-search-container">
+                    <div class="search-form">
+                        <input type="text" id="userSearchInput" placeholder="Søk etter navn, e-post, telefon...">
+                        <select id="userSearchType">
+                            <option value="all">Alle felt</option>
+                            <option value="name">Navn</option>
+                            <option value="email">E-post</option>
+                            <option value="phone">Telefon</option>
+                            <option value="role">Rolle</option>
+                        </select>
+                        <button id="userSearchBtn">Søk</button>
+                        <button id="userResetBtn">Tilbakestill</button>
+                    </div>
+                    <div class="search-filters">
+                        <div class="filter-group">
+                            <label>Rolle:</label>
+                            <div class="filter-options">
+                                <label><input type="checkbox" class="role-filter" value="admin" checked> Admin</label>
+                                <label><input type="checkbox" class="role-filter" value="user" checked> Bruker</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="users-list"></div>
             </section>
             <!-- Product Form Modal -->
@@ -136,6 +213,41 @@
                             <option value="">Ingen</option>
                             <!-- Динамічно заповнюється у JS -->
                         </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit">Lagre</button>
+                        <button type="button" class="cancel-btn">Avbryt</button>
+                    </div>
+                </form>
+            </div>
+            <!-- User Form Modal -->
+            <div class="user-form-container" style="display: none;">
+                <form id="userForm">
+                    <h3>Brukerdetaljer</h3>
+                    <div class="form-group">
+                        <label for="userFirstname">Fornavn</label>
+                        <input type="text" id="userFirstname" name="firstname" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userLastname">Etternavn</label>
+                        <input type="text" id="userLastname" name="lastname" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userEmail">E-post</label>
+                        <input type="email" id="userEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userPhone">Telefon</label>
+                        <input type="tel" id="userPhone" name="phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="userPassword">Passord</label>
+                        <input type="password" id="userPassword" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="userIsAdmin" name="isAdmin"> Administrator
+                        </label>
                     </div>
                     <div class="form-actions">
                         <button type="submit">Lagre</button>

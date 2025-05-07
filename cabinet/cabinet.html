@@ -106,10 +106,10 @@
         <aside class="sidebar">
             <h1>Mitt kontor</h1>
             <nav class="sidebar-nav">
-                <a href="#" class="active">Profildetaljer</a>
-                <a href="#">Ordrehistorikk</a>
-                <a href="#">Favoritter</a>
-                <a href="#">Innstillinger</a>
+                <a href="#" class="nav-link active" data-section="Profildetaljer">Profildetaljer</a>
+                <a href="#" class="nav-link" data-section="Ordrehistorikk">Ordrehistorikk</a>
+                <a href="#" class="nav-link" data-section="Favoritter">Favoritter</a>
+                <a href="#" class="nav-link" data-section="Innstillinger">Innstillinger</a>
             </nav>
             <button class="logout-btn">
                 <span>Logg ut</span>
@@ -288,6 +288,198 @@
         </div>
     </footer>
 
+    <script src="../auth-local.js"></script>
     <script src="cabinet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get current user information
+            const currentUser = getCurrentUser();
+            if (currentUser) {
+                // Update email and personal information
+                const emailElement = document.querySelector('.email-info p');
+                if (emailElement) {
+                    emailElement.textContent = currentUser.email || 'Ingen e-post registrert';
+                }
+                
+                const nameInput = document.querySelector('input[name="name"]');
+                if (nameInput && currentUser.name) {
+                    nameInput.value = currentUser.name;
+                }
+            }
+
+            // Предварительно загрузим список всех продуктов, если его ещё нет
+            if (!localStorage.getItem('neas_products')) {
+                console.log('Создаем пустой список продуктов');
+                localStorage.setItem('neas_products', JSON.stringify([]));
+            }
+
+            // Предзагрузим данные избранного из обоих хранилищ
+            function syncFavorites() {
+                try {
+                    // Получаем текущего пользователя
+                    const currentUser = getCurrentUser();
+                    const userId = currentUser ? currentUser.id || currentUser.email : 'guest';
+                    
+                    // Получаем избранное из личного кабинета
+                    let cabinetFavorites = JSON.parse(localStorage.getItem(`favorites_${userId}`) || '[]');
+                    
+                    // Получаем избранное с основного сайта
+                    let mainSiteFavorites = JSON.parse(localStorage.getItem('neas_favorites') || '[]');
+                    
+                    // Объединяем списки, удаляя дубликаты
+                    let combinedFavorites = [...new Set([...cabinetFavorites, ...mainSiteFavorites])];
+                    
+                    // Сохраняем объединенный список в оба хранилища
+                    localStorage.setItem(`favorites_${userId}`, JSON.stringify(combinedFavorites));
+                    localStorage.setItem('neas_favorites', JSON.stringify(combinedFavorites));
+                    
+                    console.log('Синхронизированы избранные товары:', combinedFavorites);
+                    
+                    // Проверим, открыта ли вкладка избранного прямо сейчас
+                    const activeSection = document.querySelector('.nav-link.active');
+                    if (activeSection && activeSection.dataset.section === 'Favoritter') {
+                        // Обновляем отображение избранного
+                        updateContent('Favoritter');
+                    }
+                } catch (error) {
+                    console.error('Ошибка синхронизации избранного:', error);
+                }
+            }
+            
+            // Синхронизируем избранное при загрузке страницы
+            syncFavorites();
+            
+            // И устанавливаем интервал для периодической синхронизации
+            setInterval(syncFavorites, 5000); // Каждые 5 секунд
+
+            // Проверяем текущую секцию по URL
+            function checkURLForSection() {
+                const hash = window.location.hash;
+                if (hash) {
+                    // Удаляем символ # из начала строки
+                    const section = hash.substring(1);
+                    
+                    // Ищем ссылку с соответствующим data-section
+                    const navLink = document.querySelector(`.nav-link[data-section="${section}"]`);
+                    if (navLink) {
+                        // Активируем эту вкладку
+                        document.querySelectorAll('.nav-link').forEach(link => {
+                            link.classList.remove('active');
+                        });
+                        navLink.classList.add('active');
+                        
+                        // Обновляем содержимое
+                        updateContent(section);
+                        return true;
+                    }
+                }
+                return false;
+            }
+            
+            // Если в URL не было указано секции, проверяем, не было ли
+            // последней просмотренной секции в localStorage
+            function loadLastSection() {
+                const lastSection = localStorage.getItem('cabinet_last_section');
+                if (lastSection) {
+                    const navLink = document.querySelector(`.nav-link[data-section="${lastSection}"]`);
+                    if (navLink) {
+                        // Активируем эту вкладку
+                        document.querySelectorAll('.nav-link').forEach(link => {
+                            link.classList.remove('active');
+                        });
+                        navLink.classList.add('active');
+                        
+                        // Обновляем содержимое
+                        updateContent(lastSection);
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            // Add event listeners for sidebar navigation
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all links
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Update content based on selected section
+                    const section = this.dataset.section;
+                    
+                    // Сохраняем выбранную секцию в localStorage
+                    localStorage.setItem('cabinet_last_section', section);
+                    
+                    // Обновляем URL с хэшем
+                    window.location.hash = section;
+                    
+                    // Update content
+                    updateContent(section);
+                });
+            });
+            
+            // Проверяем URL при загрузке
+            if (!checkURLForSection()) {
+                // Если в URL нет секции, проверяем localStorage
+                if (!loadLastSection()) {
+                    // По умолчанию показываем первую вкладку
+                    const firstLink = document.querySelector('.nav-link');
+                    if (firstLink) {
+                        firstLink.click();
+                    }
+                }
+            }
+            
+            // Category menu toggle
+            const categoryMenuBtn = document.querySelector('.category-menu-button');
+            const categoryMenu = document.getElementById('categoryMenu');
+            
+            if (categoryMenuBtn && categoryMenu) {
+                categoryMenuBtn.addEventListener('click', function() {
+                    categoryMenu.classList.toggle('active');
+                });
+                
+                // Close menu when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!categoryMenuBtn.contains(e.target) && !categoryMenu.contains(e.target)) {
+                        categoryMenu.classList.remove('active');
+                    }
+                });
+            }
+        });
+        
+        // Helper function to get current user
+        function getCurrentUser() {
+            try {
+                return JSON.parse(localStorage.getItem('neas_current_user')) || null;
+            } catch (error) {
+                console.error('Error getting current user:', error);
+                return null;
+            }
+        }
+    </script>
+
+    <!-- Templates for different cabinet sections -->
+    <template id="favoritesTemplate">
+        <div class="favorites-header">
+            <h2>Mine favoritter</h2>
+            <div class="favorites-actions">
+                <button class="delete-all">
+                    <img src="../img/Trash 2.svg" alt="Slett">
+                    Slett liste
+                </button>
+                <button class="select-all">
+                    <img src="../img/Square.svg" alt="Marker">
+                    Marker alle
+                </button>
+            </div>
+        </div>
+        <div class="favorites-grid"></div>
+    </template>
 </body>
 </html> 

@@ -960,6 +960,84 @@ function toggleSearch() {
                 heartIcon.src = 'img/fill-heart.svg';
                 console.log('Змінено src іконки серця на fill-heart.svg');
                 
+                // Сохраняем в localStorage
+                try {
+                    // Сохраняем для совместимости с личным кабинетом
+                    const currentUser = getCurrentUser ? getCurrentUser() : { id: 'guest' };
+                    const userId = currentUser ? currentUser.id || currentUser.email || 'guest' : 'guest';
+                    
+                    // Формат для личного кабинета
+                    let cabinetFavorites = JSON.parse(localStorage.getItem(`favorites_${userId}`) || '[]');
+                    if (!cabinetFavorites.includes(productId)) {
+                        cabinetFavorites.push(productId);
+                        localStorage.setItem(`favorites_${userId}`, JSON.stringify(cabinetFavorites));
+                    }
+                    
+                    // Формат для основного сайта
+                    let mainSiteFavorites = JSON.parse(localStorage.getItem('neas_favorites') || '[]');
+                    if (!mainSiteFavorites.includes(productId)) {
+                        mainSiteFavorites.push(productId);
+                        localStorage.setItem('neas_favorites', JSON.stringify(mainSiteFavorites));
+                        console.log('Сохранено в localStorage:', mainSiteFavorites);
+                    }
+                    
+                    // Дополнительно сохраняем данные о продукте для личного кабинета
+                    try {
+                        // Получаем имя, изображение и цену продукта
+                        const productName = card.querySelector('h3') ? card.querySelector('h3').textContent : 'Produkt';
+                        
+                        // Найти первое изображение, которое не является иконкой
+                        let productImage = 'img/placeholder.jpg';
+                        const allImages = card.querySelectorAll('img');
+                        
+                        for (const img of allImages) {
+                            const imgSrc = img.src || '';
+                            // Проверяем, что это не иконка кнопки
+                            if (!img.closest('.product-actions') && 
+                                !imgSrc.includes('heart') && 
+                                !imgSrc.includes('favorite') && 
+                                !imgSrc.includes('scales')) {
+                                productImage = imgSrc;
+                                break;
+                            }
+                        }
+                        
+                        // Получаем цену
+                        const priceElement = card.querySelector('.price');
+                        const productPrice = priceElement ? priceElement.textContent.replace(/[^0-9,.]/g, '') : '0';
+                        
+                        // Собираем данные о продукте
+                        const productData = {
+                            id: productId,
+                            name: productName,
+                            image: productImage,
+                            price: productPrice
+                        };
+                        
+                        // Получаем текущие данные о продуктах
+                        let favoritesData = JSON.parse(localStorage.getItem('neas_favorites_data') || '[]');
+                        
+                        // Проверяем, есть ли уже продукт в списке
+                        const existingProductIndex = favoritesData.findIndex(p => p.id === productId);
+                        
+                        if (existingProductIndex >= 0) {
+                            // Обновляем существующий продукт
+                            favoritesData[existingProductIndex] = productData;
+                        } else {
+                            // Добавляем новый продукт
+                            favoritesData.push(productData);
+                        }
+                        
+                        // Сохраняем обновленные данные
+                        localStorage.setItem('neas_favorites_data', JSON.stringify(favoritesData));
+                        console.log('Сохранены данные о продукте:', productData);
+                    } catch (dataError) {
+                        console.error('Ошибка при сохранении данных о продукте:', dataError);
+                    }
+                } catch (error) {
+                    console.error('Ошибка сохранения в localStorage:', error);
+                }
+                
                 addToFavorites(card);
             } else {
                 // Видаляємо з улюбленого
@@ -969,6 +1047,36 @@ function toggleSearch() {
                 // Встановлюємо правильне зображення
                 heartIcon.src = 'img/favorite.svg';
                 console.log('Змінено src іконки серця на favorite.svg');
+                
+                // Удаляем из localStorage
+                try {
+                    // Для совместимости с личным кабинетом
+                    const currentUser = getCurrentUser ? getCurrentUser() : { id: 'guest' };
+                    const userId = currentUser ? currentUser.id || currentUser.email || 'guest' : 'guest';
+                    
+                    // Формат для личного кабинета
+                    let cabinetFavorites = JSON.parse(localStorage.getItem(`favorites_${userId}`) || '[]');
+                    cabinetFavorites = cabinetFavorites.filter(id => id !== productId);
+                    localStorage.setItem(`favorites_${userId}`, JSON.stringify(cabinetFavorites));
+                    
+                    // Формат для основного сайта
+                    let mainSiteFavorites = JSON.parse(localStorage.getItem('neas_favorites') || '[]');
+                    mainSiteFavorites = mainSiteFavorites.filter(id => id !== productId);
+                    localStorage.setItem('neas_favorites', JSON.stringify(mainSiteFavorites));
+                    console.log('Удалено из localStorage:', productId);
+                    
+                    // Обновляем данные о продуктах если нужно
+                    try {
+                        let favoritesData = JSON.parse(localStorage.getItem('neas_favorites_data') || '[]');
+                        favoritesData = favoritesData.filter(p => p.id !== productId);
+                        localStorage.setItem('neas_favorites_data', JSON.stringify(favoritesData));
+                        console.log('Удалены данные о продукте из neas_favorites_data');
+                    } catch (dataError) {
+                        console.error('Ошибка при удалении данных о продукте:', dataError);
+                    }
+                } catch (error) {
+                    console.error('Ошибка удаления из localStorage:', error);
+                }
                 
                 favoriteCard.remove();
                 updateSelectAllButton();
@@ -1049,70 +1157,40 @@ function toggleSearch() {
     
     // Переконуємося, що всі картки в головному списку мають правильні іконки
     function updateAllHeartIcons() {
-        // Знаходимо всі картки з класом in-favorites
-        const favoriteCards = document.querySelectorAll('.product-card.in-favorites');
-        console.log(`Знайдено ${favoriteCards.length} карток з класом in-favorites`);
-        
-        // Перевіряємо, чи правильно відображаються іконки
-        favoriteCards.forEach(card => {
-            const heartIcon = card.querySelector('.favorite-btn img');
-            if (heartIcon) {
-                heartIcon.src = 'img/fill-heart.svg';
-                console.log('Оновлено іконку серця для картки в головному списку');
-            }
-        });
-        
-        // Знайдемо всі картки в списку улюблених
-        const favoritesListItems = document.querySelectorAll('.favorites-list .product-card');
-        const favoritesIds = Array.from(favoritesListItems).map(card => card.dataset.productId);
-        
-        // Переконаємось, що всі картки, які не є в списку улюблених, мають правильні іконки
-        const allCards = document.querySelectorAll('.product-card');
-        allCards.forEach(card => {
-            if (!favoritesIds.includes(card.dataset.productId)) {
-                card.classList.remove('in-favorites');
+        try {
+            // Получаем список избранных товаров из localStorage
+            const favorites = JSON.parse(localStorage.getItem('neas_favorites') || '[]');
+            console.log('Обновляем все иконки сердечек, избранных товаров:', favorites.length);
+            
+            // Получаем все карточки товаров на странице
+            const productCards = document.querySelectorAll('.product-card');
+            
+            // Для каждой карточки проверяем, есть ли она в избранном
+            productCards.forEach(card => {
+                const productId = card.dataset.productId;
                 const heartIcon = card.querySelector('.favorite-btn img');
-                if (heartIcon) {
+                
+                if (!heartIcon) return;
+                
+                if (favorites.includes(productId)) {
+                    // Товар в избранном - заполненное сердечко
+                    card.classList.add('in-favorites');
+                    heartIcon.src = 'img/fill-heart.svg';
+                } else {
+                    // Товар не в избранном - пустое сердечко
+                    card.classList.remove('in-favorites');
                     heartIcon.src = 'img/favorite.svg';
                 }
-            } else {
-                // Якщо ID є в улюблених, додаємо клас та змінюємо іконку
-                card.classList.add('in-favorites');
-                const heartIcon = card.querySelector('.favorite-btn img');
-                if (heartIcon) {
-                    heartIcon.src = 'img/fill-heart.svg';
-                }
-            }
-        });
-        
-        // Інші картки повинні мати іконку favorite.svg
-        const regularCards = document.querySelectorAll('.product-card:not(.in-favorites)');
-        regularCards.forEach(card => {
-            const heartIcon = card.querySelector('.favorite-btn img');
-            if (heartIcon && heartIcon.src.includes('fill-heart.svg')) {
-                heartIcon.src = 'img/favorite.svg';
-                console.log('Виправлено неправильну іконку серця для звичайної картки');
-            }
-        });
+            });
+        } catch (error) {
+            console.error('Ошибка обновления иконок избранного:', error);
+        }
     }
     
-    // Викликаємо функцію оновлення іконок при завантаженні сторінки та після кожного відкриття модального вікна
-    updateAllHeartIcons();
-    
-    // Додаємо оновлення іконок при відкритті модального вікна
-    if (favoriteBtn) {
-        favoriteBtn.addEventListener('click', function(e) {
-            // Існуючий код для відкриття модального вікна
-            e.preventDefault();
-            favoritesModal.style.display = 'block';
-            modalOverlay.style.display = 'block';
-            document.body.style.overflow = 'hidden';
-            
-            // Оновлюємо іконки при кожному відкритті модального вікна
-            updateAllHeartIcons();
-            updateSelectAllButton();
-        });
-    }
+    // Обновляем иконки избранного при загрузке страницы
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(updateAllHeartIcons, 100); // Добавляем небольшую задержку для уверенности
+    });
   });
   
   // Compare Functionality
@@ -1182,4 +1260,115 @@ function toggleSearch() {
     }
   });
   
-// ... existing code ...
+  // Initialize and synchronize favorites
+  document.addEventListener('DOMContentLoaded', function() {
+    // Функция getCurrentUser для получения текущего пользователя
+    function getCurrentUser() {
+        try {
+            const currentUser = JSON.parse(localStorage.getItem('neas_current_user') || 'null');
+            return currentUser || { id: 'guest' };
+        } catch (error) {
+            console.error('Ошибка при получении текущего пользователя:', error);
+            return { id: 'guest' };
+        }
+    }
+    window.getCurrentUser = getCurrentUser; // Делаем функцию доступной глобально
+    
+    // Load favorites from localStorage and sync them with UI
+    try {
+        // Get favorites from localStorage
+        const mainSiteFavorites = JSON.parse(localStorage.getItem('neas_favorites') || '[]');
+        
+        if (mainSiteFavorites.length > 0) {
+            console.log('Загружены избранные товары из localStorage:', mainSiteFavorites);
+            
+            // Update UI for each favorite product
+            mainSiteFavorites.forEach(productId => {
+                const productCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+                if (productCard) {
+                    productCard.classList.add('in-favorites');
+                    const heartIcon = productCard.querySelector('.favorite-btn img');
+                    if (heartIcon) {
+                        heartIcon.src = 'img/fill-heart.svg';
+                    }
+                }
+            });
+            
+            // Получаем список избранного
+            const favoritesList = document.querySelector('.favorites-list');
+            if (favoritesList) {
+                console.log('Найден список избранного, обновляем его');
+                
+                // Удаляем состояние 'empty-state', если есть
+                const emptyState = favoritesList.querySelector('.empty-state');
+                if (emptyState) {
+                    emptyState.remove();
+                }
+                
+                // Для каждого ID в избранном создаем карточку
+                mainSiteFavorites.forEach(productId => {
+                    // Проверяем, не добавлена ли уже карточка в список избранного
+                    const existingCard = favoritesList.querySelector(`.product-card[data-product-id="${productId}"]`);
+                    if (existingCard) {
+                        console.log(`Карточка ${productId} уже в избранном`);
+                        return;
+                    }
+                    
+                    // Находим карточку в основном списке товаров
+                    const productCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+                    if (productCard) {
+                        // Используем функцию addToFavorites для добавления карточки
+                        try {
+                            // Проверяем наличие функции addToFavorites
+                            if (typeof addToFavorites === 'function') {
+                                addToFavorites(productCard);
+                                console.log(`Товар ${productId} добавлен в избранное`);
+                            } else {
+                                console.warn('Функция addToFavorites не определена');
+                            }
+                        } catch (error) {
+                            console.error(`Ошибка добавления товара ${productId} в избранное:`, error);
+                        }
+                    } else {
+                        console.warn(`Не найдена карточка товара ${productId} на странице`);
+                    }
+                });
+                
+                // Обновляем интерфейс
+                if (typeof updateSelectAllButton === 'function') updateSelectAllButton();
+                if (typeof checkEmptyState === 'function') checkEmptyState();
+                if (typeof updateAllHeartIcons === 'function') updateAllHeartIcons();
+            }
+        }
+    } catch (error) {
+        console.error('Error initializing favorites:', error);
+    }
+    
+    // Подключаем обработчик для кнопки favoriteBtn для гарантии инициализации модального окна
+    const favoriteBtn = document.querySelector('.nav-item a img[src*="favorite.svg"]')?.closest('a');
+    const favoritesModal = document.getElementById('favoritesModal');
+    const modalOverlay = document.getElementById('modalOverlay');
+    
+    if (favoriteBtn && favoritesModal && modalOverlay) {
+        console.log('Инициализируем обработчик кнопки избранного');
+        
+        // Добавляем обработчик для кнопки избранного, но только если он еще не добавлен
+        if (!favoriteBtn._hasClickHandler) {
+            favoriteBtn.addEventListener('click', function(e) {
+                console.log('Нажата кнопка избранного');
+                e.preventDefault();
+                favoritesModal.style.display = 'block';
+                modalOverlay.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+                
+                // Обновляем интерфейс избранного при каждом открытии
+                if (typeof updateAllHeartIcons === 'function') updateAllHeartIcons();
+                if (typeof updateSelectAllButton === 'function') updateSelectAllButton();
+            });
+            
+            // Отмечаем, что обработчик добавлен
+            favoriteBtn._hasClickHandler = true;
+            console.log('Добавлен обработчик для кнопки избранного');
+        }
+    }
+  });
