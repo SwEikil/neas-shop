@@ -712,7 +712,7 @@ function toggleSearch() {
     }
     
     // Перевизначаємо функцію addToFavorites для кращої роботи
-    function addToFavorites(card) {
+    window.addToFavorites = function(card) {
         console.log('Виклик функції addToFavorites для картки:', card.dataset.productId);
         
         // Перевіряємо наявність контейнера улюблених
@@ -1331,7 +1331,10 @@ function toggleSearch() {
                         // Используем функцию addToFavorites для добавления карточки
                         try {
                             // Проверяем наличие функции addToFavorites
-                            if (typeof addToFavorites === 'function') {
+                            if (typeof window.addToFavorites === 'function') {
+                                window.addToFavorites(productCard);
+                                console.log(`Товар ${productId} добавлен в избранное`);
+                            } else if (typeof addToFavorites === 'function') {
                                 addToFavorites(productCard);
                                 console.log(`Товар ${productId} добавлен в избранное`);
                             } else {

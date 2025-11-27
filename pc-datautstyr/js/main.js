@@ -197,14 +197,9 @@ function addProductCardEventListeners() {
         });
     });
     
-    // Compare buttons
-    document.querySelectorAll('.compare-button').forEach(button => {
-        button.addEventListener('click', function(e) {
-            e.stopPropagation();
-            const productId = this.dataset.productId;
-            toggleCompare(productId, this);
-        });
-    });
+    // Compare buttons - handled by compare.js
+    // The compare.js script handles both .scales-btn and .compare-button classes
+    // So we don't need separate event listeners here
     
     // Make whole card clickable
     document.querySelectorAll('.product-card').forEach(card => {
@@ -316,22 +311,8 @@ function showNotification(message, type = 'info') {
 
 // Initialize event listeners
 function initializeEventListeners() {
-    // Category menu toggle
-    const categoryMenuButton = document.getElementById('categoryMenuButton');
-    const categoryMenu = document.getElementById('categoryMenu');
-    const modalOverlay = document.getElementById('modalOverlay');
-    
-    if (categoryMenuButton && categoryMenu && modalOverlay) {
-        categoryMenuButton.addEventListener('click', function() {
-            categoryMenu.classList.toggle('active');
-            modalOverlay.classList.toggle('active');
-        });
-        
-        modalOverlay.addEventListener('click', function() {
-            categoryMenu.classList.remove('active');
-            this.classList.remove('active');
-        });
-    }
+    // Category menu toggle - handled by styles/header.js
+    // This function is kept for other event listeners
     
     // Filter checkboxes
     document.querySelectorAll('.filter-checkbox').forEach(checkbox => {
@@ -481,54 +462,86 @@ function initializeCompare() {
     updateCompareCounter();
 }
 
-// Toggle product in compare list
+// Toggle product in compare list - now handled by compare.js
+// This function is kept for backward compatibility but delegates to CompareManager
 function toggleCompare(productId, button) {
-    try {
-        let compareProducts = JSON.parse(localStorage.getItem('compareProducts') || '[]');
+    // Check if CompareManager is available
+    if (window.compareManager) {
+        const productCard = button?.closest('.product-card');
+        const product = {
+            id: productId,
+            name: productCard?.querySelector('h3, .product-title, .product-name')?.textContent || 'Product',
+            price: productCard?.querySelector('.price, .product-price')?.textContent || '',
+            image: productCard?.querySelector('img')?.src || ''
+        };
         
-        const index = compareProducts.indexOf(productId);
-        
-        if (index === -1) {
-            // Add to compare
-            if (compareProducts.length >= 3) {
-                showNotification('Du kan bare sammenligne opptil 3 produkter', 'error');
-                return;
+        const isInCompare = window.compareManager.items.some(item => item.id === productId);
+        if (isInCompare) {
+            window.compareManager.removeItem(productId);
+        } else {
+            window.compareManager.addItem(product);
+        }
+    } else {
+        // Fallback to legacy method if CompareManager not available
+        try {
+            let compareItems = JSON.parse(localStorage.getItem('compareItems') || '[]');
+            const existingItem = compareItems.find(item => item.id === productId);
+            
+            if (existingItem) {
+                compareItems = compareItems.filter(item => item.id !== productId);
+                showNotification('Produkt fjernet fra sammenligningen', 'info');
+            } else {
+                if (compareItems.length >= 3) {
+                    showNotification('Du kan bare sammenligne opptil 3 produkter', 'error');
+                    return;
+                }
+                const productCard = button?.closest('.product-card');
+                compareItems.push({
+                    id: productId,
+                    name: productCard?.querySelector('h3, .product-title, .product-name')?.textContent || 'Product',
+                    price: productCard?.querySelector('.price, .product-price')?.textContent || '',
+                    image: productCard?.querySelector('img')?.src || ''
+                });
+                showNotification('Produkt lagt til i sammenligningen', 'success');
             }
             
-            compareProducts.push(productId);
-            showNotification('Produkt lagt til i sammenligningen', 'success');
-        } else {
-            // Remove from compare
-            compareProducts.splice(index, 1);
-            showNotification('Produkt fjernet fra sammenligningen', 'info');
-        }
-        
-        localStorage.setItem('compareProducts', JSON.stringify(compareProducts));
-        updateCompareCounter();
-        
-        // Update button state
-        if (button) {
-            if (index === -1) {
-                button.classList.add('active');
-            } else {
-                button.classList.remove('active');
+            localStorage.setItem('compareItems', JSON.stringify(compareItems));
+            updateCompareCounter();
+            
+            if (button) {
+                if (existingItem) {
+                    button.classList.remove('active');
+                } else {
+                    button.classList.add('active');
+                }
             }
+        } catch (error) {
+            console.error('Error toggling compare:', error);
         }
-        
-    } catch (error) {
-        console.error('Error toggling compare:', error);
     }
 }
 
 // Update compare counter
 function updateCompareCounter() {
+    // Use CompareManager if available
+    if (window.compareManager) {
+        window.compareManager.updateCompareCounter();
+        return;
+    }
+    
+    // Fallback to manual update
     const compareCounter = document.querySelector('.compare-counter');
     if (!compareCounter) return;
     
     try {
-        const compareProducts = JSON.parse(localStorage.getItem('compareProducts') || '[]');
-        compareCounter.textContent = compareProducts.length;
-        compareCounter.style.display = compareProducts.length > 0 ? 'flex' : 'none';
+        // Use new storage key, fallback to legacy
+        let compareItems = JSON.parse(localStorage.getItem('compareItems') || '[]');
+        if (compareItems.length === 0) {
+            const legacyItems = JSON.parse(localStorage.getItem('compareProducts') || '[]');
+            compareItems = legacyItems;
+        }
+        compareCounter.textContent = compareItems.length;
+        compareCounter.style.display = compareItems.length > 0 ? 'flex' : 'none';
     } catch (error) {
         console.error('Error updating compare counter:', error);
     }
@@ -536,11 +549,24 @@ function updateCompareCounter() {
 
 // Load products in compare modal
 function loadCompareProducts() {
+    // Use CompareManager if available
+    if (window.compareManager && window.compareManager.renderCompareCards) {
+        window.compareManager.renderCompareCards();
+        return;
+    }
+    
     const compareProducts = document.querySelector('.compare-products');
     if (!compareProducts) return;
     
     try {
-        const productIds = JSON.parse(localStorage.getItem('compareProducts') || '[]');
+        // Use new storage key, fallback to legacy
+        let compareItems = JSON.parse(localStorage.getItem('compareItems') || '[]');
+        let productIds = compareItems.map(item => item.id || item);
+        
+        // Fallback to legacy format
+        if (productIds.length === 0) {
+            productIds = JSON.parse(localStorage.getItem('compareProducts') || '[]');
+        }
         
         if (productIds.length === 0) {
             compareProducts.innerHTML = '<div class="no-compare-products">Ingen produkter å sammenligne</div>';
@@ -616,21 +642,43 @@ function initializeFavorites() {
     const closeModalBtn = favoritesModal ? favoritesModal.querySelector('.close-modal') : null;
     const clearFavoritesBtn = favoritesModal ? favoritesModal.querySelector('.clear-list') : null;
     
+    // Close modal function
+    function closeFavoritesModal() {
+        if (favoritesModal) favoritesModal.style.display = 'none';
+        if (modalOverlay) modalOverlay.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+    
     if (favoritesLink) {
         favoritesLink.addEventListener('click', function(e) {
             e.preventDefault();
             if (favoritesModal && modalOverlay) {
-                favoritesModal.classList.add('active');
-                modalOverlay.classList.add('active');
+                favoritesModal.style.display = 'block';
+                modalOverlay.style.display = 'block';
+                document.body.style.overflow = 'hidden';
                 loadFavoriteProducts();
             }
         });
     }
     
     if (closeModalBtn) {
-        closeModalBtn.addEventListener('click', function() {
-            favoritesModal.classList.remove('active');
-            modalOverlay.classList.remove('active');
+        closeModalBtn.addEventListener('click', closeFavoritesModal);
+    }
+    
+    if (modalOverlay) {
+        modalOverlay.addEventListener('click', function(e) {
+            // Check which modal is open
+            if (favoritesModal && favoritesModal.style.display === 'block') {
+                closeFavoritesModal();
+            } else if (document.getElementById('productModal') && document.getElementById('productModal').style.display === 'block') {
+                // Close product modal if open
+                const productModal = document.getElementById('productModal');
+                if (productModal) {
+                    productModal.style.display = 'none';
+                    modalOverlay.style.display = 'none';
+                    document.body.style.overflow = '';
+                }
+            }
         });
     }
     

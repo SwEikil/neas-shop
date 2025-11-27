@@ -96,7 +96,7 @@
 <body>
     <header>
         <div class="logo-container">
-            <a href="../index.html">
+            <a href="../maine.html">
                 <img src="../images/neas-logo.png" alt="NEAS Logo" class="logo">
             </a>
         </div>
@@ -187,7 +187,7 @@
                 if (UserManager.register(userData)) {
                     // Successful registration, automatically log in
                     if (UserManager.login(email, password)) {
-                        window.location.href = '../index.html';
+                        window.location.href = '../maine.html';
                     }
                 } else {
                     errorMessage.textContent = 'En bruker med denne e-postadressen eksisterer allerede';

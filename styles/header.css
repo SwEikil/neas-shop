@@ -187,6 +187,15 @@ header {
     font-weight: 400;
 }
 
+/* Hide admin item for non-admin users */
+.admin-item {
+    display: flex;
+}
+
+.admin-item[style*="display: none"] {
+    display: none !important;
+}
+
 /* Header Navigation */
 .header-nav {
     display: flex;
