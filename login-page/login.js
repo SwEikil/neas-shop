@@ -33,10 +33,21 @@ document.addEventListener('DOMContentLoaded', () => {
         errorMessage.textContent = '';
         errorMessage.style.display = 'none';
 
-        const email = document.getElementById('email').value;
+        const email = document.getElementById('email').value.trim();
         const password = document.getElementById('password').value;
 
+        if (!email || !password) {
+            errorMessage.textContent = 'Vennligst fyll ut alle felt.';
+            errorMessage.style.display = 'block';
+            return;
+        }
+
         try {
+            // Ensure storage is initialized
+            if (typeof initializeStorage === 'function') {
+                initializeStorage();
+            }
+            
             // Attempt to log in using UserManager from auth-local.js
             const loginSuccess = UserManager.login(email, password);
             

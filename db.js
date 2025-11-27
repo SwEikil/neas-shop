@@ -1,17 +1,9 @@
-const { MongoClient } = require('mongodb');
-
-const uri = process.env.MONGODB_URI;
-const client = new MongoClient(uri);
+require('dotenv').config();
+const { connectDB: connectSQLite } = require('./db-sqlite');
 
 async function connectDB() {
-    try {
-        await client.connect();
-        console.log("MongoDB connected!");
-        return client.db(); // Повертає об'єкт бази даних
-    } catch (err) {
-        console.error("MongoDB connection error:", err);
-        process.exit(1);
-    }
+    console.log("Using SQLite database (products.sqlite)");
+    return await connectSQLite();
 }
 
-module.exports = { connectDB, client };
+module.exports = { connectDB };

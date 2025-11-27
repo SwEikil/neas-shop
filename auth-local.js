@@ -24,11 +24,45 @@ const DEFAULT_USERS = [
     }
 ];
 
+// Check if admin should be disabled (read from localStorage config)
+function shouldDisableAdmin() {
+    try {
+        const config = localStorage.getItem('neas_config');
+        if (config) {
+            const parsed = JSON.parse(config);
+            return parsed.DISABLE_ADMIN === true;
+        }
+    } catch (e) {
+        // Ignore errors
+    }
+    return false;
+}
+
+// Get users list (filter out admin if disabled)
+function getDefaultUsers() {
+    const users = [...DEFAULT_USERS];
+    if (shouldDisableAdmin()) {
+        return users.filter(u => !u.isAdmin);
+    }
+    return users;
+}
+
 // Initialize local storage with default users if not exists
 function initializeStorage() {
     const users = localStorage.getItem(STORAGE_KEYS.USERS);
     if (!users) {
-        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(DEFAULT_USERS));
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(getDefaultUsers()));
+    } else {
+        // Update existing users if admin was disabled
+        if (shouldDisableAdmin()) {
+            try {
+                const existingUsers = JSON.parse(users);
+                const filtered = existingUsers.filter(u => !u.isAdmin);
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(filtered));
+            } catch (e) {
+                // Ignore errors
+            }
+        }
     }
 }
 
@@ -37,7 +71,12 @@ const UserManager = {
     // Get all users
     getUsers() {
         const users = localStorage.getItem(STORAGE_KEYS.USERS);
-        return users ? JSON.parse(users) : [];
+        const parsed = users ? JSON.parse(users) : [];
+        // Filter out admin if disabled
+        if (shouldDisableAdmin()) {
+            return parsed.filter(u => !u.isAdmin);
+        }
+        return parsed;
     },
 
     // Get current user
@@ -63,7 +102,17 @@ const UserManager = {
     // Logout user
     logout() {
         localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
-        window.location.href = 'index.html';
+        // Determine correct path based on current location
+        let mainPagePath = 'maine.html';
+        const path = window.location.pathname;
+        if (path.includes('/cabinet/') || path.includes('/admin/') || path.includes('/Handlekurv/')) {
+            mainPagePath = '../maine.html';
+        } else if (path.includes('/mobiler/') || path.includes('/pc-datautstyr/') || path.includes('/product/')) {
+            mainPagePath = '../maine.html';
+        } else if (path.includes('/login-page/')) {
+            mainPagePath = '../maine.html';
+        }
+        window.location.href = mainPagePath;
     },
 
     // Register new user
@@ -96,7 +145,26 @@ const UserManager = {
 };
 
 // Initialize storage when script loads
-initializeStorage();
+// Load config from server
+async function loadServerConfig() {
+    try {
+        const response = await fetch('/api/config');
+        if (response.ok) {
+            const config = await response.json();
+            if (config.DISABLE_ADMIN) {
+                localStorage.setItem('neas_config', JSON.stringify({ DISABLE_ADMIN: true }));
+            }
+        }
+    } catch (e) {
+        // Server might not be running, ignore
+        console.log('Could not load server config, using defaults');
+    }
+}
+
+// Initialize when script loads
+loadServerConfig().then(() => {
+    initializeStorage();
+});
 
 // Update UI based on auth state
 function updateUI() {
@@ -111,14 +179,14 @@ function updateUI() {
             // Універсальний шлях до кабінету
             let cabinetHref = 'cabinet/cabinet.html';
             const path = window.location.pathname;
-            if (path.includes('/mobiler/')) {
+            if (path.includes('/mobiler/') || path.includes('/pc-datautstyr/') || path.includes('/product/') || path.includes('/tv-lyd/') || path.includes('/gaming/') || path.includes('/pc-komponenter/') || path.includes('/hvitevarer/')) {
                 cabinetHref = '../cabinet/cabinet.html';
             } else if (path.includes('/admin/')) {
                 cabinetHref = '../cabinet/cabinet.html';
             } else if (path.includes('/Handlekurv/')) {
                 cabinetHref = '../cabinet/cabinet.html';
-            } else if (path.includes('/some-other-folder/')) {
-                cabinetHref = '../../cabinet/cabinet.html'; // додайте інші умови за потреби
+            } else if (path.includes('/login-page/')) {
+                cabinetHref = '../cabinet/cabinet.html';
             }
             authLink.href = cabinetHref;
             authLinkText.textContent = 'Min profil';
@@ -131,7 +199,17 @@ function updateUI() {
     } else {
         // User is logged out
         if (authLink && authLinkText) {
-            authLink.href = '/login-page/login.html';
+            // Визначаємо правильний шлях до login залежно від сторінки
+            let loginHref = '/login-page/login.html';
+            const path = window.location.pathname;
+            if (path.includes('/mobiler/') || path.includes('/pc-datautstyr/') || path.includes('/product/') || path.includes('/tv-lyd/') || path.includes('/gaming/') || path.includes('/pc-komponenter/') || path.includes('/hvitevarer/')) {
+                loginHref = '../login-page/login.html';
+            } else if (path.includes('/admin/')) {
+                loginHref = '../login-page/login.html';
+            } else if (path.includes('/Handlekurv/')) {
+                loginHref = '../login-page/login.html';
+            }
+            authLink.href = loginHref;
             authLinkText.textContent = 'Logg inn';
         }
 
@@ -152,7 +230,13 @@ function checkAdminAccess() {
     if (isAdminPage()) {
         const currentUser = UserManager.getCurrentUser();
         if (!currentUser || !currentUser.isAdmin) {
-            window.location.href = 'index.html';
+            // Determine correct path based on current location
+            let mainPagePath = 'maine.html';
+            const path = window.location.pathname;
+            if (path.includes('/admin/')) {
+                mainPagePath = '../maine.html';
+            }
+            window.location.href = mainPagePath;
         }
     }
 }

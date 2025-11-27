@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function() {
         loginBtnText.textContent = 'Logg ut';
         // Визначаємо шлях до іконки залежно від сторінки
         let logoutIcon = 'img/Logg-ut-white.svg';
-        if (window.location.pathname.includes('/mobiler/') || window.location.pathname.includes('/Handlekurv/')) {
+        if (window.location.pathname.includes('/mobiler/') || window.location.pathname.includes('/Handlekurv/') || window.location.pathname.includes('/pc-datautstyr/')) {
             logoutIcon = '../img/Logg-ut-white.svg';
         }
         loginBtnImg.src = logoutIcon;
@@ -29,11 +29,16 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     } else {
         // Якщо користувач не авторизований
-        loginBtn.href = '/login-page/login.html';
+        // Визначаємо правильний шлях до login залежно від сторінки
+        let loginPath = '/login-page/login.html';
+        if (window.location.pathname.includes('/mobiler/') || window.location.pathname.includes('/Handlekurv/') || window.location.pathname.includes('/pc-datautstyr/')) {
+            loginPath = '../login-page/login.html';
+        }
+        loginBtn.href = loginPath;
         loginBtnText.textContent = 'Logg inn';
         // Визначаємо шлях до іконки входу
         let loginIcon = 'img/log-in.svg';
-        if (window.location.pathname.includes('/mobiler/') || window.location.pathname.includes('/Handlekurv/')) {
+        if (window.location.pathname.includes('/mobiler/') || window.location.pathname.includes('/Handlekurv/') || window.location.pathname.includes('/pc-datautstyr/')) {
             loginIcon = '../img/log-in.svg';
         }
         loginBtnImg.src = loginIcon;

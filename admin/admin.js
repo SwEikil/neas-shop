@@ -146,7 +146,7 @@ function initializeDefaultCategories() {
 function checkAdminAccess() {
     const currentUser = UserManager.getCurrentUser();
     if (!currentUser || !currentUser.isAdmin) {
-        window.location.href = '../index.html';
+        window.location.href = '../maine.html';
         return false;
     }
     return true;

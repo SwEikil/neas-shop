@@ -1,6 +1,7 @@
 // Константи
 const MAX_COMPARE_ITEMS = 3;
 const STORAGE_KEY = 'compareItems';
+const LEGACY_STORAGE_KEY = 'compareProducts'; // Старий ключ з pc-datautstyr
 
 // Тексти повідомлень
 const MESSAGES = {
@@ -24,32 +25,112 @@ class CompareManager {
         this.counter = document.querySelector('.compare-counter');
         this.productsContainer = document.querySelector('.compare-products');
         
-        // Делегування подій для scales-btn
-        document.addEventListener('click', (e) => {
-            const button = e.target.closest('.scales-btn');
+        // Зберігаємо посилання на this для використання в обробниках подій
+        const self = this;
+        
+        // Делегування подій для scales-btn та compare-button
+        document.addEventListener('click', function(e) {
+            // Перевіряємо, чи клік на кнопці або на зображенні всередині кнопки
+            const button = e.target.closest('.scales-btn, .compare-button');
             if (!button) return;
-            const productCard = button.closest('.product-card');
-            if (!productCard) return;
-            const productId = productCard.dataset.productId;
-            const isInCompare = this.items.some(item => item.id === productId);
+            
+            e.preventDefault();
+            e.stopPropagation();
+            
+            console.log('Compare button clicked:', button);
+            
+            // Знаходимо product-card різними способами
+            let productCard = button.closest('.product-card, .mobiler-product-card, .modern-card');
+            console.log('Product card found:', productCard);
+            if (!productCard) {
+                // Спробуємо знайти через data-product-id на кнопці
+                const productId = button.dataset.productId || button.closest('[data-product-id]')?.dataset.productId;
+                if (productId) {
+                    productCard = document.querySelector(`.product-card[data-product-id="${productId}"], .product-card[data-id="${productId}"], .mobiler-product-card[data-product-id="${productId}"]`);
+                }
+            }
+            
+            if (!productCard) {
+                // Якщо не знайшли картку, спробуємо отримати ID з кнопки
+                const productId = button.dataset.productId || button.closest('[data-product-id]')?.dataset.productId;
+                if (productId) {
+                    // Знаходимо продукт з різних типів карток
+                    const card = button.closest('.product-card, .mobiler-product-card, .modern-card');
+                    const productName = card?.querySelector('h3, .product-title, .product-name, .product-title')?.textContent || 'Product';
+                    const productPrice = card?.querySelector('.price, .product-price')?.textContent || '';
+                    const productImage = card?.querySelector('img')?.src || '';
+                    
+                    const product = {
+                        id: productId,
+                        name: productName,
+                        price: productPrice,
+                        image: productImage
+                    };
+                    
+                    const isInCompare = self.items.some(item => item.id === productId);
+                    if (isInCompare) {
+                        self.removeItem(productId);
+                    } else {
+                        self.addItem(product);
+                    }
+                    return;
+                }
+                return;
+            }
+            
+            const productId = productCard.dataset.productId || productCard.dataset.id;
+            console.log('Product ID:', productId, 'from card:', productCard);
+            if (!productId) {
+                console.warn('Product ID not found on card:', productCard);
+                return;
+            }
+            
+            const isInCompare = self.items.some(item => item.id === productId);
+            console.log('Is in compare:', isInCompare, 'Items:', self.items);
+            
+            // Знаходимо зображення товару (не іконки)
+            let productImage = '';
+            const allImages = productCard.querySelectorAll('img');
+            for (const img of allImages) {
+                // Пропускаємо іконки
+                if (img.src.includes('scales') || img.src.includes('favorite') || img.src.includes('X.svg') || img.src.includes('Trash')) {
+                    continue;
+                }
+                productImage = img.src;
+                break;
+            }
+            
             const product = {
                 id: productId,
-                name: productCard.querySelector('h3').textContent,
-                price: productCard.querySelector('.price').textContent,
-                image: productCard.querySelector('img').src
+                name: productCard.querySelector('h3, .product-title, .product-name')?.textContent || 'Product',
+                price: productCard.querySelector('.price, .product-price')?.textContent || '',
+                image: productImage
             };
+            
             if (isInCompare) {
-                this.removeItem(productId);
+                console.log('Removing item:', productId);
+                self.removeItem(productId);
             } else {
-                this.addItem(product);
+                console.log('Adding item:', product);
+                self.addItem(product);
             }
         });
         
         // Initialize if elements exist
+        console.log('CompareManager initialization:', {
+            compareLink: !!this.compareLink,
+            modal: !!this.modal,
+            counter: !!this.counter,
+            productsContainer: !!this.productsContainer
+        });
+        
         if (this.compareLink && this.modal && this.counter && this.productsContainer) {
             this.init();
         } else {
-            console.log('Some required elements for compare functionality are missing');
+            // Делегування подій працює навіть без ініціалізації модального вікна
+            // Просто завантажуємо дані з localStorage
+            this.loadFromStorage();
+            console.log('Compare modal elements missing, but click handlers will work');
         }
     }
 
@@ -126,13 +207,36 @@ class CompareManager {
 
     // Завантаження товарів з localStorage
     loadFromStorage() {
-        const items = localStorage.getItem(STORAGE_KEY);
-        if (items) {
-            this.items = JSON.parse(items);
-            this.updateCompareCounter();
-            this.updateCompareButtons();
-            this.renderCompareCards();
+        // Спочатку перевіряємо новий ключ
+        let items = localStorage.getItem(STORAGE_KEY);
+        
+        // Якщо немає, перевіряємо старий ключ і мігруємо дані
+        if (!items) {
+            const legacyItems = localStorage.getItem(LEGACY_STORAGE_KEY);
+            if (legacyItems) {
+                try {
+                    const legacyIds = JSON.parse(legacyItems);
+                    // Конвертуємо масив ID в масив об'єктів
+                    this.items = legacyIds.map(id => ({ id: id }));
+                    this.saveItems(); // Зберігаємо в новому форматі
+                    localStorage.removeItem(LEGACY_STORAGE_KEY); // Видаляємо старий ключ
+                    console.log('Migrated compare data from legacy format');
+                } catch (e) {
+                    console.error('Error migrating compare data:', e);
+                }
+            }
+        } else {
+            try {
+                this.items = JSON.parse(items);
+            } catch (e) {
+                console.error('Error parsing compare items:', e);
+                this.items = [];
+            }
         }
+        
+        this.updateCompareCounter();
+        this.updateCompareButtons();
+        this.renderCompareCards();
     }
 
     // Збереження товарів в localStorage
@@ -171,25 +275,32 @@ class CompareManager {
             }
         }
 
-        // Перевірка категорії товару
-        if (product.category === expectedCategoryId) {
-            if (this.items.length >= MAX_COMPARE_ITEMS) {
-                this.showNotification(MESSAGES.maxItems);
-                return false;
-            }
-
-            if (!this.items.find(item => item.id === product.id)) {
-                this.items.push(product);
-                this.saveItems();
-                this.updateCompareCounter();
-                this.updateCompareButtons();
-                this.showNotification(MESSAGES.added);
-                this.renderCompareCards();
-                return true;
-            }
+        // Перевірка на максимальну кількість товарів
+        if (this.items.length >= MAX_COMPARE_ITEMS) {
+            this.showNotification(MESSAGES.maxItems);
+            return false;
         }
 
-        return false;
+        // Перевірка на дублікати
+        if (this.items.some(item => item.id === product.id)) {
+            console.log('Item already in compare:', product.id);
+            return false;
+        }
+
+        console.log('Adding item to compare array:', product);
+        this.items.push(product);
+        console.log('Items after push:', this.items);
+        this.saveItems();
+        console.log('Items saved to localStorage');
+        this.updateCompareCounter();
+        console.log('Counter updated');
+        this.updateCompareButtons();
+        console.log('Buttons updated');
+        this.showNotification(MESSAGES.added);
+        console.log('Notification shown');
+        this.renderCompareCards();
+        console.log('Cards rendered');
+        return true;
     }
 
     // Видалення товару з порівняння
@@ -226,21 +337,32 @@ class CompareManager {
         const counter = document.querySelector('.compare-counter');
         if (counter) {
             counter.textContent = this.items.length;
-            counter.style.display = this.items.length > 0 ? 'block' : 'none';
+            // Підтримка як 'block', так і 'flex' для різних сторінок
+            if (this.items.length > 0) {
+                // Перевіряємо, чи елемент має flex в CSS
+                const computedStyle = window.getComputedStyle(counter);
+                counter.style.display = computedStyle.display === 'flex' ? 'flex' : 'block';
+            } else {
+                counter.style.display = 'none';
+            }
         }
     }
 
     // Налаштування кнопок порівняння
     setupCompareButtons() {
-        const buttons = document.querySelectorAll('.scales-btn');
+        const buttons = document.querySelectorAll('.scales-btn, .compare-button');
         buttons.forEach(button => {
-            const productCard = button.closest('.product-card');
-            const productId = productCard.dataset.productId;
+            let productCard = button.closest('.product-card');
+            let productId = productCard?.dataset.productId || productCard?.dataset.id || button.dataset.productId;
+            
+            if (!productId) return;
             
             // Перевіряємо, чи товар вже в списку порівняння
             const isInCompare = this.items.some(item => item.id === productId);
             if (isInCompare) {
                 button.classList.add('active');
+            } else {
+                button.classList.remove('active');
             }
 
             button.disabled = !isInCompare && this.items.length >= MAX_COMPARE_ITEMS;
@@ -346,7 +468,11 @@ class CompareManager {
     }
 
     renderCompareCards() {
-        if (!this.productsContainer) return;
+        if (!this.productsContainer) {
+            console.log('productsContainer not found, skipping render');
+            return;
+        }
+        console.log('Rendering compare cards, items count:', this.items.length);
         this.productsContainer.innerHTML = '';
 
         // Список характеристик для порівняння

@@ -210,46 +210,6 @@
     </div>
 
     <script src="../auth-local.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const tabs = document.querySelectorAll('.tab');
-            const emailTab = document.getElementById('email-tab');
-            const mobileTab = document.getElementById('mobile-tab');
-            const loginForm = document.getElementById('login-form');
-
-            tabs.forEach(tab => {
-                tab.addEventListener('click', () => {
-                    tabs.forEach(t => t.classList.remove('active'));
-                    tab.classList.add('active');
-                    
-                    if (tab.dataset.tab === 'email') {
-                        emailTab.style.display = 'block';
-                        mobileTab.style.display = 'none';
-                    } else {
-                        emailTab.style.display = 'none';
-                        mobileTab.style.display = 'block';
-                    }
-                });
-            });
-
-            loginForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const email = document.getElementById('email').value;
-                const password = document.getElementById('password').value;
-
-                try {
-                    const loginSuccess = UserManager.login(email, password);
-                    if (loginSuccess) {
-                        window.location.href = '../maine.html';
-                    } else {
-                        alert('Feil e-post eller passord. Vennligst prøv igjen.');
-                    }
-                } catch (error) {
-                    console.error('Login error:', error);
-                    alert('Det oppstod en feil under innlogging. Prøv igjen.');
-                }
-            });
-        });
-    </script>
+    <script src="login.js"></script>
 </body>
 </html>

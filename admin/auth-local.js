@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Якщо користувач не автентифікований або не адмін, перенаправляємо на головну
     if (!currentUser || !currentUser.isAdmin) {
-        window.location.href = '../index.html';
+        window.location.href = '../maine.html';
         return;
     }
 
@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
             UserManager.clearCurrentUser();
-            window.location.href = '../index.html';
+            window.location.href = '../maine.html';
         });
     }
 }); 
